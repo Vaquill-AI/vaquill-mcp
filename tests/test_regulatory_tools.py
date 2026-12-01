@@ -200,9 +200,14 @@ async def test_no_tool_takes_a_credential_or_a_scope(tool: str) -> None:
 async def test_the_tool_list_stays_inside_the_token_budget() -> None:
     """Design 10 section 9.4. The sixth tool, or a fat description, fails here.
 
-    Five tools are budgeted at about 2,700 tokens (534 each) in the design.
+    Five tools were budgeted at about 2,700 tokens (534 each) in the design.
     Tokens are estimated as characters / 4, which overstates JSON a little and
-    is the same yardstick the design used. Measured when written: about 1,930.
+    is the same yardstick the design used. Measured when written: about 1,930;
+    2,589 with the two account tools. 0.7.3 added lane, firstSeenTo, bodyOffset,
+    bodyMaxChars, versionId, view and q (seven parameters across four tools, each
+    one a schema property a model reads on every turn) and measured 3,088, so the
+    ceiling moved to 3,200. Raise it again only with a measurement, never to make
+    a failing run pass.
     """
     tools = await _server().list_tools()
     serialised = json.dumps(
@@ -210,7 +215,7 @@ async def test_the_tool_list_stays_inside_the_token_budget() -> None:
         separators=(",", ":"),
     )
     estimated = len(serialised) / 4
-    assert estimated <= 2700, f"{estimated:.0f} tokens estimated; budget is 2,700"
+    assert estimated <= 3200, f"{estimated:.0f} tokens estimated; budget is 3,200"
 
 
 # ---------------------------------------------------------------------------
@@ -416,7 +421,13 @@ async def test_repeated_keys_on_the_other_three_list_routes(respx_mock) -> None:
 
     detail = _route(respx_mock, "/documents/7/detail", httpx.Response(200, json={"documentId": 7}))
     await _server().call_tool("get_regulatory_document", {"id": 7, "include": ["body", "diff"]})
-    assert _pairs(detail) == [("include", "body"), ("include", "diff")]
+    # include body with no bodyMaxChars sends the 20000 default (see
+    # `test_body_without_a_limit_asks_for_20000_characters`).
+    assert _pairs(detail) == [
+        ("include", "body"),
+        ("include", "diff"),
+        ("bodyMaxChars", "20000"),
+    ]
 
 
 async def test_a_comma_inside_a_value_is_never_split_and_the_400_reaches_the_model(
@@ -665,7 +676,7 @@ _ROWS = [
     # The backend's answer to an unknown publisherId: the request, not the service.
     (422, {}, _envelope("invalid_request", 'publisherId: "SEBI" is not a known publisher. GET /sources lists every valid value.'), "invalid_request", False, "Valid ids come from get_regulatory_coverage"),
     (405, {}, _envelope("method_not_allowed"), "request_refused", False, "Do not retry it unchanged"),
-    (502, {}, _envelope("upstream_response_too_large"), "response_too_large", False, "publisherFileUrl"),
+    (502, {}, _envelope("upstream_response_too_large"), "response_too_large", False, "cite the document's sourceUrl and carry its sourceCredit"),
 ]
 
 
@@ -934,3 +945,354 @@ async def test_first_seen_has_body_and_direction_reach_the_wire(respx_mock) -> N
     feed = _route(respx_mock, "/changes", httpx.Response(200, json={"items": []}))
     await _server().call_tool("list_regulatory_changes", {"cursor": "abc", "direction": "forward"})
     assert ("direction", "forward") in _pairs(feed)
+
+
+# ---------------------------------------------------------------------------
+# 0.7.3: the parameters the tracker and proxy grew (contract 2026-12-01)
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("tool", "path", "args", "expected"),
+    [
+        (
+            "search_regulatory_documents",
+            "/documents",
+            {"lane": ["rulebook", "enforcement"]},
+            [("lane", "rulebook"), ("lane", "enforcement")],
+        ),
+        (
+            "search_regulatory_documents",
+            "/documents",
+            {"firstSeenFrom": "2026-11-30T09:00:00Z", "firstSeenTo": "2026-12-01"},
+            [("firstSeenFrom", "2026-11-30T09:00:00Z"), ("firstSeenTo", "2026-12-01")],
+        ),
+        (
+            "search_regulatory_documents",
+            "/documents",
+            {"firstSeenTo": "2026-12-01T00:00:00+05:30"},
+            [("firstSeenTo", "2026-12-01T00:00:00+05:30")],
+        ),
+        (
+            "list_regulatory_changes",
+            "/changes",
+            {"q": "margin", "lane": ["announcements"]},
+            [("q", "margin"), ("lane", "announcements")],
+        ),
+    ],
+)
+async def test_each_new_parameter_reaches_the_wire_under_its_wire_name(
+    respx_mock, tool, path, args, expected
+) -> None:
+    route = _route(respx_mock, path)
+    await _server().call_tool(tool, args)
+    assert _pairs(route) == expected
+
+
+async def test_an_instant_with_a_plus_offset_survives_encoding(respx_mock) -> None:
+    """`+` in a query string is a space unless it is percent-encoded, and a
+    space would turn `+05:30` into a different instant, with a 200."""
+    route = _route(respx_mock, "/documents")
+    await _server().call_tool(
+        "search_regulatory_documents", {"firstSeenFrom": "2026-12-01T00:00:00+05:30"}
+    )
+    assert _sent(route).url.params["firstSeenFrom"] == "2026-12-01T00:00:00+05:30"
+    assert "%2B" in _sent(route).url.query.decode()
+
+
+async def test_the_detail_paging_parameters_reach_the_wire(respx_mock) -> None:
+    route = _route(respx_mock, "/documents/7/detail", httpx.Response(200, json={"documentId": 7}))
+    await _server().call_tool(
+        "get_regulatory_document",
+        {
+            "id": 7,
+            "include": ["body"],
+            "bodyOffset": 20000,
+            "bodyMaxChars": 5000,
+            "versionId": 991,
+        },
+    )
+    assert _pairs(route) == [
+        ("include", "body"),
+        ("bodyOffset", "20000"),
+        ("bodyMaxChars", "5000"),
+        ("versionId", "991"),
+    ]
+
+
+@pytest.mark.parametrize(
+    ("args", "expected"),
+    [
+        ({"include": ["body"]}, [("include", "body"), ("bodyMaxChars", "20000")]),
+        (
+            {"include": ["versions", "body", "diff"]},
+            [
+                ("include", "versions"),
+                ("include", "body"),
+                ("include", "diff"),
+                ("bodyMaxChars", "20000"),
+            ],
+        ),
+        # An explicit value is never overridden, and the offset is passed as given.
+        (
+            {"include": ["body"], "bodyMaxChars": 300, "bodyOffset": 0},
+            [("include", "body"), ("bodyOffset", "0"), ("bodyMaxChars", "300")],
+        ),
+        # No body, no limit: the tracker answers 400 for a limit without a body.
+        ({"include": ["versions", "diff"]}, [("include", "versions"), ("include", "diff")]),
+        ({}, []),
+    ],
+)
+async def test_body_without_a_limit_asks_for_20000_characters(
+    respx_mock, args, expected
+) -> None:
+    route = _route(respx_mock, "/documents/7/detail", httpx.Response(200, json={"documentId": 7}))
+    await _server().call_tool("get_regulatory_document", {"id": 7, **args})
+    assert _pairs(route) == expected
+    assert regulatory.DEFAULT_BODY_MAX_CHARS == 20000
+
+
+@pytest.mark.parametrize(
+    ("tool", "args"),
+    [
+        ("search_regulatory_documents", {"lane": ["Rulebook"]}),
+        ("search_regulatory_documents", {"lane": ["rule_book"]}),
+        ("search_regulatory_documents", {"lane": [""]}),
+        ("search_regulatory_documents", {"lane": ["a"] * 11}),
+        ("search_regulatory_documents", {"firstSeenFrom": "yesterday"}),
+        ("search_regulatory_documents", {"firstSeenTo": "2026-12-01 and later"}),
+        ("list_regulatory_changes", {"lane": ["1x"]}),
+        ("list_regulatory_changes", {"q": ""}),
+        ("get_regulatory_document", {"id": 1, "bodyOffset": -1}),
+        ("get_regulatory_document", {"id": 1, "bodyMaxChars": 0}),
+        ("get_regulatory_document", {"id": 1, "bodyMaxChars": 1_000_001}),
+        ("get_regulatory_document", {"id": 1, "versionId": 0}),
+        ("get_regulatory_coverage", {"view": "everything"}),
+    ],
+)
+async def test_an_invalid_new_argument_is_refused_before_any_upstream_call(
+    respx_mock, tool: str, args: dict
+) -> None:
+    from fastmcp import Client
+
+    async with Client(_server()) as client:
+        result = await client.call_tool(tool, args, raise_on_error=False)
+    assert result.is_error
+
+
+def test_the_descriptions_say_what_0_7_3_needs_a_model_to_know() -> None:
+    search = DESCRIPTIONS["search_regulatory_documents"]
+    assert "one page" not in search and "returns one page" not in search
+    assert "every sort pages" in search.lower() and "nextCursor" in search
+    assert "totalIsExact false means total is a floor" in search
+    assert "sourceUrl" in search and "sourceCredit" in search
+    assert "future publishedAt" in search and "cause lists" in search
+    # The sort parameter said "one page, no cursor" too.
+
+    detail = DESCRIPTIONS["get_regulatory_document"]
+    assert "counts, not" not in detail, "the diff now carries the changed text"
+    assert "addedSample" in detail and "removedSample" in detail
+    assert "bodyNextOffset" in detail and "bodyOffset" in detail
+    assert "versionId" in detail and "20000" in detail
+
+    feed = DESCRIPTIONS["list_regulatory_changes"]
+    assert "keep your cursor" in feed and "outside the conversation" in feed
+
+    coverage = DESCRIPTIONS["get_regulatory_coverage"]
+    assert "publisherId" in coverage and "view sources" in coverage
+
+
+async def test_no_published_text_still_says_relevance_is_one_page() -> None:
+    for tool in await _server().list_tools():
+        blob = json.dumps(
+            [tool.description, tool.parameters], ensure_ascii=False
+        ).lower()
+        assert "one page" not in blob and "no cursor" not in blob, tool.name
+
+
+def test_the_module_docstring_no_longer_says_the_router_is_unmounted() -> None:
+    doc = regulatory.__doc__ or ""
+    assert "is not mounted" not in doc
+    assert "IS mounted" in doc
+
+
+# --- coverage: the compact per-publisher answer -----------------------------
+
+
+def _source(sid: str, pid: str, status: str, docs: int, checked: str | None) -> dict:
+    return {
+        "sourceId": sid,
+        "sourceLabel": sid,
+        "publisherId": pid,
+        "publisherLabel": pid.upper(),
+        "documentCount": docs,
+        "retrievalStatus": status,
+        "sourceCheckedAt": checked,
+    }
+
+
+_COVERAGE = {
+    "publisherCount": 3,
+    "sourceCount": 6,
+    "documentCount": 1111,
+    "earliestObservation": "2026-08-23T20:57:23.386Z",
+    "corpusRefreshedAt": "2026-12-01T17:00:31.633Z",
+    "sources": [
+        _source("sebi.circulars", "sebi", "current", 1000, "2026-12-01T10:00:00.000Z"),
+        _source("sebi.orders", "sebi", "stale", 10, "2026-11-29T10:00:00.000Z"),
+        _source("sebi.press", "sebi", "current", 1, "2026-12-01T12:00:00.000Z"),
+        _source("rbi.notifications", "rbi", "failing", 90, "2026-11-01T00:00:00.000Z"),
+        _source("rbi.speeches", "rbi", "current", 5, "2026-12-01T09:00:00.000Z"),
+        _source("mca.orders", "mca", "never_checked", 5, None),
+    ],
+}
+
+
+async def test_unfiltered_coverage_is_a_per_publisher_summary(respx_mock) -> None:
+    route = _route(respx_mock, "/sources", httpx.Response(200, json=_COVERAGE))
+    result = await _server().call_tool("get_regulatory_coverage", {})
+    out = result.structured_content
+    assert _pairs(route) == [], "no view, no filter: nothing is sent"
+
+    assert "sources" not in out, "per-source detail is the part that is 174 KB"
+    rows = {r["publisherId"]: r for r in out["publishers"]}
+    # Anti-vacuous: more than one publisher, and one with mixed statuses.
+    assert set(rows) == {"sebi", "rbi", "mca"}
+    assert rows["sebi"] == {
+        "publisherId": "sebi",
+        "publisherLabel": "SEBI",
+        "sourceCount": 3,
+        "documentCount": 1011,
+        "worstRetrievalStatus": "stale",
+        "latestSourceCheckedAt": "2026-12-01T12:00:00.000Z",
+    }
+    assert rows["rbi"]["worstRetrievalStatus"] == "failing"
+    # Never checked is not fine: no time, and a status that says so.
+    assert rows["mca"]["worstRetrievalStatus"] == "never_checked"
+    assert rows["mca"]["latestSourceCheckedAt"] is None
+    # The corpus-level fields pass through, and the rows reconcile with them.
+    for key in ("publisherCount", "sourceCount", "documentCount", "corpusRefreshedAt"):
+        assert out[key] == _COVERAGE[key]
+    assert sum(r["sourceCount"] for r in rows.values()) == out["sourceCount"]
+    assert sum(r["documentCount"] for r in rows.values()) == out["documentCount"]
+    assert 'publisherId' in out["hint"] and 'view="sources"' in out["hint"]
+    assert len(json.dumps(out)) < len(json.dumps(_COVERAGE))
+
+
+async def test_coverage_for_one_publisher_keeps_every_source(respx_mock) -> None:
+    one = {**_COVERAGE, "sources": _COVERAGE["sources"][:3]}
+    route = _route(respx_mock, "/sources", httpx.Response(200, json=one))
+    result = await _server().call_tool("get_regulatory_coverage", {"publisherId": ["sebi"]})
+    assert _pairs(route) == [("publisherId", "sebi")]
+    assert result.structured_content == one
+
+
+async def test_view_sources_returns_everything_and_is_never_sent(respx_mock) -> None:
+    route = _route(respx_mock, "/sources", httpx.Response(200, json=_COVERAGE))
+    result = await _server().call_tool("get_regulatory_coverage", {"view": "sources"})
+    assert result.structured_content == _COVERAGE
+    assert _pairs(route) == [], "view is ours: the upstream does not know it"
+
+
+async def test_view_publishers_with_a_publisher_summarises_that_publisher(respx_mock) -> None:
+    one = {**_COVERAGE, "sources": _COVERAGE["sources"][:3]}
+    route = _route(respx_mock, "/sources", httpx.Response(200, json=one))
+    result = await _server().call_tool(
+        "get_regulatory_coverage", {"publisherId": ["sebi"], "view": "publishers"}
+    )
+    assert _pairs(route) == [("publisherId", "sebi")]
+    assert [r["publisherId"] for r in result.structured_content["publishers"]] == ["sebi"]
+
+
+async def test_coverage_summary_keeps_include_paused_false(respx_mock) -> None:
+    route = _route(respx_mock, "/sources", httpx.Response(200, json=_COVERAGE))
+    await _server().call_tool("get_regulatory_coverage", {"includePaused": False})
+    assert _pairs(route) == [("includePaused", "false")]
+
+
+def test_a_paused_source_never_hides_a_stale_sibling_and_an_unknown_status_is_loud() -> None:
+    summary = regulatory.summarise_coverage(
+        {
+            "sources": [
+                _source("a.1", "a", "paused", 1, "2026-01-01T00:00:00.000Z"),
+                _source("a.2", "a", "stale", 1, None),
+                _source("b.1", "b", "paused", 1, None),
+                _source("b.2", "b", "current", 1, None),
+                _source("c.1", "c", "degraded", 1, None),
+                _source("c.2", "c", "failing", 1, None),
+            ]
+        }
+    )
+    worst = {r["publisherId"]: r["worstRetrievalStatus"] for r in summary["publishers"]}
+    assert worst == {"a": "stale", "b": "current", "c": "degraded"}
+    only_paused = regulatory.summarise_coverage(
+        {"sources": [_source("p.1", "p", "paused", 0, None)]}
+    )
+    assert only_paused["publishers"][0]["worstRetrievalStatus"] == "paused"
+
+
+def test_a_body_without_a_sources_list_is_returned_as_it_came() -> None:
+    """An empty summary would read as an empty corpus."""
+    for body in ({"items": []}, {"sources": None}, {"sources": "x"}):
+        assert regulatory.summarise_coverage(body) is body
+    assert regulatory.summarise_coverage({"sources": []})["publishers"] == []
+
+
+# --- errors: the coverage hint on 400 and 422, and a list-shaped detail ---------
+
+
+@pytest.mark.parametrize("status", [400, 422])
+async def test_a_bad_publisher_id_gets_the_coverage_hint_on_400_and_422(
+    respx_mock, status
+) -> None:
+    _route(
+        respx_mock,
+        "/documents",
+        httpx.Response(status, json=_envelope("invalid_request", "publisherId: not a known id")),
+    )
+    error = await _fails(_server(), "search_regulatory_documents", {"publisherId": ["SEBI"]})
+    assert error.code == "invalid_request" and not error.retryable and error.status == status
+    assert "publisherId: not a known id" in str(error)
+    assert "Valid ids come from get_regulatory_coverage" in str(error)
+
+
+@pytest.mark.parametrize("status", [400, 422])
+async def test_the_hint_is_also_on_the_generic_text(respx_mock, status) -> None:
+    _route(respx_mock, "/documents", httpx.Response(status, json={"nothing": "useful"}))
+    error = await _fails(_server(), "search_regulatory_documents", {"q": "x"})
+    assert "request was not accepted" in str(error)
+    assert "Valid ids come from get_regulatory_coverage" in str(error)
+
+
+async def test_a_list_shaped_422_detail_keeps_its_message(respx_mock) -> None:
+    """FastAPI answers a validation failure with `{"detail": [{loc, msg, type}]}`.
+    That used to come out as the generic text, dropping the field and the reason."""
+    detail = [
+        {"loc": ["query", "limit"], "msg": "Input should be at most 100", "type": "x"},
+        {"loc": ["query", "lane", 0], "msg": "String should match pattern", "type": "y"},
+        "not a dict",
+        {"loc": ["query"], "type": "no msg"},
+    ]
+    _route(respx_mock, "/documents", httpx.Response(422, json={"detail": detail}))
+    error = await _fails(_server(), "search_regulatory_documents", {"q": "x"})
+    assert error.code == "invalid_request" and not error.retryable
+    text = str(error)
+    assert "limit: Input should be at most 100" in text
+    assert "lane: String should match pattern" in text
+    assert "request was not accepted" not in text
+    assert "Valid ids come from get_regulatory_coverage" in text
+
+
+async def test_a_list_shaped_detail_with_nothing_readable_falls_back_to_the_generic_text(
+    respx_mock,
+) -> None:
+    _route(respx_mock, "/documents", httpx.Response(422, json={"detail": [1, {"loc": ["x"]}]}))
+    error = await _fails(_server(), "search_regulatory_documents", {"q": "x"})
+    assert "request was not accepted" in str(error)
+
+
+async def test_a_list_shaped_detail_naming_the_bearer_is_dropped_whole(respx_mock) -> None:
+    detail = [{"loc": ["query", "q"], "msg": f"bad {_BEARER}", "type": "x"}]
+    _route(respx_mock, "/documents", httpx.Response(422, json={"detail": detail}))
+    error = await _fails(_server(), "search_regulatory_documents", {"q": "x"})
+    assert _BEARER not in str(error) and "request was not accepted" in str(error)

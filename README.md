@@ -465,11 +465,11 @@ and every publisher.
 
 | Tool | Description |
 |------|-------------|
-| `search_regulatory_documents` | Search by words and filters: publisher, source, document type, publication dates. Cursor paged. |
-| `get_regulatory_document` | One document by id, with the extracted text, the latest diff or every capture on request. |
+| `search_regulatory_documents` | Search by words and filters: publisher, source, lane, document type, publication and first-seen dates. Cursor paged. |
+| `get_regulatory_document` | One document by id, with the extracted text (paged), the changed lines of the last diff or every capture on request. |
 | `get_regulatory_document_file` | The archived original, returned as a file. |
 | `list_regulatory_changes` | What is new, changed or retracted since a time or cursor, in capture order. |
-| `get_regulatory_coverage` | What the corpus covers and how fresh each source is. |
+| `get_regulatory_coverage` | What the corpus covers and how fresh each source is: a summary per publisher, or every source on request. |
 | `get_india_credit_balance` | Your remaining credits. Free. |
 | `get_pricing_in` | Credit-to-price conversion and per-endpoint costs. Free. |
 

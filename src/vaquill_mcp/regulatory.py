@@ -8,16 +8,20 @@ WHY THIS MODULE DECLARES TOOLS BY HAND, WHEN `remote.py` SAYS NOT TO
 ===================================================================
 
 Every other tool here is DERIVED from a published OpenAPI document, and that is
-the right default. It is not available for this corpus yet: the proxy router
-that serves `/in/reg` is not mounted, so no document describes it, and writing
-a fixture of a spec the backend has not published would be a guess committed as
-a fact. These tools are therefore declared, in ONE place, as a closed set. The
+the right default. It is not taken for this corpus, although the proxy router
+that serves `/in/reg` IS mounted and the India document does describe its five
+routes (`tests/fixtures/openapi_in.json`; `server.py` excludes them from the
+India server with a RouteMap, and says why). They are declared by hand because
+this is a separate origin with a closed catalogue, and the product is the part
+a generated tool cannot carry: the written descriptions, the error table below,
+the two account tools, and a file tool that returns an embedded
+resource. These tools are therefore declared, in ONE place, as a closed set. The
 tool count IS the endpoint count (docs/prd-regulatory-api/10-mcp-design.md,
 section 1): adding one more is a deliberate edit that `test_regulatory_tools.py`
 fails on, not something a convenience wrapper can slide in. The two account
 tools were exactly that edit, and `TOOL_ROUTES` grew with them.
 
-When the backend publishes the document, this module should shrink to the
+If this module is ever converted to spec generation, it should shrink to the
 descriptions and the error table, and the tools should come from the provider.
 
 ONE SCOPE
@@ -40,7 +44,11 @@ WHAT THE TOOLS MUST NOT DO
 * Substitute a default for an argument. An unset argument sends NOTHING, so the
   upstream's own default applies and is the only one. `facets=False` and
   `includePaused=False` are SENT as `false`: a truthiness test would drop them,
-  and a dropped filter is a wrong answer with a 200.
+  and a dropped filter is a wrong answer with a 200. ONE exception, on purpose:
+  `get_regulatory_document` with `include` body and no `bodyMaxChars` sends
+  `DEFAULT_BODY_MAX_CHARS`, because the upstream's own default is no limit and
+  a long filing is over 2 MB of text in the model's context. The page says so
+  (`bodyLength`, `bodyNextOffset`), so nothing is cut silently.
 * Join a list with commas. A list is a REPEATED key (`publisherId=a&publisherId=b`);
   the upstream rejects a comma with a 400, which the model reads and corrects.
 * Collapse `content_not_archived` (404: we never held the bytes, never retry)
@@ -137,6 +145,12 @@ SCOPE = "reg:read"
 #: statement about the corpus. A larger file is refused with text, never cut.
 FILE_MAX_BYTES = 10 * 1024 * 1024
 
+#: What `get_regulatory_document` asks for when `include` has body and the model
+#: gave no `bodyMaxChars`. The upstream default is no limit, and the longest
+#: measured body is over 2 MB. A page is cut visibly: `bodyNextOffset` is
+#: non-null until the end.
+DEFAULT_BODY_MAX_CHARS = 20000
+
 #: An error body is a small JSON envelope. Reading more than this is a sign the
 #: response is not one.
 _ERROR_BODY_MAX_BYTES = 64 * 1024
@@ -155,18 +169,19 @@ DESCRIPTIONS: dict[str, str] = {
         "Search Indian regulatory publications: circulars, orders, notices and "
         "press releases from named government regulators. Not case law, statute "
         "text or commentary. Capture began 2026-08-23. Not an in-force view. q "
-        "also matches reference numbers. With q the default order is relevance, "
-        "which returns one page only; to walk every match set sort to published "
-        "or first_seen and pass nextCursor back while hasMore is true. total "
-        "null means not measured; 0 means none."
+        "also matches reference numbers. Every sort pages: pass nextCursor back "
+        "while hasMore is true. total null means not measured; 0 means none; "
+        "totalIsExact false means total is a floor. Cite sourceUrl, carry "
+        "sourceCredit. A future publishedAt (cause lists) is genuine."
     ),
     "get_regulatory_document": (
-        "One regulatory document by id. Take the id from a search or change "
-        "result, never guess one. include body for the extracted text (cheaper "
-        "than the file; a long filing can run to hundreds of pages), versions "
-        "for every capture, diff for line counts added and removed between the "
-        "two most recent captures and whether the title changed: counts, not "
-        "the changed text. Check fileAvailability before asking for the file."
+        "One regulatory document by id, from a search or change result; never "
+        "guess one. include body for the extracted text (cheaper than the file), "
+        "versions for every capture, diff for the lines added and removed "
+        "(addedSample, removedSample) between the two most recent captures and "
+        "whether the title changed. Body comes 20000 characters at a time: while "
+        "bodyNextOffset is not null, call again with it as bodyOffset. versionId, "
+        "from versions, reads an older body. Check fileAvailability before the file."
     ),
     "get_regulatory_document_file": (
         "The archived original of one document, returned as a file, not text; "
@@ -180,15 +195,18 @@ DESCRIPTIONS: dict[str, str] = {
         "publishedAt, so an older document can appear after a newer one: do not "
         "re-sort. To follow the feed, call once with since and direction "
         "forward, then send the cursor of the last item you handled with "
-        "direction forward; nextCursor is null at the newest change, so keep "
-        "that item cursor. Without direction the feed reads backwards into "
-        "history. Never combine since with cursor."
+        "direction forward. Empty items means keep your cursor; nextCursor is "
+        "null at the newest change. Store the cursor outside the conversation. "
+        "Without direction the feed reads backwards into history. Never combine "
+        "since with cursor."
     ),
     "get_regulatory_coverage": (
         "What the corpus covers and how fresh each source is. Use it before "
-        "saying nothing was published. A stale or failing source means our "
-        "crawl is behind, not that the publisher stopped: say so. A null time "
-        "means not yet checked, never fine."
+        "saying nothing was published. Pass publisherId for one publisher's "
+        "sources; without it you get one summary row per publisher, and view "
+        "sources lists every source (large). A stale or failing source means "
+        "our crawl is behind, not that the publisher stopped: say so. A null "
+        "time means not yet checked, never fine."
     ),
     # The balance text is taken from the shared table rather than restated: it
     # is already written as a cross-surface claim ("shared by the India and
@@ -227,9 +245,17 @@ _CURSOR = (
 )
 _LIMIT = "Page size, 1 to 100. Omit for the default of 25."
 _DATE = "ISO date, YYYY-MM-DD, as the publisher dated it."
+_LANE = (
+    "Lanes: rulebook, announcements, enforcement, transactions, pipeline, "
+    "compliance. Separate values."
+)
 
 _Items = Annotated[str, Field(min_length=1, max_length=64)]
 _Day = Annotated[str, Field(pattern=r"^\d{4}-\d{2}-\d{2}$")]
+#: A date, or an ISO instant such as 2026-11-30T09:00:00Z or ...+05:30. Loose on
+#: purpose: it refuses prose, and the upstream validates the instant itself.
+_DayOrInstant = Annotated[str, Field(pattern=r"^\d{4}-\d{2}-\d{2}(?:[Tt ][0-9:.+Zz-]{5,})?$")]
+_Lane = Annotated[str, Field(pattern=r"^[a-z][a-z-]*$")]
 
 # ---------------------------------------------------------------------------
 # Errors
@@ -306,6 +332,19 @@ def _safe_message(response: httpx2.Response, message: object) -> str | None:
     return text[:300]
 
 
+def _validation_message(detail: list[object]) -> str | None:
+    """`field: reason` for the first few entries of a list-shaped `detail`."""
+    parts: list[str] = []
+    for entry in detail[:3]:
+        if not isinstance(entry, dict) or not isinstance(entry.get("msg"), str):
+            continue
+        loc = entry.get("loc")
+        names = [x for x in loc if isinstance(x, str)] if isinstance(loc, (list, tuple)) else []
+        field = next((n for n in reversed(names) if n not in ("query", "body", "path")), "")
+        parts.append(f"{field}: {entry['msg']}" if field else entry["msg"])
+    return "; ".join(parts) or None
+
+
 def _envelope(body: bytes) -> tuple[str | None, object]:
     """`(code, message)` from the error envelope, whichever of its shapes arrived.
 
@@ -324,6 +363,11 @@ def _envelope(body: bytes) -> tuple[str | None, object]:
     node: object = parsed.get("error")
     if not isinstance(node, dict):
         detail = parsed.get("detail")
+        if isinstance(detail, list):
+            # FastAPI's own validation answer: a LIST of `{loc, msg, type}`. It
+            # carries the field and the reason, which is exactly what lets a
+            # model fix its call, so it is read rather than dropped.
+            return None, _validation_message(detail)
         node = detail.get("error") if isinstance(detail, dict) and isinstance(
             detail.get("error"), dict
         ) else detail
@@ -363,11 +407,12 @@ def classify_failure(
     incident = f" Incident reference: {ref}." if ref else ""
 
     if status in (400, 422):
-        # 422 is the backend's answer to a publisherId or sourceId it does not
-        # know ("SEBI" for "sebi"). Read as a fault it told the model the corpus
-        # was down and invited a retry of the same wrong id.
+        # The backend's answer to a publisherId or sourceId it does not know
+        # ("SEBI" for "sebi") is a 422 from the proxy and a 400 from the tracker
+        # for a malformed one. Read as a fault it told the model the corpus was
+        # down and invited a retry of the same wrong id. Both get the hint.
         shown = _safe_message(response, message)
-        hint = " Valid ids come from get_regulatory_coverage." if status == 422 else ""
+        hint = " Valid ids come from get_regulatory_coverage."
         return RegulatoryToolError(
             "invalid_request",
             f"{shown} Fix the parameter and call again.{hint}"
@@ -436,7 +481,7 @@ def classify_failure(
         return RegulatoryToolError(
             "response_too_large",
             "This response is larger than the service relays. Do not retry. For a "
-            "file, give the user the document's publisherFileUrl instead.",
+            "file, cite the document's sourceUrl and carry its sourceCredit instead.",
             status=502,
         )
     if status == 502:
@@ -606,6 +651,73 @@ def _file_name(response: httpx2.Response, doc_id: int) -> str:
 
 
 # ---------------------------------------------------------------------------
+# Coverage summary
+# ---------------------------------------------------------------------------
+
+#: Worse is higher. `paused` is deliberate, so it ranks below `current`; a status
+#: this table does not know ranks ABOVE `failing`, so a new value is loud, never
+#: hidden behind a healthy-looking publisher.
+_STATUS_SEVERITY = {"paused": 0, "current": 1, "stale": 2, "never_checked": 3, "failing": 4}
+_UNKNOWN_SEVERITY = 5
+
+_COVERAGE_HINT = (
+    "Call again with publisherId for one publisher's sources, or "
+    'view="sources" for every source (large).'
+)
+
+
+def summarise_coverage(body: dict[str, Any]) -> dict[str, Any]:
+    """One row per publisher from the per-source `/sources` answer.
+
+    Corpus-level fields (everything but `sources`) pass through unchanged. Each
+    row carries `sourceCount`, `documentCount`, `worstRetrievalStatus` (the most
+    severe of its sources) and `latestSourceCheckedAt` (null only when no source
+    has ever been reached, which reads as not yet checked, never as fine). A
+    body without a `sources` list is returned as it came: there is nothing to
+    summarise, and inventing an empty summary would read as an empty corpus.
+    """
+    sources = body.get("sources")
+    if not isinstance(sources, list):
+        return body
+    rows: dict[str, dict[str, Any]] = {}
+    for source in sources:
+        if not isinstance(source, dict):
+            continue
+        key = str(source.get("publisherId"))
+        row = rows.setdefault(
+            key,
+            {
+                "publisherId": source.get("publisherId"),
+                "publisherLabel": source.get("publisherLabel"),
+                "sourceCount": 0,
+                "documentCount": 0,
+                "worstRetrievalStatus": None,
+                "latestSourceCheckedAt": None,
+            },
+        )
+        row["sourceCount"] += 1
+        count = source.get("documentCount")
+        if isinstance(count, int) and not isinstance(count, bool):
+            row["documentCount"] += count
+        status = source.get("retrievalStatus")
+        if isinstance(status, str):
+            severity = _STATUS_SEVERITY.get(status, _UNKNOWN_SEVERITY)
+            worst = row["worstRetrievalStatus"]
+            if worst is None or severity > _STATUS_SEVERITY.get(worst, _UNKNOWN_SEVERITY):
+                row["worstRetrievalStatus"] = status
+        checked = source.get("sourceCheckedAt")
+        # One ISO format upstream, so the string order is the time order.
+        if isinstance(checked, str) and (
+            row["latestSourceCheckedAt"] is None or checked > row["latestSourceCheckedAt"]
+        ):
+            row["latestSourceCheckedAt"] = checked
+    summary = {k: v for k, v in body.items() if k != "sources"}
+    summary["publishers"] = list(rows.values())
+    summary["hint"] = _COVERAGE_HINT
+    return summary
+
+
+# ---------------------------------------------------------------------------
 # Registration
 # ---------------------------------------------------------------------------
 
@@ -723,6 +835,7 @@ def register_regulatory_tools(
         publisherId: Annotated[list[_Items] | None, Field(description=_PUBLISHER)] = None,
         sourceId: Annotated[list[_Items] | None, Field(description=_SOURCE)] = None,
         docType: Annotated[list[_Items] | None, Field(description=_DOC_TYPE)] = None,
+        lane: Annotated[list[_Lane] | None, Field(max_length=10, description=_LANE)] = None,
         id: Annotated[  # noqa: A002 - the wire name
             list[Annotated[int, Field(ge=1)]] | None,
             Field(
@@ -733,11 +846,20 @@ def register_regulatory_tools(
         publishedFrom: Annotated[_Day | None, Field(description=_DATE)] = None,
         publishedTo: Annotated[_Day | None, Field(description=_DATE)] = None,
         firstSeenFrom: Annotated[
-            _Day | None,
+            _DayOrInstant | None,
             Field(
                 description=(
-                    "ISO date, YYYY-MM-DD: only documents that entered our corpus on "
+                    "ISO date or instant: only documents that entered our corpus at "
                     "or after it. Use this, not publishedFrom, for what is new to us."
+                )
+            ),
+        ] = None,
+        firstSeenTo: Annotated[
+            _DayOrInstant | None,
+            Field(
+                description=(
+                    "ISO date (through that UTC day) or instant: only documents that "
+                    "entered our corpus by then."
                 )
             ),
         ] = None,
@@ -749,8 +871,8 @@ def register_regulatory_tools(
             Literal["relevance", "published", "first_seen"] | None,
             Field(
                 description=(
-                    "Order of results. Default: relevance when q is given (one page, "
-                    "no cursor), published otherwise. relevance requires q."
+                    "Order of results. Default: relevance when q is given, published "
+                    "otherwise. relevance requires q."
                 )
             ),
         ] = None,
@@ -772,10 +894,12 @@ def register_regulatory_tools(
                 publisherId=publisherId,
                 sourceId=sourceId,
                 docType=docType,
+                lane=lane,
                 id=id,
                 publishedFrom=publishedFrom,
                 publishedTo=publishedTo,
                 firstSeenFrom=firstSeenFrom,
+                firstSeenTo=firstSeenTo,
                 hasBody=hasBody,
                 sort=sort,
                 facets=facets,
@@ -799,12 +923,41 @@ def register_regulatory_tools(
             list[Literal["body", "versions", "diff"]] | None,
             Field(description="Extra parts to return. Omit for metadata only."),
         ] = None,
+        bodyOffset: Annotated[
+            int | None,
+            Field(
+                ge=0,
+                description="Start the body at this character: the last bodyNextOffset.",
+            ),
+        ] = None,
+        bodyMaxChars: Annotated[
+            int | None,
+            Field(
+                ge=1,
+                le=1_000_000,
+                description=f"Most body characters. Omit for {DEFAULT_BODY_MAX_CHARS}.",
+            ),
+        ] = None,
+        versionId: Annotated[
+            int | None,
+            Field(
+                ge=1,
+                description="A versionId from versions: that capture's body.",
+            ),
+        ] = None,
     ) -> dict[str, Any]:
+        if bodyMaxChars is None and include and "body" in include:
+            bodyMaxChars = DEFAULT_BODY_MAX_CHARS
         return await _get_json(
             client,
             "get_regulatory_document",
             TOOL_ROUTES["get_regulatory_document"].format(id=int(id)),
-            build_query(include=include),
+            build_query(
+                include=include,
+                bodyOffset=bodyOffset,
+                bodyMaxChars=bodyMaxChars,
+                versionId=versionId,
+            ),
         )
 
     @mcp.tool(
@@ -848,6 +1001,17 @@ def register_regulatory_tools(
                 ),
             ),
         ] = None,
+        q: Annotated[
+            str | None,
+            Field(
+                min_length=1,
+                max_length=200,
+                description=(
+                    "Words to search for, matched against each changed document's "
+                    "current version. A document with no current version cannot match."
+                ),
+            ),
+        ] = None,
         direction: Annotated[
             Literal["forward", "backward"] | None,
             Field(
@@ -860,6 +1024,7 @@ def register_regulatory_tools(
         publisherId: Annotated[list[_Items] | None, Field(description=_PUBLISHER)] = None,
         sourceId: Annotated[list[_Items] | None, Field(description=_SOURCE)] = None,
         docType: Annotated[list[_Items] | None, Field(description=_DOC_TYPE)] = None,
+        lane: Annotated[list[_Lane] | None, Field(max_length=10, description=_LANE)] = None,
         changeKind: Annotated[
             list[Literal["new", "rechanged", "retracted"]] | None,
             Field(description="Kinds of change to include. Omit for all."),
@@ -875,9 +1040,11 @@ def register_regulatory_tools(
             TOOL_ROUTES["list_regulatory_changes"],
             build_query(
                 since=since,
+                q=q,
                 publisherId=publisherId,
                 sourceId=sourceId,
                 docType=docType,
+                lane=lane,
                 changeKind=changeKind,
                 direction=direction,
                 limit=limit,
@@ -897,13 +1064,27 @@ def register_regulatory_tools(
             bool | None,
             Field(description="True to include sources we have paused."),
         ] = None,
+        view: Annotated[
+            Literal["publishers", "sources"] | None,
+            Field(
+                description=(
+                    "publishers: one row per publisher (default without publisherId). "
+                    "sources: every source (default with publisherId; large unfiltered)."
+                )
+            ),
+        ] = None,
     ) -> dict[str, Any]:
-        return await _get_json(
+        # `view` is ours: it is never sent. Unfiltered, the upstream answer is
+        # about 174 KB, so the summary is computed here from that one response.
+        body = await _get_json(
             client,
             "get_regulatory_coverage",
             TOOL_ROUTES["get_regulatory_coverage"],
             build_query(publisherId=publisherId, includePaused=includePaused),
         )
+        if (view or ("sources" if publisherId else "publishers")) == "publishers":
+            return summarise_coverage(body)
+        return body
 
     # The two ACCOUNT tools. They are not about regulatory documents at all:
     # they answer "what does this cost" and "can I afford it", which a

@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.3] - 2026-12-01
+### Added
+- **Regulatory search takes `lane` and `firstSeenTo`.** `lane` is a list (`rulebook`, `announcements`, `enforcement`, `transactions`, `pipeline`, `compliance`). `firstSeenFrom` and `firstSeenTo` accept a date or an ISO instant; a date in `firstSeenTo` runs through the end of that UTC day.
+- **`list_regulatory_changes` takes `q` and `lane`.** `q` keeps changes whose document's current version matches. The feed recipe now says an empty `items` list means keep your cursor, and to store the cursor outside the conversation.
+- **`get_regulatory_document` pages the body.** `bodyOffset`, `bodyMaxChars` and `versionId` are new. With `include` body and no `bodyMaxChars`, the server asks for 20000 characters, and the answer's `bodyNextOffset` says where to continue. `versionId` reads an older capture from `include` versions. The diff now returns the changed lines (`addedSample`, `removedSample`).
+- **`get_regulatory_coverage` takes `view`.** With no `publisherId` it returns one row per publisher (source count, document count, worst `retrievalStatus`, latest `sourceCheckedAt`) plus the corpus-level fields, about 8 KB instead of 174 KB. `view` set to `sources` returns every source; a `publisherId` returns that publisher's sources as before.
+
+### Changed
+- The tool list grew with those parameters; the token budget test moved from 2,700 to 3,200 estimated tokens (measured 3,088).
+
+### Fixed
+- **Relevance search pages.** The text said it returned one page only; a `nextCursor` is returned like every other sort.
+- **A 400 gets the coverage hint too.** The tracker answers a malformed id (`publisherId=SEBI`) with 400, and only 422 pointed at `get_regulatory_coverage`. A 422 whose `detail` is a list now keeps its field and reason instead of the generic text.
+- **The file-too-large text no longer sends the user to `publisherFileUrl`**, which is null whenever we hold a copy. It says to cite `sourceUrl` and carry `sourceCredit`. The search text also says `totalIsExact` false means `total` is a floor, and that a future `publishedAt` (cause lists) is genuine.
+- The module docstring said the proxy router was not mounted. It is.
+
 ## [0.7.2] - 2026-11-27
 ### Added
 - **India case law and tribunal tools are curated like the act tools.** Fifteen tools that were published with generated text now have written descriptions, titles and annotations, and the server instructions cover case law and tribunals. The case-citation resolver is marked read-only.
