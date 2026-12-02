@@ -121,21 +121,26 @@ async def test_the_discovery_documents_match_the_snapshot(
 
 
 @pytest.mark.usefixtures("_live_api", "_oauth_on")
-async def test_no_india_route_or_discovery_document_survives_on_this_host() -> None:
-    """Every India shape 404s here, documents included.
+async def test_no_india_server_or_document_is_served_here_and_in_points_to_in_mcp() -> None:
+    """No India server or discovery document is served on this host.
 
-    Until 2026-11-26 this asserted the opposite and recorded it: `/in/mcp`
-    answered 200 with NO challenge, and each of these five well-known paths was
-    a measured 404, which together were the proof a path mount cannot do OAuth.
-    India now lives at `in-mcp.vaquill.ai`, an origin root, so the snapshot
-    records the clean removal instead.
+    History. Until 2026-11-26 `/in/mcp` answered 200 with NO challenge and each
+    of these five well-known paths was a measured 404, which together were the
+    proof a path mount cannot do OAuth. India then moved to `in-mcp.vaquill.ai`,
+    an origin root, and every shape here answered 404. Since 2026-12-02 every
+    path under `/in` answers 308 to the same path on in-mcp, so a connector set
+    up before the move learns the new address (about 1,700 such calls a day were
+    getting a bare 404).
 
     All five probes stay. A partial removal (the mount gone while a stale
     discovery document is still published, or the reverse) is the state that
-    makes a client retry against a half-server, and it is indistinguishable
-    from a clean removal unless both shapes are probed.
+    makes a client retry against a half-server. So: the two path-insertion
+    documents outside `/in` still 404 (this host publishes nothing for India),
+    and the three under `/in` redirect to in-mcp's own documents, which describe
+    in-mcp. Nothing on this host answers with India content or a challenge.
     """
     origin = "https://mcp.vaquill.ai"
+    new_origin = "https://in-mcp.vaquill.ai"
     probes = (
         "/.well-known/oauth-protected-resource/in/mcp",
         "/.well-known/oauth-authorization-server/in",
@@ -148,11 +153,21 @@ async def test_no_india_route_or_discovery_document_survives_on_this_host() -> N
             transport=httpx2.ASGITransport(app=app), base_url=origin
         ) as raw:
             india = await raw.post("/in/mcp", json=_INIT, headers=_HEADERS)
-            well_known = {path: (await raw.get(path)).status_code for path in probes}
+            answers = {path: await raw.get(path) for path in probes}
 
-    assert india.status_code == 404, "the /in/mcp mount is still bound"
-    assert set(well_known.values()) == {404}, well_known
-    current = {"challenge": _record(india), "wellKnownStatus": well_known}
+    assert india.status_code == 308, "the /in/mcp URL no longer redirects"
+    assert india.headers["location"] == f"{new_origin}/mcp"
+    for path, answer in answers.items():
+        if path.startswith("/in/"):
+            assert answer.status_code == 308, path
+            assert answer.headers["location"] == new_origin + path[len("/in") :], path
+        else:
+            assert answer.status_code == 404, path
+    current = {
+        "challenge": _record(india),
+        "location": india.headers["location"],
+        "wellKnownStatus": {path: a.status_code for path, a in answers.items()},
+    }
     assert "wwwAuthenticate" not in current["challenge"]
     check_golden(current, _GOLDEN, _ENV, key=f"{origin}/in/mcp")
 

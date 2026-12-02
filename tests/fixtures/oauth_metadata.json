@@ -49,14 +49,15 @@
   },
   "https://mcp.vaquill.ai/in/mcp": {
     "challenge": {
-      "status": 404
+      "status": 308
     },
+    "location": "https://in-mcp.vaquill.ai/mcp",
     "wellKnownStatus": {
       "/.well-known/oauth-authorization-server/in": 404,
       "/.well-known/oauth-protected-resource/in/mcp": 404,
-      "/in/.well-known/oauth-authorization-server": 404,
-      "/in/.well-known/oauth-protected-resource": 404,
-      "/in/mcp/.well-known/oauth-protected-resource": 404
+      "/in/.well-known/oauth-authorization-server": 308,
+      "/in/.well-known/oauth-protected-resource": 308,
+      "/in/mcp/.well-known/oauth-protected-resource": 308
     }
   },
   "https://reg-mcp.vaquill.ai": {
