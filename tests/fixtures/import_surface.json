@@ -282,6 +282,7 @@
       "AsyncGenerator",
       "AsyncIterator",
       "CaseLawErrorGuidance",
+      "CitationReadyResults",
       "ConnectorKeyResolver",
       "DeterministicToolOrder",
       "FastMCP",
@@ -336,6 +337,7 @@
       "register_resources",
       "square_icon",
       "time",
+      "uuid",
       "without_deprecated_operations"
     ]
   },
@@ -397,6 +399,7 @@
     "attributes": [
       "AsyncIterator",
       "CaseLawErrorGuidance",
+      "CitationReadyResults",
       "Counter",
       "DeterministicToolOrder",
       "FastMCP",
@@ -413,6 +416,7 @@
       "TOOL_TITLES",
       "ToolAnnotations",
       "_ACKNOWLEDGED_WRITE_POSTS",
+      "_ALWAYS_HIDDEN_PARAMS",
       "_DESTRUCTIVE",
       "_FUNC_OVERRIDES",
       "_HIDDEN_PARAMS",

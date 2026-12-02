@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 import httpx2
 import pytest
-from fastmcp.exceptions import ToolError
+from fastmcp.exceptions import ToolError, ValidationError
 
 from vaquill_mcp import ops_alerts, remote
 from vaquill_mcp.remote import MissingApiKey, _RetryTransport
@@ -159,9 +159,13 @@ async def _raising(exc: BaseException):
         (RuntimeError("boom with user text"), "MCP tool crashed* `search_us_statutes` (RuntimeError)"),
         (MissingApiKey("no key"), "MCP call with no API key* on `search_us_statutes`"),
         (ToolError("Section not found"), None),
+        (
+            ValidationError("Missing required arguments: act_id with user text"),
+            "MCP call with invalid arguments* on `search_us_statutes`",
+        ),
     ],
 )
-async def test_the_middleware_reports_crashes_and_missing_keys_only(
+async def test_the_middleware_reports_crashes_missing_keys_and_bad_arguments_only(
     posted: list[str], exc: BaseException, expected: str | None
 ) -> None:
     middleware = ops_alerts.FailureAlerts()
@@ -174,6 +178,8 @@ async def test_the_middleware_reports_crashes_and_missing_keys_only(
         assert len(posted) == 1
         assert expected in posted[0]
         assert "user text" not in posted[0]
+        # A client's argument mistake must never read as a server crash.
+        assert ("crashed" in posted[0]) == ("crashed" in expected)
 
 
 async def test_slack_markup_in_a_name_is_inert(posted: list[str]) -> None:

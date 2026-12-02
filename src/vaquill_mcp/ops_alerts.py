@@ -9,7 +9,9 @@ reach that log, so this server reports them itself:
 * a 5xx answered by the edge rather than the backend (Traefik, or uvicorn
   shedding load), recognised by the missing `X-Request-ID` the backend's
   middleware puts on every answer it sends;
-* a tool that crashed inside this server, or a call that arrived with no key.
+* a tool that crashed inside this server, a call that arrived with no key, or a
+  call whose arguments failed the tool's schema (FastMCP answers it before any
+  request is built, so the backend never logs it).
 
 Posting goes straight to Slack, not through the backend, because the backend
 being down is one of the things to report.
@@ -33,7 +35,7 @@ from typing import Any
 
 import httpx2
 import mcp.types as mt
-from fastmcp.exceptions import ToolError
+from fastmcp.exceptions import ToolError, ValidationError
 from fastmcp.server.middleware import CallNext, Middleware, MiddlewareContext
 
 from vaquill_mcp.client_identity import calling_client
@@ -142,6 +144,14 @@ class FailureAlerts(Middleware):
     A `ToolError` is an answer, not a crash: the backend's own error messages
     arrive that way and the database trigger already reports those. The one
     exception is a call with no key, which the backend never sees.
+
+    FastMCP's `ValidationError` is not a crash either. It is raised only for the
+    CALLER's arguments (missing, unknown or mistyped; FastMCP's own comment in
+    `function_tool` calls it "a client error rather than a server bug"), and the
+    client receives the reason. Measured 2026-12-02: a probe calling
+    `get_section_changes` and `get_section_neighbors` with no `act_id` posted
+    "MCP tool crashed ... (ValidationError)" twice. It is still reported, as a
+    warning, because the backend never sees such a call either.
     """
 
     async def on_call_tool(
@@ -159,6 +169,13 @@ class FailureAlerts(Middleware):
                     tool,
                     f":warning: *MCP call with no API key* on `{tool}`"
                     " (the client sent neither a sign-in nor a key)",
+                )
+            elif isinstance(exc, ValidationError):
+                report(
+                    "bad_arguments",
+                    tool,
+                    f":warning: *MCP call with invalid arguments* on `{tool}`"
+                    " (the client's mistake, answered with the reason; not a server fault)",
                 )
             elif not isinstance(exc, ToolError):
                 name = type(exc).__name__

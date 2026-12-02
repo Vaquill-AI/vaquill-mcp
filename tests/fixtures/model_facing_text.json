@@ -47,10 +47,6 @@
         "annotationTitle": "Act Amendment History",
         "description": "The amendment history recorded against one enactment: substitutions, insertions and omissions, each with the amending Act and its effective date (e.g. 'Subs. by Act 22 of 2023, s. 44 (w.e.f. 13-11-2025)'). Use to check whether a provision still reads as enacted before relying on its text. An empty list means no amendment was recorded, NOT that the Act was never amended.",
         "schema": {
-          "properties.Idempotency-Key.description": "Optional, 16 to 255 visible ASCII characters (a UUIDv4 is ideal). A retry with the same key and request replays the original 2xx for 24 hours without charging again; the same key with a different request is rejected.",
-          "properties.Idempotency-Key.examples": [
-            "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-          ],
           "properties.act_id.description": "India act identifier, e.g. `IND_central_20062` (the Bharatiya Nyaya Sanhita, 2023). Take it from search_acts, list_acts or resolve_india_citation. An act name or citation (`IPC`, `The Companies Act, 2013`) is not an id: it returns 404 with `suggestedRequest`, the call that finds the id.",
           "properties.act_id.examples": [
             "IND_state_20326"
@@ -92,10 +88,6 @@
         "annotationTitle": "Act Section Metadata",
         "description": "Metadata for one provision: citation, position in the act, structural features and references, but no text (use get_act_section_body). Pass include (history, references) to add section.history, the first 100 amendment events, and section.references at no extra charge; not with version. Pass version (a versionId from get_act_versions) for an earlier corpus state; version dates are when the corpus observed the text, not legal effective dates. wordCount covers all passages. ",
         "schema": {
-          "properties.Idempotency-Key.description": "Optional, 16 to 255 visible ASCII characters (a UUIDv4 is ideal). A retry with the same key and request replays the original 2xx for 24 hours without charging again; the same key with a different request is rejected.",
-          "properties.Idempotency-Key.examples": [
-            "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-          ],
           "properties.act_id.description": "India act identifier, e.g. `IND_central_20062` (the Bharatiya Nyaya Sanhita, 2023). Take it from search_acts, list_acts or resolve_india_citation. An act name or citation (`IPC`, `The Companies Act, 2013`) is not an id: it returns 404 with `suggestedRequest`, the call that finds the id.",
           "properties.act_id.examples": [
             "IND_state_20326"
@@ -119,10 +111,6 @@
         "annotationTitle": "Act Section Text",
         "description": "The publisher's full text for one provision, taken directly from the act document without synthesized search headers. Use when reading, quoting or citing the provision's wording rather than its metadata. Amendments are not applied to this text: check get_act_section with include history for recorded changes before treating the wording as current law. For earlier wording pass version (a versionId from get_act_versions); its dates are corpus observation dates, not legal effective dates. ",
         "schema": {
-          "properties.Idempotency-Key.description": "Optional, 16 to 255 visible ASCII characters (a UUIDv4 is ideal). A retry with the same key and request replays the original 2xx for 24 hours without charging again; the same key with a different request is rejected.",
-          "properties.Idempotency-Key.examples": [
-            "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-          ],
           "properties.act_id.description": "India act identifier, e.g. `IND_central_20062` (the Bharatiya Nyaya Sanhita, 2023). Take it from search_acts, list_acts or resolve_india_citation. An act name or citation (`IPC`, `The Companies Act, 2013`) is not an id: it returns 404 with `suggestedRequest`, the call that finds the id.",
           "properties.act_id.examples": [
             "IND_state_20326"
@@ -142,10 +130,6 @@
         "annotationTitle": "Act Table of Contents",
         "description": "An act's table of contents, with chapters and parts where the publisher supplies them and provisions listed beneath. Use when locating a section or planning a traversal of the act. hasHierarchy is false for most acts, where nodes is a flat section list rather than an error. Section numbers sort numerically with alphabetic suffixes attached. ",
         "schema": {
-          "properties.Idempotency-Key.description": "Optional, 16 to 255 visible ASCII characters (a UUIDv4 is ideal). A retry with the same key and request replays the original 2xx for 24 hours without charging again; the same key with a different request is rejected.",
-          "properties.Idempotency-Key.examples": [
-            "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-          ],
           "properties.act_id.description": "India act identifier, e.g. `IND_central_20062` (the Bharatiya Nyaya Sanhita, 2023). Take it from search_acts, list_acts or resolve_india_citation. An act name or citation (`IPC`, `The Companies Act, 2013`) is not an id: it returns 404 with `suggestedRequest`, the call that finds the id.",
           "properties.act_id.examples": [
             "IND_state_20326"
@@ -157,10 +141,6 @@
         "annotationTitle": "Act Version History",
         "description": "Every recorded state of an act's text, oldest first, with the one served today marked isCurrent. Use for the wording as it stood earlier: pass a versionId as version to get_act_section or get_act_section_body. observedFrom and observedTo are when the weekly corpus sync observed the text, NOT legal effective dates; use get_act_amendments for those. For change events use get_changes with actId. An act with no recorded history returns one version with source initial. ",
         "schema": {
-          "properties.Idempotency-Key.description": "Optional, 16 to 255 visible ASCII characters (a UUIDv4 is ideal). A retry with the same key and request replays the original 2xx for 24 hours without charging again; the same key with a different request is rejected.",
-          "properties.Idempotency-Key.examples": [
-            "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-          ],
           "properties.act_id.description": "India act identifier, e.g. `IND_central_20062` (the Bharatiya Nyaya Sanhita, 2023). Take it from search_acts, list_acts or resolve_india_citation. An act name or citation (`IPC`, `The Companies Act, 2013`) is not an id: it returns 404 with `suggestedRequest`, the call that finds the id.",
           "properties.act_id.examples": [
             "IND_state_20326"
@@ -172,10 +152,6 @@
         "annotationTitle": "Act Change Feed",
         "description": "The act-level change feed of the weekly corpus sync, oldest first: acts newly loaded, text replaced, or amendment record updated, each with its versionId after the change. Use to see what moved since a date (since, YYYY-MM-DD) or to keep a copy current: pass the last nextCursor back unchanged. Pass actId for one act's events (its stored versions are get_act_versions). Dates are when the sync observed the change, not legal effective dates. Acts only: no case law or tribunal changes. ",
         "schema": {
-          "properties.Idempotency-Key.description": "Optional, 16 to 255 visible ASCII characters (a UUIDv4 is ideal). A retry with the same key and request replays the original 2xx for 24 hours without charging again; the same key with a different request is rejected.",
-          "properties.Idempotency-Key.examples": [
-            "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-          ],
           "properties.actId.description": "Only this act's change events, from an id returned as `actId` on a row or by resolve_india_citation. Order and paging are unchanged and `withdrawnCandidates` is empty. An id with no row in the window gives an empty page and a `note`, not an error.",
           "properties.actId.examples": [
             "IND_state_20326"
@@ -200,10 +176,6 @@
         "annotationTitle": "IPC/CrPC to BNS/BNSS Mapping",
         "description": "Map a repealed Indian criminal code to the 2023 code that replaced it, section by section: IPC to BNS and CrPC to BNSS, in force from 1 July 2024. Pass either side ('ipc' or 'bns' both work). Use whenever a source or the user cites an old section number, so you answer under the provision in force. Pass section (repealed code, e.g. 302) and/or newSection (successor, e.g. 103) for one row, not the whole table. 'iea'/'bsa' return 404 until that mapping lands.",
         "schema": {
-          "properties.Idempotency-Key.description": "Optional, 16 to 255 visible ASCII characters (a UUIDv4 is ideal). A retry with the same key and request replays the original 2xx for 24 hours without charging again; the same key with a different request is rejected.",
-          "properties.Idempotency-Key.examples": [
-            "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-          ],
           "properties.act_code.description": "`ipc` and `bns` return the same mapping, as do `crpc` and `bnss`. Case-insensitive. `iea` and `bsa` are accepted but return 404 until their mapping is available.",
           "properties.act_code.enum": [
             "ipc",
@@ -245,10 +217,6 @@
         "annotationTitle": "Judgment Text",
         "description": "The judgment's full text, stitched from its stored passages with the overlap between passages shown once. Use when reading, quoting or analysing a judgment found through search_india_cases, list_india_cases or resolve_india_case. Check complete: when false the text is returned with missingChunkIndexes listing the gaps. include=segments adds the offset of each passage in text. Judgments can be very long. ",
         "schema": {
-          "properties.Idempotency-Key.description": "Optional, 16 to 255 visible ASCII characters (a UUIDv4 is ideal). A retry with the same key and request replays the original 2xx for 24 hours without charging again; the same key with a different request is rejected.",
-          "properties.Idempotency-Key.examples": [
-            "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-          ],
           "properties.caseId.description": "The judgment's corpus id, e.g. `2020_INSC_548`, as search_india_cases, list_india_cases or resolve_india_case returns it.",
           "properties.caseId.examples": [
             "2020_INSC_548"
@@ -264,10 +232,6 @@
         "annotationTitle": "Judgment Record",
         "description": "The case-level record of one judgment: title, court, decision date, case number, reporter citations, bench, disposition and parties. Use after search_india_cases or resolve_india_case to confirm which judgment you hold before reading it with get_india_case_body. decisionDate is null when the stored date is missing or implausible: read dateQuality. reportedYear is the year of the reporter volume and can differ from the decision year. The archived source file is not served by this server. ",
         "schema": {
-          "properties.Idempotency-Key.description": "Optional, 16 to 255 visible ASCII characters (a UUIDv4 is ideal). A retry with the same key and request replays the original 2xx for 24 hours without charging again; the same key with a different request is rejected.",
-          "properties.Idempotency-Key.examples": [
-            "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-          ],
           "properties.caseId.description": "The judgment's corpus id, e.g. `2020_INSC_548`, as search_india_cases, list_india_cases or resolve_india_case returns it.",
           "properties.caseId.examples": [
             "2020_INSC_548"
@@ -285,10 +249,6 @@
         "annotationTitle": "Similar Judgments",
         "description": "Judgments whose text is semantically closest to a given judgment, best first, never including itself. Use to extend research from one good judgment to its neighbours, narrowed by court, courtType and decision dates. Similarity is of meaning only: it does not say that one judgment relies on, follows or departs from another, and this is not a citator. meta.partial true means one source failed and the list may be missing judgments. ",
         "schema": {
-          "properties.Idempotency-Key.description": "Optional, 16 to 255 visible ASCII characters (a UUIDv4 is ideal). A retry with the same key and request replays the original 2xx for 24 hours without charging again; the same key with a different request is rejected.",
-          "properties.Idempotency-Key.examples": [
-            "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-          ],
           "properties.caseId.description": "The judgment's corpus id, e.g. `2020_INSC_548`, as search_india_cases, list_india_cases or resolve_india_case returns it.",
           "properties.caseId.examples": [
             "2020_INSC_548"
@@ -327,10 +287,6 @@
         "annotationTitle": "Tribunal Matter Record",
         "description": "Everything held about one matter, identified by the pair (tribunal, caseId) exactly as a list or search returned them: title, parties, bench, members, case number, decision date and its quality, document availability and the order list where the forum has one. This is the authority on decisionDate, which can differ from a list row's: read dateQuality and dateBasis. A record of what a forum published, not a citator: it says nothing about whether the matter is still good law. ",
         "schema": {
-          "properties.Idempotency-Key.description": "Optional, 16 to 255 visible ASCII characters (a UUIDv4 is ideal). A retry with the same key and request replays the original 2xx for 24 hours without charging again; the same key with a different request is rejected.",
-          "properties.Idempotency-Key.examples": [
-            "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-          ],
           "properties.caseId.description": "The matter's id within its forum, exactly as a list or search returned it, prefix included. The prefix is never parsed to infer the forum: pass `tribunal` separately.",
           "properties.caseId.examples": [
             "CAT_CIS_OA7962024_5dd99505"
@@ -354,10 +310,6 @@
         "annotationTitle": "Acts Citing This One",
         "description": "Paged inbound citations from provisions elsewhere in the corpus that name an act. Use when finding provisions that mention the act, rather than following its outbound references. Matching uses the act's title, not its identifier, so title variants and line breaks can be missed. Read matchBasis and treat results as a floor. total counts distinct citing provisions across all pages. ",
         "schema": {
-          "properties.Idempotency-Key.description": "Optional, 16 to 255 visible ASCII characters (a UUIDv4 is ideal). A retry with the same key and request replays the original 2xx for 24 hours without charging again; the same key with a different request is rejected.",
-          "properties.Idempotency-Key.examples": [
-            "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-          ],
           "properties.act_id.description": "India act identifier, e.g. `IND_central_20062` (the Bharatiya Nyaya Sanhita, 2023). Take it from search_acts, list_acts or resolve_india_citation. An act name or citation (`IPC`, `The Companies Act, 2013`) is not an id: it returns 404 with `suggestedRequest`, the call that finds the id.",
           "properties.act_id.examples": [
             "IND_state_17068"
@@ -378,10 +330,6 @@
         "annotationTitle": "Defined Terms in an Act",
         "description": "Extracted defined terms and their defining provisions, plus a separate definitionSections list. Use when a question turns on an act's own meaning of a term. Extraction covers only a minority of acts, so an empty result does not mean the act defines nothing. definitionSections identifies provisions to read even without extracted terms. terms is paged, but definitionSections is not. ",
         "schema": {
-          "properties.Idempotency-Key.description": "Optional, 16 to 255 visible ASCII characters (a UUIDv4 is ideal). A retry with the same key and request replays the original 2xx for 24 hours without charging again; the same key with a different request is rejected.",
-          "properties.Idempotency-Key.examples": [
-            "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-          ],
           "properties.act_id.description": "India act identifier, e.g. `IND_central_20062` (the Bharatiya Nyaya Sanhita, 2023). Take it from search_acts, list_acts or resolve_india_citation. An act name or citation (`IPC`, `The Companies Act, 2013`) is not an id: it returns 404 with `suggestedRequest`, the call that finds the id.",
           "properties.act_id.examples": [
             "IND_central_2114"
@@ -402,10 +350,6 @@
         "annotationTitle": "Act Record and Status",
         "description": "One act's record: title, standing, links to its text, PDF and HTML, and counts. Use to assess whether an act remains law. publisherStatus (India Code's label), servedStatus (API availability) and repealClaim (the publisher's sourced repeal record) are separate statements, not one verdict; repealClaim does not verify the repealing instrument was brought into force. counts holds sectionCount, passageCount and subordinateCount (null when uncounted, never 0). A retired act: links and counts null. ",
         "schema": {
-          "properties.Idempotency-Key.description": "Optional, 16 to 255 visible ASCII characters (a UUIDv4 is ideal). A retry with the same key and request replays the original 2xx for 24 hours without charging again; the same key with a different request is rejected.",
-          "properties.Idempotency-Key.examples": [
-            "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-          ],
           "properties.act_id.description": "India act identifier, e.g. `IND_central_20062` (the Bharatiya Nyaya Sanhita, 2023). Take it from search_acts, list_acts or resolve_india_citation. An act name or citation (`IPC`, `The Companies Act, 2013`) is not an id: it returns 404 with `suggestedRequest`, the call that finds the id.",
           "properties.act_id.examples": [
             "IND_state_20326"
@@ -417,10 +361,6 @@
         "annotationTitle": "Rules Made Under an Act",
         "description": "Paged rules, regulations, notifications and orders the publisher records as made under an act. Use when looking beyond the parent statute to its subordinate instruments. Matching uses the parent's title, not parent_act_id, which is an India Code identifier that does not address this corpus. Check matchBasis. total counts distinct instruments across all pages, while returned counts rows on this page. ",
         "schema": {
-          "properties.Idempotency-Key.description": "Optional, 16 to 255 visible ASCII characters (a UUIDv4 is ideal). A retry with the same key and request replays the original 2xx for 24 hours without charging again; the same key with a different request is rejected.",
-          "properties.Idempotency-Key.examples": [
-            "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-          ],
           "properties.act_id.description": "India act identifier, e.g. `IND_central_20062` (the Bharatiya Nyaya Sanhita, 2023). Take it from search_acts, list_acts or resolve_india_citation. An act name or citation (`IPC`, `The Companies Act, 2013`) is not an id: it returns 404 with `suggestedRequest`, the call that finds the id.",
           "properties.act_id.examples": [
             "IND_state_17068"
@@ -441,10 +381,6 @@
         "annotationTitle": "Browse Indian Acts",
         "description": "Browse and filter enactments rather than searching their text: by jurisdiction (central or a state), issuing regulator, year and status. Use when the user wants to know WHAT exists in an area before asking what it says, or to confirm an Act's exact title before citing it.",
         "schema": {
-          "properties.Idempotency-Key.description": "Optional, 16 to 255 visible ASCII characters (a UUIDv4 is ideal). A retry with the same key and request replays the original 2xx for 24 hours without charging again; the same key with a different request is rejected.",
-          "properties.Idempotency-Key.examples": [
-            "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-          ],
           "properties.category.anyOf[0].enum": [
             "central",
             "state",
@@ -557,10 +493,6 @@
         "annotationTitle": "Browse Indian Judgments",
         "description": "Browse judgments by court and decision date with no query, newest first (order decided_asc for oldest first). Use to see what a court decided in a window, or to walk a court's judgments. Only judgments with full text and a known court and decision date are listed. Paged by cursor with no total: follow meta.nextCursor while meta.hasMore is true. For a topic use search_india_cases; for one known case use resolve_india_case. ",
         "schema": {
-          "properties.Idempotency-Key.description": "Optional, 16 to 255 visible ASCII characters (a UUIDv4 is ideal). A retry with the same key and request replays the original 2xx for 24 hours without charging again; the same key with a different request is rejected.",
-          "properties.Idempotency-Key.examples": [
-            "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-          ],
           "properties.court.description": "Restrict to one or more courts by courtId, repeated as `court=a&court=b`, at most 10. Take ids from list_india_courts. An unknown id is refused with a 422 and is not charged.",
           "properties.court.examples": [
             [
@@ -617,10 +549,6 @@
         "annotationTitle": "Tribunal Matter Orders",
         "description": "The individual orders a forum recorded against one matter, newest first. Only a few forums keep an order list (hasOrderList in list_india_tribunal_forums says which); for the rest status is not_applicable with an empty list, which is an answer, not an error. Read status before orders: listed (the list, possibly empty), not_applicable, or unjoinable (the key to find orders is missing, so whether orders exist is unknown, never none). ",
         "schema": {
-          "properties.Idempotency-Key.description": "Optional, 16 to 255 visible ASCII characters (a UUIDv4 is ideal). A retry with the same key and request replays the original 2xx for 24 hours without charging again; the same key with a different request is rejected.",
-          "properties.Idempotency-Key.examples": [
-            "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-          ],
           "properties.caseId.description": "The matter's id within its forum, exactly as a list or search returned it, prefix included. The prefix is never parsed to infer the forum: pass `tribunal` separately.",
           "properties.caseId.examples": [
             "CAT_CIS_OA7962024_5dd99505"
@@ -636,10 +564,6 @@
         "annotationTitle": "Browse Tribunal Matters",
         "description": "Browse tribunal, regulator and board matters by forum, bench, year, decision date or exact case number, newest decision first, with no search term. Use when you hold a case number or want one forum's matters; to find a matter by party or title use search_india_tribunal_matters. These are case records: the corpus holds no judgment text. Paged by cursor with no total. decisionDate can be withheld: read dateQuality. ",
         "schema": {
-          "properties.Idempotency-Key.description": "Optional, 16 to 255 visible ASCII characters (a UUIDv4 is ideal). A retry with the same key and request replays the original 2xx for 24 hours without charging again; the same key with a different request is rejected.",
-          "properties.Idempotency-Key.examples": [
-            "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-          ],
           "properties.bench.description": "The bench or seat, matched exactly as the forum spells it, usually a slug such as `nclt_ahmedabad` or `cat_cis_guwahati` (DRT and DRAT use `DRAT Allahabad`). Copy the value from a matter's `bench`: there is no list of benches and a composed name matches nothing. On NCLT the stored bench often names a different city from the one in caseNumber: check caseNumber before relying on it.",
           "properties.bench.examples": [
             "nclt_ahmedabad"
@@ -684,10 +608,6 @@
         "annotationTitle": "Resolve Indian Case Citation",
         "description": "Turn a case id (2020_INSC_548), a Supreme Court neutral citation (2020 INSC 548), an SCR citation ([1982] 2 S.C.R. 186) or a case number within a court into the judgment it names. Exact matches only. SCC, AIR and SCC OnLine citations are refused, not searched: use search_india_cases for those. Give either citation or caseNumber with court. Read status before case: found, ambiguous (case numbers repeat across case types, so choose from candidates) or not_found. ",
         "schema": {
-          "properties.Idempotency-Key.description": "Optional, 16 to 255 visible ASCII characters (a UUIDv4 is ideal). A retry with the same key and request replays the original 2xx for 24 hours without charging again; the same key with a different request is rejected.",
-          "properties.Idempotency-Key.examples": [
-            "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-          ],
           "properties.caseNumber.description": "A case number as stored, e.g. `3729/2016`. Requires `court`.",
           "properties.citation.description": "A case id (`2020_INSC_548`), its neutral citation (`2020 INSC 548`) or an SCR reporter citation (`[1982] 2 S.C.R. 186`). Exactly one of `citation` or `caseNumber`.",
           "properties.citation.examples": [
@@ -701,10 +621,6 @@
         "annotationTitle": "Resolve Indian Case Citations (Batch)",
         "description": "Resolve up to 100 distinct case citations or case numbers in one call, by the same rules as resolve_india_case. Use instead of looping. Each input is {citation} or {caseNumber, court}. An unsupported or invalid input is answered in its own slot without failing the others, and repeats are folded into one. Read each result's status: found, ambiguous or not_found. ",
         "schema": {
-          "properties.Idempotency-Key.description": "Optional, 16 to 255 visible ASCII characters (a UUIDv4 is ideal). A retry with the same key and request replays the original 2xx for 24 hours without charging again; the same key with a different request is rejected.",
-          "properties.Idempotency-Key.examples": [
-            "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-          ],
           "properties.inputs.description": "Inputs to resolve, each a `citation` or a `caseNumber` with its `court`. Up to 100 distinct inputs, and up to 500 before duplicates are removed.",
           "properties.inputs.examples": [
             [
@@ -737,10 +653,6 @@
         "annotationTitle": "Resolve Indian Citation",
         "description": "The provision named by an Indian legal citation, accepting common abbreviations and flexible element order. Use when a user provides a citation rather than a research topic, such as s.302 IPC, O. 39 R. 1 CPC or Art. 21 of the Constitution. Pass asAtDate (YYYY-MM-DD, when the conduct occurred) to pick a side of the 2023 recodification: without it a criminal section number resolves to both the old code and its replacement. Malformed citations are rejected. ",
         "schema": {
-          "properties.Idempotency-Key.description": "Optional, 16 to 255 visible ASCII characters (a UUIDv4 is ideal). A retry with the same key and request replays the original 2xx for 24 hours without charging again; the same key with a different request is rejected.",
-          "properties.Idempotency-Key.examples": [
-            "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-          ],
           "properties.asAtDate.description": "YYYY-MM-DD the conduct or document belongs to; it picks a side of the 2023 recodification. Without it a criminal section number resolves to both the old code and its replacement. Before 2024-07-01 the old code answers (IPC, CrPC, Evidence Act); from that date the new one (BNS, BNSS, BSA).",
           "properties.asAtDate.examples": [
             "2019-05-01"
@@ -802,10 +714,6 @@
         "annotationTitle": "Resolve Indian Citations (Batch)",
         "description": "Provision resolutions for a list of Indian legal citations, using the same resolver as resolve_india_citation. Use when several citations need resolving without individual calls. Accepts up to 50 distinct citations and 500 entries before deduplication. One citation failing does not invalidate the others. Unknown request fields are rejected rather than ignored. ",
         "schema": {
-          "properties.Idempotency-Key.description": "Optional, 16 to 255 visible ASCII characters (a UUIDv4 is ideal). A retry with the same key and request replays the original 2xx for 24 hours without charging again; the same key with a different request is rejected.",
-          "properties.Idempotency-Key.examples": [
-            "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-          ],
           "properties.asAtDate.description": "YYYY-MM-DD the conduct or document belongs to; it picks a side of the 2023 recodification. Without it a criminal section number resolves to both the old code and its replacement. Before 2024-07-01 the old code answers (IPC, CrPC, Evidence Act); from that date the new one (BNS, BNSS, BSA).",
           "properties.asAtDate.examples": [
             "2019-05-01"
@@ -877,10 +785,6 @@
         "annotationTitle": "Search Indian Acts",
         "description": "Search Indian legislation down to the individual section: Central and State Acts and the statutory instruments made under them, including those of regulators such as SEBI and RBI. Circulars, orders and press releases are a separate corpus and are not searched here. Supports boolean and phrase queries; filters by category, state, year and status. pageSize is at most 50 and page times pageSize at most 100: narrow with filters to go deeper. The returned actId feeds every acts tool. ",
         "schema": {
-          "properties.Idempotency-Key.description": "Optional, 16 to 255 visible ASCII characters (a UUIDv4 is ideal). A retry with the same key and request replays the original 2xx for 24 hours without charging again; the same key with a different request is rejected.",
-          "properties.Idempotency-Key.examples": [
-            "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-          ],
           "properties.actStatus.anyOf[0].enum": [
             "in_force",
             "repealed",
@@ -1102,10 +1006,6 @@
         "annotationTitle": "Search Indian Case Law",
         "description": "Search Supreme Court and High Court judgments by meaning and by words. Use for a legal point, a statute or an issue, narrowed by court, courtType and decision dates; for a known citation use resolve_india_case instead. Each result is one judgment with its best-matching passage as snippet: read it with get_india_case_body. The query is matched as given, with no mapping between old and new statute names, so try both (IPC and BNS). One query pages to at most 200 results. ",
         "schema": {
-          "properties.Idempotency-Key.description": "Optional, 16 to 255 visible ASCII characters (a UUIDv4 is ideal). A retry with the same key and request replays the original 2xx for 24 hours without charging again; the same key with a different request is rejected.",
-          "properties.Idempotency-Key.examples": [
-            "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-          ],
           "properties.court.description": "Restrict to one or more courts by courtId, repeated as `court=a&court=b`, at most 10. Take ids from list_india_courts. An unknown id is refused with a 422 and is not charged.",
           "properties.court.examples": [
             [
@@ -1145,10 +1045,6 @@
         "annotationTitle": "Search Tribunal Matters",
         "description": "Find matters whose title, petitioner or respondent contains a term, with the same filters as list_india_tribunal_matters. This searches metadata, NOT judgment text: a miss does not show that a document is silent on your point, and searchScope and searchedFields in the response state what was matched. The case number is not searched: use list_india_tribunal_matters with caseNumber for an exact number. Paged by cursor. ",
         "schema": {
-          "properties.Idempotency-Key.description": "Optional, 16 to 255 visible ASCII characters (a UUIDv4 is ideal). A retry with the same key and request replays the original 2xx for 24 hours without charging again; the same key with a different request is rejected.",
-          "properties.Idempotency-Key.examples": [
-            "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-          ],
           "properties.bench.description": "The bench or seat, matched exactly as the forum spells it, usually a slug such as `nclt_ahmedabad` or `cat_cis_guwahati` (DRT and DRAT use `DRAT Allahabad`). Copy the value from a matter's `bench`: there is no list of benches and a composed name matches nothing. On NCLT the stored bench often names a different city from the one in caseNumber: check caseNumber before relying on it.",
           "properties.bench.examples": [
             "nclt_ahmedabad"
@@ -1242,10 +1138,6 @@
         "annotationTitle": "Count Sections in a Scope",
         "description": "Exact section count for a jurisdiction, corpus, code, title, chapter or part, or the number of sections matching a Boolean expression (`query` with matchType `boolean`, syntax as search_us_statutes). Use to size a job before walking divisions or paging a Boolean search. A natural-language question cannot be counted. `isExact` false means an upper bound (phrases, proximity, or filters beyond corpusType, state and status). A zero count may indicate a wrong filter. ",
         "schema": {
-          "properties.Idempotency-Key.description": "Optional, 16 to 255 visible ASCII characters (a UUIDv4 is ideal). A retry with the same key and request replays the original 2xx for 24 hours without charging again; the same key with a different request is rejected.",
-          "properties.Idempotency-Key.examples": [
-            "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-          ],
           "properties.actStatus.anyOf[0].enum": [
             "abolished",
             "deleted",
@@ -1544,10 +1436,6 @@
         "annotationTitle": "Extract Citations from Text",
         "description": "Paste text (a brief, memo or answer) and get each distinct US statute, regulation, court rule and constitution citation, resolved to its section. Not case citations (resolve_case_citations); extraction can miss one. Extraction is free (resolve=false); each distinct citation resolved is charged. Rows carry charStart/charEnd, rangeRole/rangePartner (range ends are two charged rows; `interior` rows are never charged) and counts.distinctSections. Up to 200,000 characters, never stored.",
         "schema": {
-          "properties.Idempotency-Key.description": "Optional, 16 to 255 visible ASCII characters (a UUIDv4 is ideal). A retry with the same key and request replays the original 2xx for 24 hours without charging again; the same key with a different request is rejected.",
-          "properties.Idempotency-Key.examples": [
-            "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-          ],
           "properties.includeUnresolved.default": true,
           "properties.includeUnresolved.description": "`false` drops rows that were sent to the resolver and did not resolve; rows with `skipped` set are always kept. `counts` and the charge are unchanged. Ignored when `resolve` is false.",
           "properties.includeUnresolved.examples": [
@@ -1637,10 +1525,6 @@
         "annotationTitle": "Case Citation Graph",
         "description": "The cases a decision cites (direction=cites) or the cases that cite it (direction=cited_by, the default), most-mentioned first, each with mentionCount. Use to follow the authority a court relied on or find later decisions applying it. Lists citations only. Page with limit and offset while hasMore; an empty page is charged. For a landmark case cited_by is heavy and may answer 503 (not charged): use a small limit or direction=cites, and wait before a retry. An unknown id is a 404.",
         "schema": {
-          "properties.Idempotency-Key.description": "Optional, 16 to 255 visible ASCII characters (a UUIDv4 is ideal). A retry with the same key and request replays the original 2xx for 24 hours without charging again; the same key with a different request is rejected.",
-          "properties.Idempotency-Key.examples": [
-            "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-          ],
           "properties.case_id.description": "The caseId: `USCASE_` and 20 uppercase hex characters. Malformed is a 422.",
           "properties.case_id.examples": [
             "USCASE_3F9A2B1C4D5E6F708192"
@@ -1671,10 +1555,6 @@
         "annotationTitle": "How Later Cases Describe a Case",
         "description": "How later decisions describe a case in a parenthetical, such as (holding that ...): the text and the decision and opinion that wrote it, best scored first. Use for a short account of what a case is cited for, then read the opinion before relying on it. Page with limit and offset while hasMore; an empty page is charged. An unknown id is a 404, not charged.",
         "schema": {
-          "properties.Idempotency-Key.description": "Optional, 16 to 255 visible ASCII characters (a UUIDv4 is ideal). A retry with the same key and request replays the original 2xx for 24 hours without charging again; the same key with a different request is rejected.",
-          "properties.Idempotency-Key.examples": [
-            "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-          ],
           "properties.case_id.description": "The caseId: `USCASE_` and 20 uppercase hex characters. Malformed is a 422.",
           "properties.case_id.examples": [
             "USCASE_3F9A2B1C4D5E6F708192"
@@ -1702,10 +1582,6 @@
         "annotationTitle": "Opinion Citation Graph",
         "description": "The opinions one opinion cites (direction=cites) or that cite it (direction=cited_by, the default), most-mentioned first, each with mentionCount. Use when one opinion of a decision matters, such as a dissent; for the whole decision use get_case_citations. Lists citations only. Page with limit and offset while hasMore; an empty page is charged. An unknown id is a 404, not charged.",
         "schema": {
-          "properties.Idempotency-Key.description": "Optional, 16 to 255 visible ASCII characters (a UUIDv4 is ideal). A retry with the same key and request replays the original 2xx for 24 hours without charging again; the same key with a different request is rejected.",
-          "properties.Idempotency-Key.examples": [
-            "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-          ],
           "properties.direction.default": "cited_by",
           "properties.direction.description": "`cited_by` (default): the decisions that cite this one. `cites`: the decisions this one cites.",
           "properties.direction.enum": [
@@ -1736,10 +1612,6 @@
         "annotationTitle": "Federal Register Documents for a CFR Part",
         "description": "Every Federal Register rule, proposed rule and notice whose CFR references include one title and part, newest first. The window is bounded to the `years` most recent publication years (default 5, max 12), and `coverage` says when a year was truncated. Use get_section_rulemaking for one section, and get_rulemaking_rin for the whole rulemaking behind a RIN.",
         "schema": {
-          "properties.Idempotency-Key.description": "Optional, 16 to 255 visible ASCII characters (a UUIDv4 is ideal). A retry with the same key and request replays the original 2xx for 24 hours without charging again; the same key with a different request is rejected.",
-          "properties.Idempotency-Key.examples": [
-            "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-          ],
           "properties.part.description": "CFR part number, e.g. `314`.",
           "properties.part.examples": [
             "314"
@@ -1769,10 +1641,6 @@
         "annotationTitle": "Rules Committee Record",
         "description": "One Rules Committee record by recordId (rcr_ plus 24 hex): its comment dockets, linked Federal Rules (method, confidence) and a window of page text (pageFrom, pageLimit; nextPage continues). Drafting history, not law. quality needs_ocr: no text yet; quality blank: really empty. Comments and suggestions (textWithheld: true) withhold title, filename, URLs and text. An unknown record is a refunded 404.",
         "schema": {
-          "properties.Idempotency-Key.description": "Optional, 16 to 255 visible ASCII characters (a UUIDv4 is ideal). A retry with the same key and request replays the original 2xx for 24 hours without charging again; the same key with a different request is rejected.",
-          "properties.Idempotency-Key.examples": [
-            "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-          ],
           "properties.pageFrom.default": 1,
           "properties.pageFrom.description": "First page of the record's text to return, counting from 1. Page through a long record by passing the page after the last one you received.",
           "properties.pageLimit.default": 50,
@@ -1794,10 +1662,6 @@
         "annotationTitle": "Regulations.gov Docket",
         "description": "One Regulations.gov docket, rulemaking or non-rulemaking: agency, type, title, abstract, the RIN when the agency entered one, when it was last modified, how many documents we hold and of which types, and the comment count when we measured it (null means not measured, never zero). Current state only; no comment text. Takes a docket_id such as EPA-HQ-OAR-2021-0208. An unknown docket is a 404 and is refunded. Read the documents with list_docket_documents.",
         "schema": {
-          "properties.Idempotency-Key.description": "Optional, 16 to 255 visible ASCII characters (a UUIDv4 is ideal). A retry with the same key and request replays the original 2xx for 24 hours without charging again; the same key with a different request is rejected.",
-          "properties.Idempotency-Key.examples": [
-            "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-          ],
           "properties.docket_id.description": "Regulations.gov docket id, for example `EPA-HQ-OAR-2021-0208`. Case is kept as printed.",
           "properties.docket_id.examples": [
             "EPA-HQ-OAR-2021-0208"
@@ -1809,10 +1673,6 @@
         "annotationTitle": "Rulemaking by RIN",
         "description": "Everything we hold for one Regulation Identifier Number (NNNN-AANN, such as 2060-AV16): the latest Unified Agenda entry, OIRA reviews, Regulations.gov dockets, Federal Register documents by role (proposed, final, correction), CFR parts, public laws and related RINs, each link with its basis and quality. An ambiguous link carries no pick. `coverage` lists what we do not hold. An unknown RIN is a 404 and is refunded. For edition history use list_rin_agenda.",
         "schema": {
-          "properties.Idempotency-Key.description": "Optional, 16 to 255 visible ASCII characters (a UUIDv4 is ideal). A retry with the same key and request replays the original 2xx for 24 hours without charging again; the same key with a different request is rejected.",
-          "properties.Idempotency-Key.examples": [
-            "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-          ],
           "properties.rin.description": "Regulation Identifier Number `NNNN-XXNN`; lower case is accepted.",
           "properties.rin.examples": [
             "2060-AV16"
@@ -1824,10 +1684,6 @@
         "annotationTitle": "Section Change History",
         "description": "What our refreshes have observed changing on one section over time: when it was added, amended or removed, newest first. This is our capture history, not the publisher's -- an empty list means we recorded no change, never that the section was never amended. For the publisher's own history, read amendmentHistory on the section.",
         "schema": {
-          "properties.Idempotency-Key.description": "Optional, 16 to 255 visible ASCII characters (a UUIDv4 is ideal). A retry with the same key and request replays the original 2xx for 24 hours without charging again; the same key with a different request is rejected.",
-          "properties.Idempotency-Key.examples": [
-            "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-          ],
           "properties.act_id.description": "Section identifier, e.g. `USC_T42_C21_S1983` (Title 42, Chapter 21, Section 1983, written 42 U.S.C. 1983). Take it from a search result rather than assembling it: the title and section are derivable from a citation but the CHAPTER is not, so hand-built ids usually 404.",
           "properties.act_id.examples": [
             "CFR_T21_P314_S314_50"
@@ -1858,10 +1714,6 @@
         "annotationTitle": "Sections Citing This One",
         "description": "The USC and CFR sections whose text cross-references a given section: the inverse of the crossReferences already returned on a section lookup. Use to find where a definition or requirement is actually invoked, or to gauge how load-bearing a provision is across the code.",
         "schema": {
-          "properties.Idempotency-Key.description": "Optional, 16 to 255 visible ASCII characters (a UUIDv4 is ideal). A retry with the same key and request replays the original 2xx for 24 hours without charging again; the same key with a different request is rejected.",
-          "properties.Idempotency-Key.examples": [
-            "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-          ],
           "properties.act_id.description": "Section identifier, e.g. `USC_T42_C21_S1983` (Title 42, Chapter 21, Section 1983, written 42 U.S.C. 1983). Take it from a search result rather than assembling it: the title and section are derivable from a citation but the CHAPTER is not, so hand-built ids usually 404.",
           "properties.act_id.examples": [
             "USC_T42_C21_S1983"
@@ -1883,10 +1735,6 @@
         "annotationTitle": "Same Rule in Other States",
         "description": "Provisions in OTHER states that address the same subject as a given state statute section, ranked by similarity. State statutes only. Use for fifty-state surveys, multi-jurisdiction compliance, or to check whether a client's home-state rule is typical or an outlier.",
         "schema": {
-          "properties.Idempotency-Key.description": "Optional, 16 to 255 visible ASCII characters (a UUIDv4 is ideal). A retry with the same key and request replays the original 2xx for 24 hours without charging again; the same key with a different request is rejected.",
-          "properties.Idempotency-Key.examples": [
-            "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-          ],
           "properties.act_id.description": "Section identifier, e.g. `USC_T42_C21_S1983` (Title 42, Chapter 21, Section 1983, written 42 U.S.C. 1983). Take it from a search result rather than assembling it: the title and section are derivable from a citation but the CHAPTER is not, so hand-built ids usually 404.",
           "properties.act_id.examples": [
             "USC_T42_C21_S1983"
@@ -1903,10 +1751,6 @@
         "annotationTitle": "Defined Terms in Section",
         "description": "The term definitions that govern a section, parsed from its chapter's definitions section. Use whenever a provision turns on a term of art ('covered entity', 'security', 'employer') and you need the statute's own definition rather than the ordinary meaning.",
         "schema": {
-          "properties.Idempotency-Key.description": "Optional, 16 to 255 visible ASCII characters (a UUIDv4 is ideal). A retry with the same key and request replays the original 2xx for 24 hours without charging again; the same key with a different request is rejected.",
-          "properties.Idempotency-Key.examples": [
-            "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-          ],
           "properties.act_id.description": "Section identifier, e.g. `USC_T42_C21_S1983` (Title 42, Chapter 21, Section 1983, written 42 U.S.C. 1983). Take it from a search result rather than assembling it: the title and section are derivable from a citation but the CHAPTER is not, so hand-built ids usually 404.",
           "properties.act_id.examples": [
             "USC_T42_C21_S1983"
@@ -1918,10 +1762,6 @@
         "annotationTitle": "Session Laws Affecting a Section",
         "description": "The state session laws that a publisher's own 'sections affected' tables list against one code section: which act added, amended or repealed it, the act's effective dates, and a sessionLawId to read with get_session_law. Never a complete amendment history: only acts and sessions we hold. Only some states are supported; any other section answers supported: false and is not charged. Empty with supported: true means no held table lists it.",
         "schema": {
-          "properties.Idempotency-Key.description": "Optional, 16 to 255 visible ASCII characters (a UUIDv4 is ideal). A retry with the same key and request replays the original 2xx for 24 hours without charging again; the same key with a different request is rejected.",
-          "properties.Idempotency-Key.examples": [
-            "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-          ],
           "properties.act_id.description": "Section identifier, e.g. `USC_T42_C21_S1983` (Title 42, Chapter 21, Section 1983, written 42 U.S.C. 1983). Take it from a search result rather than assembling it: the title and section are derivable from a citation but the CHAPTER is not, so hand-built ids usually 404.",
           "properties.act_id.examples": [
             "STATE_MS_T27_C71_S27-71-5"
@@ -1933,10 +1773,6 @@
         "annotationTitle": "Adjacent Sections",
         "description": "The sections immediately before and after a given section within its own chapter or code, in statutory order. Use to read a provision in context, to find a definitions or penalties sibling, or to check whether the operative language continues into the next section.",
         "schema": {
-          "properties.Idempotency-Key.description": "Optional, 16 to 255 visible ASCII characters (a UUIDv4 is ideal). A retry with the same key and request replays the original 2xx for 24 hours without charging again; the same key with a different request is rejected.",
-          "properties.Idempotency-Key.examples": [
-            "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-          ],
           "properties.act_id.description": "Section identifier, e.g. `USC_T42_C21_S1983` (Title 42, Chapter 21, Section 1983, written 42 U.S.C. 1983). Take it from a search result rather than assembling it: the title and section are derivable from a citation but the CHAPTER is not, so hand-built ids usually 404.",
           "properties.act_id.examples": [
             "USC_T42_C21_S1983"
@@ -1953,10 +1789,6 @@
         "annotationTitle": "Federal Register Documents for a CFR Section",
         "description": "The Federal Register documents behind one CFR section, from the section's printed source note and from eCFR amendment dates. `matchBasis` says which signal matched and `quality` is `verified` only when both agree; a `candidate` is a lead, not a finding. `noteIsStale` means eCFR records an amendment newer than the note prints. Read `coverage` before treating a missing document as absent. A document with one valid RIN carries `rulemakingUrl`, a pointer to get_rulemaking_rin. CFR sections only.",
         "schema": {
-          "properties.Idempotency-Key.description": "Optional, 16 to 255 visible ASCII characters (a UUIDv4 is ideal). A retry with the same key and request replays the original 2xx for 24 hours without charging again; the same key with a different request is rejected.",
-          "properties.Idempotency-Key.examples": [
-            "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-          ],
           "properties.act_id.description": "Section identifier, e.g. `USC_T42_C21_S1983` (Title 42, Chapter 21, Section 1983, written 42 U.S.C. 1983). Take it from a search result rather than assembling it: the title and section are derivable from a citation but the CHAPTER is not, so hand-built ids usually 404.",
           "properties.act_id.examples": [
             "CFR_T21_P314_S314_50"
@@ -1968,10 +1800,6 @@
         "annotationTitle": "Statute Sections (Batch)",
         "description": "Metadata for up to 50 sections in one call, by a list of act_ids. Same fields as get_us_statute_section. Use instead of looping that tool when you already hold several act_ids, for example every result of one search. Sections that are not found are skipped and not charged.",
         "schema": {
-          "properties.Idempotency-Key.description": "Optional, 16 to 255 visible ASCII characters (a UUIDv4 is ideal). A retry with the same key and request replays the original 2xx for 24 hours without charging again; the same key with a different request is rejected.",
-          "properties.Idempotency-Key.examples": [
-            "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-          ],
           "properties.actIds.description": "Section identifiers from a prior search, up to 50 per call. Duplicates are collapsed and order is preserved. DO NOT BUILD THESE FROM A CITATION: the chapter/article segments exist only in the data, so assembled ids miss. To start from a citation, use resolve_statute_citation.",
           "properties.actIds.examples": [
             [
@@ -2000,10 +1828,6 @@
         "annotationTitle": "State Session Law Record",
         "description": "One US state session law's record: citation, session, approval and effective dates, code sections it affects, official sources and textStatus. v1 covers state acts; federal session laws are on the statute tools. Accepts a sessionLawId or a citation (adds the resolve price, kept even if it does not resolve). A withheld law is still returned, textStatus withheld with withheldReason: we hold its text but a measured defect keeps it from being served.",
         "schema": {
-          "properties.Idempotency-Key.description": "Optional, 16 to 255 visible ASCII characters (a UUIDv4 is ideal). A retry with the same key and request replays the original 2xx for 24 hours without charging again; the same key with a different request is rejected.",
-          "properties.Idempotency-Key.examples": [
-            "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-          ],
           "properties.jurisdiction.anyOf[0].enum": [
             "al",
             "ak",
@@ -2077,10 +1901,6 @@
         "annotationTitle": "State Session Law Text",
         "description": "The text of one US state session law exactly as printed, about 30,000 characters per page; follow nextCursor while hasMore is true, each page charged. Check amendatoryMarkup: if lost, struck language may read as law. A withheld or not-held law answers available: false with a reason and is not charged: withheld means we hold the text but a measured defect keeps it back, so read the source instead.",
         "schema": {
-          "properties.Idempotency-Key.description": "Optional, 16 to 255 visible ASCII characters (a UUIDv4 is ideal). A retry with the same key and request replays the original 2xx for 24 hours without charging again; the same key with a different request is rejected.",
-          "properties.Idempotency-Key.examples": [
-            "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-          ],
           "properties.cursor.description": "The previous page's nextCursor, unchanged; omit for the first page. Tied to the exact text: an unknown or expired cursor is a 422, one from before the text was re-collected is a 409 (start again). Never charged. Send cursor or startChar, not both.",
           "properties.cursor.examples": [
             "eyJ2IjoyLCJvIjoyOTk4NywiaCI6IjAyNjkzZDViNTVkNDcwOWIifQ.stWHVSgGqJPIElcTLfAGHA"
@@ -2113,10 +1933,6 @@
         "annotationTitle": "Session Law Change Feed",
         "description": "A sync feed of the US state session-law registry: every law that began to be served, gained text, was corrected, unserved, withdrawn or merged, oldest first. Start with sinceId=0, then pass the returned cursor while hasMore is true. detectedAt is when we recorded the change, never an effective date. State laws only. An empty page is still charged. Read a law from the feed with get_session_law or get_session_laws_batch.",
         "schema": {
-          "properties.Idempotency-Key.description": "Optional, 16 to 255 visible ASCII characters (a UUIDv4 is ideal). A retry with the same key and request replays the original 2xx for 24 hours without charging again; the same key with a different request is rejected.",
-          "properties.Idempotency-Key.examples": [
-            "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-          ],
           "properties.jurisdiction.anyOf[0].enum": [
             "al",
             "ak",
@@ -2196,10 +2012,6 @@
         "annotationTitle": "State Session Law Versions",
         "description": "Every version of one STATE session law that we served or adopted, newest first, and which is current. A law's text can be corrected after it is first served, so the version read yesterday may not be the one a plain body call returns today. Lists when each was recorded, its length, hash and how the text was taken; carries no text. Read one version with get_session_law_body and its `version`. Takes an id, not a citation. Charged once per call; a law with a single version still answers.",
         "schema": {
-          "properties.Idempotency-Key.description": "Optional, 16 to 255 visible ASCII characters (a UUIDv4 is ideal). A retry with the same key and request replays the original 2xx for 24 hours without charging again; the same key with a different request is rejected.",
-          "properties.Idempotency-Key.examples": [
-            "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-          ],
           "properties.session_law_id.description": "A state session law id, e.g. `SSL_MN_2025S1_G_Y2025_C1`, from list_session_laws or get_session_law. Pass the id, not a citation: resolve a citation with get_session_law first. Federal `SAL_` ids 404.",
           "properties.session_law_id.examples": [
             "SSL_MN_2025S1_G_Y2025_C1"
@@ -2211,10 +2023,6 @@
         "annotationTitle": "State Session Laws (Batch)",
         "description": "Read up to 50 US state session laws in one call, by sessionLawId or citation: the record get_session_law returns, for each. Every entry is answered: served laws in `laws`, each carrying the `input` it answers, and the rest in `notFound` with a status. Duplicates collapse first. includeBody adds the first page of each law's text at the body price. To identify citations use resolve_statute_citations_batch; use this to read the records.",
         "schema": {
-          "properties.Idempotency-Key.description": "Optional, 16 to 255 visible ASCII characters (a UUIDv4 is ideal). A retry with the same key and request replays the original 2xx for 24 hours without charging again; the same key with a different request is rejected.",
-          "properties.Idempotency-Key.examples": [
-            "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-          ],
           "properties.ids.description": "Session law ids or citations (`Minn. Laws 2025, ch. 1`, `S.F.No. 1552`), at most 50 distinct entries after duplicates collapse (200 raw, 300 characters each). A citation also pays the resolve price. Federal `SAL_` ids are misses and are never charged.",
           "properties.ids.examples": [
             [
@@ -2297,10 +2105,6 @@
         "annotationTitle": "US Case Record",
         "description": "One US court decision by caseId (from a search or a citation resolve): court, dates, parties, publication status, reporter citations, citedByCount, the judges who sat and its opinions with their opinionIds. No opinion text: get_us_opinion. Several ids: get_us_cases_batch. An unknown id is a 404, not charged.",
         "schema": {
-          "properties.Idempotency-Key.description": "Optional, 16 to 255 visible ASCII characters (a UUIDv4 is ideal). A retry with the same key and request replays the original 2xx for 24 hours without charging again; the same key with a different request is rejected.",
-          "properties.Idempotency-Key.examples": [
-            "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-          ],
           "properties.case_id.description": "The caseId: `USCASE_` and 20 uppercase hex characters. Malformed is a 422.",
           "properties.case_id.examples": [
             "USCASE_3F9A2B1C4D5E6F708192"
@@ -2312,10 +2116,6 @@
         "annotationTitle": "US Cases (Batch)",
         "description": "Read up to 50 distinct US cases by caseIds in one call: the record get_us_case returns, for each, in the order sent. Use instead of a loop when you hold several ids, for example every hit of one search. Duplicates collapse (duplicatesCollapsed); an id that matches no case is listed in notFound and not charged. No opinion text: use get_us_opinion.",
         "schema": {
-          "properties.Idempotency-Key.description": "Optional, 16 to 255 visible ASCII characters (a UUIDv4 is ideal). A retry with the same key and request replays the original 2xx for 24 hours without charging again; the same key with a different request is rejected.",
-          "properties.Idempotency-Key.examples": [
-            "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-          ],
           "properties.caseIds.description": "Up to 50 distinct case ids.",
           "properties.caseIds.examples": [
             [
@@ -2329,10 +2129,6 @@
         "annotationTitle": "US Docket Record",
         "description": "One docket by docketId: court, docket number, caption, filing and termination dates, assigned judge, nature of suit, the decisions issued in it (caseIds, for get_us_case) and its oral argument ids. The docket sheet's entries and filed documents are not held, so never read this record as a complete account of what was filed. Personal identifiers are masked. An unknown id is a 404, not charged.",
         "schema": {
-          "properties.Idempotency-Key.description": "Optional, 16 to 255 visible ASCII characters (a UUIDv4 is ideal). A retry with the same key and request replays the original 2xx for 24 hours without charging again; the same key with a different request is rejected.",
-          "properties.Idempotency-Key.examples": [
-            "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-          ],
           "properties.docket_id.description": "The docketId: `USDKT_` and 20 uppercase hex characters. Malformed is a 422.",
           "properties.docket_id.examples": [
             "USDKT_3F9A2B1C4D5E6F708192"
@@ -2344,10 +2140,6 @@
         "annotationTitle": "US Judge Profile",
         "description": "One judge's profile by judgeId (from the panel on a case record): name, birth and death, positions held with court and dates, education and political affiliations. Use to learn who a judge is. To find a judge's decisions pass the id as judgeId to search_us_cases. An unknown id is a 404, not charged.",
         "schema": {
-          "properties.Idempotency-Key.description": "Optional, 16 to 255 visible ASCII characters (a UUIDv4 is ideal). A retry with the same key and request replays the original 2xx for 24 hours without charging again; the same key with a different request is rejected.",
-          "properties.Idempotency-Key.examples": [
-            "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-          ],
           "properties.include.description": "`stats` adds case counts by year, court, role and outcome, at extra cost. That extra is refunded if the count times out and `stats` is null. Omit for the profile alone.",
           "properties.include.examples": [
             "stats"
@@ -2363,10 +2155,6 @@
         "annotationTitle": "US Opinion Text",
         "description": "The text of one opinion by opinionId (listed on the case record), as `html` (default; a citation to a case we hold carries data-case-id, which get_us_case accepts) or plain `text`. A decision can have several opinions (majority, concurrence, dissent): read each by its own id. textFromOcr true means the text was recognised from a scan, so check a quotation before relying on it. An unknown id is a 404, not charged.",
         "schema": {
-          "properties.Idempotency-Key.description": "Optional, 16 to 255 visible ASCII characters (a UUIDv4 is ideal). A retry with the same key and request replays the original 2xx for 24 hours without charging again; the same key with a different request is rejected.",
-          "properties.Idempotency-Key.examples": [
-            "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-          ],
           "properties.format.default": "html",
           "properties.format.description": "`html` is our markup: paragraphs, footnotes, and a `cite` element carrying `data-case-id` where the citation points to a case we hold. `text` is the same opinion as plain text.",
           "properties.format.enum": [
@@ -2387,10 +2175,6 @@
         "annotationTitle": "US Opinions (Batch)",
         "description": "Read up to 20 opinions by opinionIds in one call, as html or text, in the order sent. An id that matches none is in notFound and one with no text is in bodyUnavailable; neither is charged. Opinions past the 2,000,000 character limit are listed in deferred, not charged: ask for those again.",
         "schema": {
-          "properties.Idempotency-Key.description": "Optional, 16 to 255 visible ASCII characters (a UUIDv4 is ideal). A retry with the same key and request replays the original 2xx for 24 hours without charging again; the same key with a different request is rejected.",
-          "properties.Idempotency-Key.examples": [
-            "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-          ],
           "properties.format.default": "html",
           "properties.format.description": "`html` (our markup) or plain `text`, the same two formats as `GET /us/opinions/{opinionId}`.",
           "properties.format.enum": [
@@ -2410,10 +2194,6 @@
         "annotationTitle": "Statute Section Metadata",
         "description": "Metadata for one US statute, regulation or rule section by act_id: citation, title hierarchy, breadcrumb, amendment history, and links to HTML, PDF and XML. Does NOT include the section text -- use get_us_statute_section_text for that. Good for confirming you have the right section before paying for its full body.",
         "schema": {
-          "properties.Idempotency-Key.description": "Optional, 16 to 255 visible ASCII characters (a UUIDv4 is ideal). A retry with the same key and request replays the original 2xx for 24 hours without charging again; the same key with a different request is rejected.",
-          "properties.Idempotency-Key.examples": [
-            "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-          ],
           "properties.act_id.description": "Section identifier, e.g. `USC_T42_C21_S1983` (Title 42, Chapter 21, Section 1983, written 42 U.S.C. 1983). Take it from a search result rather than assembling it: the title and section are derivable from a citation but the CHAPTER is not, so hand-built ids usually 404.",
           "properties.act_id.examples": [
             "USC_T42_C21_S1983"
@@ -2427,10 +2207,6 @@
         "annotationTitle": "Statute Section Text",
         "description": "The full text of a US statute, regulation or rule section by act_id. Returns styled HTML (with cross-references and paragraph numbering as officially published) and plain text. Use when you need the actual statutory language to quote, draft against, or analyze rather than just cite. A section the publisher prints as images answers `bodyUnavailable: true` with `image_only_source` and no text, and is not charged.",
         "schema": {
-          "properties.Idempotency-Key.description": "Optional, 16 to 255 visible ASCII characters (a UUIDv4 is ideal). A retry with the same key and request replays the original 2xx for 24 hours without charging again; the same key with a different request is rejected.",
-          "properties.Idempotency-Key.examples": [
-            "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-          ],
           "properties.act_id.description": "Section identifier, e.g. `USC_T42_C21_S1983` (Title 42, Chapter 21, Section 1983, written 42 U.S.C. 1983). Take it from a search result rather than assembling it: the title and section are derivable from a citation but the CHAPTER is not, so hand-built ids usually 404.",
           "properties.act_id.examples": [
             "CFR_T17_P240_S240_10b5_1"
@@ -2475,10 +2251,6 @@
         "annotationTitle": "Documents in a Docket",
         "description": "The documents of one Regulations.gov docket, oldest first: the proposal, notices, final rule and supporting material, with comment periods and Federal Register document numbers. Metadata only, no document text and no comments. Filter by documentType, openForComment and a postedFrom/postedTo window. Charged per page; an unknown docket is a 404 and is refunded.",
         "schema": {
-          "properties.Idempotency-Key.description": "Optional, 16 to 255 visible ASCII characters (a UUIDv4 is ideal). A retry with the same key and request replays the original 2xx for 24 hours without charging again; the same key with a different request is rejected.",
-          "properties.Idempotency-Key.examples": [
-            "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-          ],
           "properties.cursor.description": "`nextCursor` of the previous page; same filters.",
           "properties.docket_id.description": "Regulations.gov docket id, for example `EPA-HQ-OAR-2021-0208`. Case is kept as printed.",
           "properties.docket_id.examples": [
@@ -2509,10 +2281,6 @@
         "annotationTitle": "Unified Agenda History of a RIN",
         "description": "The Unified Agenda history of one RIN: one entry per edition that carried it (Fall 1995 onward), newest first, each with the stage, priority and timetable the agency printed in that edition. Narrow with from and to (edition ids YYYYMM, such as 202510). Charged per page; a RIN no edition carries is a 404 and is refunded. Use get_rulemaking_rin for the linked dockets and Federal Register documents.",
         "schema": {
-          "properties.Idempotency-Key.description": "Optional, 16 to 255 visible ASCII characters (a UUIDv4 is ideal). A retry with the same key and request replays the original 2xx for 24 hours without charging again; the same key with a different request is rejected.",
-          "properties.Idempotency-Key.examples": [
-            "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-          ],
           "properties.cursor.description": "`nextCursor` of the previous page; same filters.",
           "properties.from.description": "Oldest Unified Agenda edition to include, as an edition id `YYYYMM`, for example `202010`. Must not be later than `to`.",
           "properties.limit.default": 25,
@@ -2529,10 +2297,6 @@
         "annotationTitle": "Rules Committee Records",
         "description": "List Judicial Conference Rules Committee records (minutes, agenda books, reports, rules packages, comments), newest first. Filter by committee, docType, year, ruleSet, rule (needs ruleSet) and docketId. Drafting history, not law. Public comments and suggestions (textWithheld: true) withhold title, filename, sourceUrl, itemUrl and text: they name private people. Charged per page; an empty page is refunded. Read one with get_rulemaking_committee_record.",
         "schema": {
-          "properties.Idempotency-Key.description": "Optional, 16 to 255 visible ASCII characters (a UUIDv4 is ideal). A retry with the same key and request replays the original 2xx for 24 hours without charging again; the same key with a different request is rejected.",
-          "properties.Idempotency-Key.examples": [
-            "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-          ],
           "properties.committee.description": "The Judicial Conference committee that produced the record: Standing, Appellate, Bankruptcy, Civil, Criminal, Evidence or General.",
           "properties.cursor.description": "`nextCursor` of the previous page; same filters.",
           "properties.docType.description": "One of: meeting_minutes, agenda_books, committee_reports, rules_packages, preliminary_drafts, superseded_pamphlets, rules_comments, rules_suggestions, fjc_studies, past_members, special_projects, style_resources, transcripts_testimony, rules_comments_archive.",
@@ -2549,10 +2313,6 @@
         "annotationTitle": "Regulations.gov Dockets",
         "description": "List and filter Regulations.gov dockets, most recently modified first, by agencyId, docketType (Rulemaking or Nonrulemaking), rin, hasRin and a modifiedSince/modifiedUntil window. Charged per page; an empty page is still charged. nextCursor is bound to the filters that produced it, so pass it back with the same filters. Read one with get_rulemaking_docket.",
         "schema": {
-          "properties.Idempotency-Key.description": "Optional, 16 to 255 visible ASCII characters (a UUIDv4 is ideal). A retry with the same key and request replays the original 2xx for 24 hours without charging again; the same key with a different request is rejected.",
-          "properties.Idempotency-Key.examples": [
-            "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-          ],
           "properties.agencyId.description": "Only dockets of this agency, by Regulations.gov agency acronym. Case is ignored.",
           "properties.agencyId.examples": [
             "EPA"
@@ -2587,10 +2347,6 @@
         "annotationTitle": "State Session Laws",
         "description": "List one US state's session laws (acts as enacted, v1 covers state acts only). jurisdiction is REQUIRED, a two-letter state code. Filter by session, approval date or effective date, for example everything taking effect on a date. Rows include laws whose text is not served (textStatus not_held or withheld); pass hasText=true for readable ones. Page with cursor = nextCursor. An empty page is still charged.",
         "schema": {
-          "properties.Idempotency-Key.description": "Optional, 16 to 255 visible ASCII characters (a UUIDv4 is ideal). A retry with the same key and request replays the original 2xx for 24 hours without charging again; the same key with a different request is rejected.",
-          "properties.Idempotency-Key.examples": [
-            "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-          ],
           "properties.approvedFrom.description": "Only laws approved (signed) on or after this date, `YYYY-MM-DD`, inclusive. A law with no printed approval date, or a derived one (approvedDateDerived: true), never matches. Pair with approvedTo; an end before the start is a 422.",
           "properties.approvedFrom.examples": [
             "2025-04-01"
@@ -2790,10 +2546,6 @@
         "annotationTitle": "Browse Code Structure",
         "description": "Walk the statutory hierarchy: list the level directly below what you pass, in statutory order. Which level that is depends on the code, so read `level` and each node's `kind` and pass its `identifier` back as the filter that kind names, until `isLeaf` is true and `actId` is set. One listing can mix kinds. `name` is null when the publisher prints no heading. A filter that does not fit the corpus is a 422 before any charge; an empty level is refunded; `nextCursor` means page on.",
         "schema": {
-          "properties.Idempotency-Key.description": "Optional, 16 to 255 visible ASCII characters (a UUIDv4 is ideal). A retry with the same key and request replays the original 2xx for 24 hours without charging again; the same key with a different request is rejected.",
-          "properties.Idempotency-Key.examples": [
-            "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-          ],
           "properties.act.description": "State codes and court rules only: the act to list, from a node with `kind: act` (an Illinois act inside an ILCS chapter, a Pennsylvania unconsolidated act). Needs `code`.",
           "properties.act.examples": [
             "410"
@@ -3049,10 +2801,6 @@
         "annotationTitle": "US Cases by Filter",
         "description": "Decisions by filter, with no text query, newest first: courtId, state, judgeId with judgeRole, dateFrom/dateTo and publicationStatus. Use to browse a court's or a judge's decisions. For words or a topic use search_us_cases. Page by passing nextCursor as cursor with the same filters until it is null; an empty page is charged.",
         "schema": {
-          "properties.Idempotency-Key.description": "Optional, 16 to 255 visible ASCII characters (a UUIDv4 is ideal). A retry with the same key and request replays the original 2xx for 24 hours without charging again; the same key with a different request is rejected.",
-          "properties.Idempotency-Key.examples": [
-            "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-          ],
           "properties.courtId.description": "Only these courts. Repeat the parameter for several, such as `courtId=US_FED_CA9&courtId=US_FED_CA2`, up to 50.",
           "properties.courtId.examples": [
             [
@@ -3189,10 +2937,6 @@
         "annotationTitle": "US Dockets",
         "description": "Court dockets, newest filing first, narrowed by courtId, an exact docketNumber, words of the case caption (name, 3 characters or more) and a dateFrom/dateTo filing window. Use to find a docket from a docket number or party names. Party names and docket text are served with personal identifiers masked. Read one with get_us_docket. Page with limit and offset while hasMore; an empty page is charged.",
         "schema": {
-          "properties.Idempotency-Key.description": "Optional, 16 to 255 visible ASCII characters (a UUIDv4 is ideal). A retry with the same key and request replays the original 2xx for 24 hours without charging again; the same key with a different request is rejected.",
-          "properties.Idempotency-Key.examples": [
-            "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-          ],
           "properties.appealFromCourtId.description": "Only dockets appealed from this court (a `courtId`).",
           "properties.appealFromCourtId.examples": [
             "US_FED_CA9"
@@ -3278,10 +3022,6 @@
         "annotationTitle": "US Judges",
         "description": "Judges by last name, narrowed by name words, courtId and active. Use to find the judgeId that get_us_judge, list_us_cases and search_us_cases take. Page with limit and offset while hasMore; an empty page is charged.",
         "schema": {
-          "properties.Idempotency-Key.description": "Optional, 16 to 255 visible ASCII characters (a UUIDv4 is ideal). A retry with the same key and request replays the original 2xx for 24 hours without charging again; the same key with a different request is rejected.",
-          "properties.Idempotency-Key.examples": [
-            "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-          ],
           "properties.active.description": "`true` for judges who hold a position with no end date, `false` for judges whose every position has ended or who hold none. Omit for both.",
           "properties.active.examples": [
             true
@@ -3311,10 +3051,6 @@
         "annotationTitle": "Resolve Case Citations",
         "description": "Resolve reporter citations such as `410 U.S. 113` or `347 F.3d 1000, 1004` to cases, up to 100 per call, one result per entry in the order sent (`index`). `status`: `resolved` (one case), `ambiguous` (every candidate listed, none picked), `not_found`, or `unparsed` (not a volume reporter page citation, not charged). Use first when given a case citation, then get_us_case. Statute citations such as `42 U.S.C. 1983` go to resolve_statute_citation.",
         "schema": {
-          "properties.Idempotency-Key.description": "Optional, 16 to 255 visible ASCII characters (a UUIDv4 is ideal). A retry with the same key and request replays the original 2xx for 24 hours without charging again; the same key with a different request is rejected.",
-          "properties.Idempotency-Key.examples": [
-            "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-          ],
           "properties.citations.description": "Reporter citations such as `410 U.S. 113`. One result per entry, in order. Send this or `text`.",
           "properties.citations.examples": [
             [
@@ -3332,10 +3068,6 @@
         "annotationTitle": "Resolve Citation",
         "description": "Resolve a Bluebook citation string ('42 U.S.C. 1983', '16 C.F.R. 444.1', 'Cal. Code Regs. tit. 22, 76227') to the exact section, confirmed, with an official source link and the act_id. Use this whenever the user gives you a citation rather than a question -- it is far more reliable than searching for the citation text. Case cites: resolve_case_citations. `matchLevel` means `section` is NOT the exact unit cited. A shared acronym (`G.S. 52-577`) is resolved: false until you pass `state`.",
         "schema": {
-          "properties.Idempotency-Key.description": "Optional, 16 to 255 visible ASCII characters (a UUIDv4 is ideal). A retry with the same key and request replays the original 2xx for 24 hours without charging again; the same key with a different request is rejected.",
-          "properties.Idempotency-Key.examples": [
-            "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-          ],
           "properties.cite.description": "A Bluebook citation string, e.g. '42 U.S.C. 1983' or '16 C.F.R. 444.1'.",
           "properties.cite.examples": [
             "42 U.S.C. 1983"
@@ -3423,10 +3155,6 @@
         "annotationTitle": "Resolve Citations (Batch)",
         "description": "Resolve up to 50 Bluebook citations in one call, returning the same confirmed section, official source link and act_id as the single-citation tool. Use when a document or answer cites several provisions: one call instead of a loop. Priced per citation, the same as one at a time, so it buys latency, not a discount.",
         "schema": {
-          "properties.Idempotency-Key.description": "Optional, 16 to 255 visible ASCII characters (a UUIDv4 is ideal). A retry with the same key and request replays the original 2xx for 24 hours without charging again; the same key with a different request is rejected.",
-          "properties.Idempotency-Key.examples": [
-            "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-          ],
           "properties.citations.description": "Bluebook citation strings, up to 50 per call. Duplicates are collapsed and order preserved, so `results` lines up with the de-duplicated input. Priced PER CITATION at the single-resolve rate: batching is a round-trip and latency win, not a discount.",
           "properties.citations.examples": [
             [
@@ -3524,10 +3252,6 @@
         "annotationTitle": "Search State Session Laws",
         "description": "Keyword search (BM25, not semantic) over the ENACTED text of US state session laws, best first, each with the passage that matched and a snippet. Send plain words, a quoted phrase (verbatim), a citation, a code section or a bill number. Words must match the act's own vocabulary: `teeth cleaning` will not find `dental hygienist`. Struck language is never searched. There is no 'no good match' flag, so read the snippet. An empty result is still charged.",
         "schema": {
-          "properties.Idempotency-Key.description": "Optional, 16 to 255 visible ASCII characters (a UUIDv4 is ideal). A retry with the same key and request replays the original 2xx for 24 hours without charging again; the same key with a different request is rejected.",
-          "properties.Idempotency-Key.examples": [
-            "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-          ],
           "properties.approvedFrom.description": "Only laws approved on or after this date, `YYYY-MM-DD`, inclusive; a real calendar date (`2025-02-30` is a 422). A law with no printed approval date never matches.",
           "properties.approvedFrom.examples": [
             "2025-03-01"
@@ -3676,10 +3400,6 @@
         "annotationTitle": "Search US Case Law",
         "description": "Full-text keyword search over the opinions of US federal and state courts, best match first: one result per case, with the opinion that matched and a snippet. Use to find decisions by topic, phrase, party or judge. Narrow with courtIds (ids from list_us_courts), state, dateFrom/dateTo, publicationStatus, judgeId. For a known citation use resolve_case_citations; for statutes use search_us_statutes. Page with limit and offset while hasMore; an empty page is charged.",
         "schema": {
-          "properties.Idempotency-Key.description": "Optional, 16 to 255 visible ASCII characters (a UUIDv4 is ideal). A retry with the same key and request replays the original 2xx for 24 hours without charging again; the same key with a different request is rejected.",
-          "properties.Idempotency-Key.examples": [
-            "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-          ],
           "properties.caseName.description": "Only cases whose title contains this text, any letter case. At least 3 characters.",
           "properties.caseName.examples": [
             "Miranda"
@@ -3790,10 +3510,6 @@
         "annotationTitle": "Search US Statutes",
         "description": "Search US federal and state statutes, regulations, constitutions and court rules. Default ranks by meaning; matchType `boolean` returns only sections satisfying a terms-and-connectors expression, pageable to the end. A result's act_id feeds the other statute tools; never hand-build one. For a citation, use resolve_statute_citation. `citationOutsideFilters`: the cited section exists outside your filters. 422: change the request, never resend it unchanged. 503: retry with backoff.",
         "schema": {
-          "properties.Idempotency-Key.description": "Optional, 16 to 255 visible ASCII characters (a UUIDv4 is ideal). A retry with the same key and request replays the original 2xx for 24 hours without charging again; the same key with a different request is rejected.",
-          "properties.Idempotency-Key.examples": [
-            "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-          ],
           "properties.actStatus.anyOf[0].enum": [
             "abolished",
             "deleted",

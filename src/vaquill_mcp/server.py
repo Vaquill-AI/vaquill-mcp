@@ -33,6 +33,7 @@ from mcp.types import ToolAnnotations
 
 from vaquill_mcp import __version__
 from vaquill_mcp.aliases import register_aliases
+from vaquill_mcp.citation_links import CitationReadyResults
 from vaquill_mcp.client_identity import make_client_stamp
 from vaquill_mcp.case_law_errors import CaseLawErrorGuidance, StaleNotice
 from vaquill_mcp.config import (
@@ -806,9 +807,16 @@ _HIDDEN_PARAMS: dict[str, frozenset[str]] = {
 }
 
 
+# Hidden on EVERY tool. `Idempotency-Key` is owned by the server, never the model: the backend's
+# schema example is a fixed UUID that clients copy verbatim, so one key reached 28 different
+# tools and every call after the first got a 422 (2026-11-16). The hosted transport sends its own
+# fresh key per call (`remote._RetryTransport`).
+_ALWAYS_HIDDEN_PARAMS: frozenset[str] = frozenset({"Idempotency-Key"})
+
+
 def _hide_params(tool_name: str, schema: dict) -> dict:
-    """The input schema without the parameters `_HIDDEN_PARAMS` lists for this tool."""
-    hidden = _HIDDEN_PARAMS.get(tool_name)
+    """The input schema without the parameters hidden for this tool (and for all tools)."""
+    hidden = _ALWAYS_HIDDEN_PARAMS | _HIDDEN_PARAMS.get(tool_name, frozenset())
     properties = schema.get("properties")
     if not hidden or not isinstance(properties, dict):
         return schema
@@ -1021,6 +1029,10 @@ def create_server(jurisdiction: str | None = None) -> FastMCP:
     mcp.add_middleware(DeterministicToolOrder())
     mcp.add_middleware(CaseLawErrorGuidance())
     mcp.add_middleware(StaleNotice())
+    # Registered LAST so it is the innermost layer: it rebuilds the result from its
+    # structured content, which would drop a line StaleNotice appends to `content`.
+    if jurisdiction == "US":
+        mcp.add_middleware(CitationReadyResults())
 
     # The generic search/fetch pair that research-style clients match on.
     # Additive: every typed tool above is untouched, and the aliases stand down

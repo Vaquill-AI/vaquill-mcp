@@ -69,6 +69,7 @@ import contextlib
 import email.utils
 import logging
 import time
+import uuid
 from collections.abc import AsyncGenerator, AsyncIterator, Generator
 from typing import Any
 
@@ -86,6 +87,7 @@ from mcp.types import Icon
 from vaquill_mcp import __version__
 from vaquill_mcp.aliases import register_aliases
 from vaquill_mcp.brand_assets import square_icon
+from vaquill_mcp.citation_links import CitationReadyResults
 from vaquill_mcp.client_identity import make_client_stamp
 from vaquill_mcp import ops_alerts
 from vaquill_mcp.case_law_errors import CaseLawErrorGuidance, StaleNotice
@@ -252,6 +254,12 @@ class _RetryTransport(httpx2.AsyncBaseTransport):
         self._inner = inner
 
     async def handle_async_request(self, request: httpx2.Request) -> httpx2.Response:
+        # One fresh key per tool call, set BEFORE the retry loop so every retry of this
+        # request carries the same one (a retried charged POST replays, never re-bills).
+        # Only POST: the backend's gate lives on charged POST routes. A key a caller
+        # already put on the request is kept.
+        if request.method == "POST" and "idempotency-key" not in request.headers:
+            request.headers["Idempotency-Key"] = str(uuid.uuid4())
         # The FINAL outcome is reported, once, after the retries: a failure the
         # backend never logged has no other way to reach Slack (ops_alerts).
         try:
@@ -515,6 +523,10 @@ def create_remote_server(
     server.add_middleware(ops_alerts.FailureAlerts())
     server.add_middleware(CaseLawErrorGuidance())
     server.add_middleware(StaleNotice())
+    # Registered LAST so it is the innermost layer: it rebuilds the result from its
+    # structured content, which would drop a line StaleNotice appends to `content`.
+    if jurisdiction == "US":
+        server.add_middleware(CitationReadyResults())
     register_aliases(
         server, client, jurisdiction, base_url, published_tool_names(openapi_spec)
     )

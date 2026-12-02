@@ -3,22 +3,6 @@
     "get_act_amendments": {
       "inputSchema": {
         "properties": {
-          "Idempotency-Key": {
-            "anyOf": [
-              {
-                "maxLength": 255,
-                "minLength": 16,
-                "pattern": "^[\\x21-\\x7e]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-            ]
-          },
           "act_id": {
             "examples": [
               "IND_state_20326"
@@ -97,22 +81,6 @@
     "get_act_section": {
       "inputSchema": {
         "properties": {
-          "Idempotency-Key": {
-            "anyOf": [
-              {
-                "maxLength": 255,
-                "minLength": 16,
-                "pattern": "^[\\x21-\\x7e]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-            ]
-          },
           "act_id": {
             "examples": [
               "IND_state_20326"
@@ -174,22 +142,6 @@
     "get_act_section_body": {
       "inputSchema": {
         "properties": {
-          "Idempotency-Key": {
-            "anyOf": [
-              {
-                "maxLength": 255,
-                "minLength": 16,
-                "pattern": "^[\\x21-\\x7e]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-            ]
-          },
           "act_id": {
             "examples": [
               "IND_state_20326"
@@ -235,22 +187,6 @@
     "get_act_structure": {
       "inputSchema": {
         "properties": {
-          "Idempotency-Key": {
-            "anyOf": [
-              {
-                "maxLength": 255,
-                "minLength": 16,
-                "pattern": "^[\\x21-\\x7e]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-            ]
-          },
           "act_id": {
             "examples": [
               "IND_state_20326"
@@ -272,22 +208,6 @@
     "get_act_versions": {
       "inputSchema": {
         "properties": {
-          "Idempotency-Key": {
-            "anyOf": [
-              {
-                "maxLength": 255,
-                "minLength": 16,
-                "pattern": "^[\\x21-\\x7e]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-            ]
-          },
           "act_id": {
             "examples": [
               "IND_state_20326"
@@ -309,22 +229,6 @@
     "get_changes": {
       "inputSchema": {
         "properties": {
-          "Idempotency-Key": {
-            "anyOf": [
-              {
-                "maxLength": 255,
-                "minLength": 16,
-                "pattern": "^[\\x21-\\x7e]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-            ]
-          },
           "actId": {
             "anyOf": [
               {
@@ -388,22 +292,6 @@
     "get_corresponding_provisions": {
       "inputSchema": {
         "properties": {
-          "Idempotency-Key": {
-            "anyOf": [
-              {
-                "maxLength": 255,
-                "minLength": 16,
-                "pattern": "^[\\x21-\\x7e]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-            ]
-          },
           "act_code": {
             "enum": [
               "ipc",
@@ -488,22 +376,6 @@
     "get_india_case_body": {
       "inputSchema": {
         "properties": {
-          "Idempotency-Key": {
-            "anyOf": [
-              {
-                "maxLength": 255,
-                "minLength": 16,
-                "pattern": "^[\\x21-\\x7e]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-            ]
-          },
           "caseId": {
             "examples": [
               "2020_INSC_548"
@@ -537,22 +409,6 @@
     "get_india_case_detail": {
       "inputSchema": {
         "properties": {
-          "Idempotency-Key": {
-            "anyOf": [
-              {
-                "maxLength": 255,
-                "minLength": 16,
-                "pattern": "^[\\x21-\\x7e]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-            ]
-          },
           "caseId": {
             "examples": [
               "2020_INSC_548"
@@ -581,22 +437,6 @@
     "get_india_similar_cases": {
       "inputSchema": {
         "properties": {
-          "Idempotency-Key": {
-            "anyOf": [
-              {
-                "maxLength": 255,
-                "minLength": 16,
-                "pattern": "^[\\x21-\\x7e]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-            ]
-          },
           "caseId": {
             "examples": [
               "2020_INSC_548"
@@ -684,22 +524,6 @@
     "get_india_tribunal_matter": {
       "inputSchema": {
         "properties": {
-          "Idempotency-Key": {
-            "anyOf": [
-              {
-                "maxLength": 255,
-                "minLength": 16,
-                "pattern": "^[\\x21-\\x7e]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-            ]
-          },
           "caseId": {
             "examples": [
               "CAT_CIS_OA7962024_5dd99505"
@@ -748,22 +572,6 @@
     "india_act_cited_by": {
       "inputSchema": {
         "properties": {
-          "Idempotency-Key": {
-            "anyOf": [
-              {
-                "maxLength": 255,
-                "minLength": 16,
-                "pattern": "^[\\x21-\\x7e]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-            ]
-          },
           "act_id": {
             "examples": [
               "IND_state_17068"
@@ -808,22 +616,6 @@
     "india_act_definitions": {
       "inputSchema": {
         "properties": {
-          "Idempotency-Key": {
-            "anyOf": [
-              {
-                "maxLength": 255,
-                "minLength": 16,
-                "pattern": "^[\\x21-\\x7e]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-            ]
-          },
           "act_id": {
             "examples": [
               "IND_central_2114"
@@ -868,22 +660,6 @@
     "india_act_record": {
       "inputSchema": {
         "properties": {
-          "Idempotency-Key": {
-            "anyOf": [
-              {
-                "maxLength": 255,
-                "minLength": 16,
-                "pattern": "^[\\x21-\\x7e]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-            ]
-          },
           "act_id": {
             "examples": [
               "IND_state_20326"
@@ -905,22 +681,6 @@
     "india_act_subordinate": {
       "inputSchema": {
         "properties": {
-          "Idempotency-Key": {
-            "anyOf": [
-              {
-                "maxLength": 255,
-                "minLength": 16,
-                "pattern": "^[\\x21-\\x7e]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-            ]
-          },
           "act_id": {
             "examples": [
               "IND_state_17068"
@@ -965,22 +725,6 @@
     "list_acts": {
       "inputSchema": {
         "properties": {
-          "Idempotency-Key": {
-            "anyOf": [
-              {
-                "maxLength": 255,
-                "minLength": 16,
-                "pattern": "^[\\x21-\\x7e]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-            ]
-          },
           "category": {
             "anyOf": [
               {
@@ -1174,22 +918,6 @@
     "list_india_cases": {
       "inputSchema": {
         "properties": {
-          "Idempotency-Key": {
-            "anyOf": [
-              {
-                "maxLength": 255,
-                "minLength": 16,
-                "pattern": "^[\\x21-\\x7e]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-            ]
-          },
           "court": {
             "examples": [
               [
@@ -1308,22 +1036,6 @@
     "list_india_tribunal_matter_orders": {
       "inputSchema": {
         "properties": {
-          "Idempotency-Key": {
-            "anyOf": [
-              {
-                "maxLength": 255,
-                "minLength": 16,
-                "pattern": "^[\\x21-\\x7e]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-            ]
-          },
           "caseId": {
             "examples": [
               "CAT_CIS_OA7962024_5dd99505"
@@ -1351,22 +1063,6 @@
     "list_india_tribunal_matters": {
       "inputSchema": {
         "properties": {
-          "Idempotency-Key": {
-            "anyOf": [
-              {
-                "maxLength": 255,
-                "minLength": 16,
-                "pattern": "^[\\x21-\\x7e]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-            ]
-          },
           "bench": {
             "anyOf": [
               {
@@ -1501,22 +1197,6 @@
     "resolve_india_case": {
       "inputSchema": {
         "properties": {
-          "Idempotency-Key": {
-            "anyOf": [
-              {
-                "maxLength": 255,
-                "minLength": 16,
-                "pattern": "^[\\x21-\\x7e]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-            ]
-          },
           "caseNumber": {
             "anyOf": [
               {
@@ -1613,22 +1293,6 @@
           }
         },
         "properties": {
-          "Idempotency-Key": {
-            "anyOf": [
-              {
-                "maxLength": 255,
-                "minLength": 16,
-                "pattern": "^[\\x21-\\x7e]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-            ]
-          },
           "inputs": {
             "examples": [
               [
@@ -1659,22 +1323,6 @@
     "resolve_india_citation": {
       "inputSchema": {
         "properties": {
-          "Idempotency-Key": {
-            "anyOf": [
-              {
-                "maxLength": 255,
-                "minLength": 16,
-                "pattern": "^[\\x21-\\x7e]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-            ]
-          },
           "asAtDate": {
             "anyOf": [
               {
@@ -1764,22 +1412,6 @@
     "resolve_india_citations_batch": {
       "inputSchema": {
         "properties": {
-          "Idempotency-Key": {
-            "anyOf": [
-              {
-                "maxLength": 255,
-                "minLength": 16,
-                "pattern": "^[\\x21-\\x7e]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-            ]
-          },
           "asAtDate": {
             "anyOf": [
               {
@@ -1875,22 +1507,6 @@
     "search_acts": {
       "inputSchema": {
         "properties": {
-          "Idempotency-Key": {
-            "anyOf": [
-              {
-                "maxLength": 255,
-                "minLength": 16,
-                "pattern": "^[\\x21-\\x7e]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-            ]
-          },
           "actStatus": {
             "anyOf": [
               {
@@ -2268,22 +1884,6 @@
     "search_india_cases": {
       "inputSchema": {
         "properties": {
-          "Idempotency-Key": {
-            "anyOf": [
-              {
-                "maxLength": 255,
-                "minLength": 16,
-                "pattern": "^[\\x21-\\x7e]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-            ]
-          },
           "court": {
             "examples": [
               [
@@ -2383,22 +1983,6 @@
     "search_india_tribunal_matters": {
       "inputSchema": {
         "properties": {
-          "Idempotency-Key": {
-            "anyOf": [
-              {
-                "maxLength": 255,
-                "minLength": 16,
-                "pattern": "^[\\x21-\\x7e]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-            ]
-          },
           "bench": {
             "anyOf": [
               {
@@ -2568,22 +2152,6 @@
           }
         },
         "properties": {
-          "Idempotency-Key": {
-            "anyOf": [
-              {
-                "maxLength": 255,
-                "minLength": 16,
-                "pattern": "^[\\x21-\\x7e]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-            ]
-          },
           "actStatus": {
             "anyOf": [
               {
@@ -2955,22 +2523,6 @@
     "extract_statute_citations": {
       "inputSchema": {
         "properties": {
-          "Idempotency-Key": {
-            "anyOf": [
-              {
-                "maxLength": 255,
-                "minLength": 16,
-                "pattern": "^[\\x21-\\x7e]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-            ]
-          },
           "includeUnresolved": {
             "default": true,
             "examples": [
@@ -3076,22 +2628,6 @@
     "get_case_citations": {
       "inputSchema": {
         "properties": {
-          "Idempotency-Key": {
-            "anyOf": [
-              {
-                "maxLength": 255,
-                "minLength": 16,
-                "pattern": "^[\\x21-\\x7e]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-            ]
-          },
           "case_id": {
             "examples": [
               "USCASE_3F9A2B1C4D5E6F708192"
@@ -3140,22 +2676,6 @@
     "get_case_parentheticals": {
       "inputSchema": {
         "properties": {
-          "Idempotency-Key": {
-            "anyOf": [
-              {
-                "maxLength": 255,
-                "minLength": 16,
-                "pattern": "^[\\x21-\\x7e]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-            ]
-          },
           "case_id": {
             "examples": [
               "USCASE_3F9A2B1C4D5E6F708192"
@@ -3202,22 +2722,6 @@
     "get_opinion_citations": {
       "inputSchema": {
         "properties": {
-          "Idempotency-Key": {
-            "anyOf": [
-              {
-                "maxLength": 255,
-                "minLength": 16,
-                "pattern": "^[\\x21-\\x7e]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-            ]
-          },
           "direction": {
             "default": "cited_by",
             "enum": [
@@ -3266,22 +2770,6 @@
     "get_part_rulemaking": {
       "inputSchema": {
         "properties": {
-          "Idempotency-Key": {
-            "anyOf": [
-              {
-                "maxLength": 255,
-                "minLength": 16,
-                "pattern": "^[\\x21-\\x7e]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-            ]
-          },
           "part": {
             "examples": [
               "314"
@@ -3342,22 +2830,6 @@
     "get_rulemaking_committee_record": {
       "inputSchema": {
         "properties": {
-          "Idempotency-Key": {
-            "anyOf": [
-              {
-                "maxLength": 255,
-                "minLength": 16,
-                "pattern": "^[\\x21-\\x7e]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-            ]
-          },
           "pageFrom": {
             "default": 1,
             "maximum": 100000.0,
@@ -3400,22 +2872,6 @@
     "get_rulemaking_docket": {
       "inputSchema": {
         "properties": {
-          "Idempotency-Key": {
-            "anyOf": [
-              {
-                "maxLength": 255,
-                "minLength": 16,
-                "pattern": "^[\\x21-\\x7e]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-            ]
-          },
           "docket_id": {
             "examples": [
               "EPA-HQ-OAR-2021-0208"
@@ -3437,22 +2893,6 @@
     "get_rulemaking_rin": {
       "inputSchema": {
         "properties": {
-          "Idempotency-Key": {
-            "anyOf": [
-              {
-                "maxLength": 255,
-                "minLength": 16,
-                "pattern": "^[\\x21-\\x7e]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-            ]
-          },
           "rin": {
             "examples": [
               "2060-AV16"
@@ -3473,22 +2913,6 @@
     "get_section_changes": {
       "inputSchema": {
         "properties": {
-          "Idempotency-Key": {
-            "anyOf": [
-              {
-                "maxLength": 255,
-                "minLength": 16,
-                "pattern": "^[\\x21-\\x7e]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-            ]
-          },
           "act_id": {
             "examples": [
               "CFR_T21_P314_S314_50"
@@ -3568,22 +2992,6 @@
     "get_section_cited_by": {
       "inputSchema": {
         "properties": {
-          "Idempotency-Key": {
-            "anyOf": [
-              {
-                "maxLength": 255,
-                "minLength": 16,
-                "pattern": "^[\\x21-\\x7e]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-            ]
-          },
           "act_id": {
             "examples": [
               "USC_T42_C21_S1983"
@@ -3622,22 +3030,6 @@
     "get_section_cross_state": {
       "inputSchema": {
         "properties": {
-          "Idempotency-Key": {
-            "anyOf": [
-              {
-                "maxLength": 255,
-                "minLength": 16,
-                "pattern": "^[\\x21-\\x7e]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-            ]
-          },
           "act_id": {
             "examples": [
               "USC_T42_C21_S1983"
@@ -3667,22 +3059,6 @@
     "get_section_definitions": {
       "inputSchema": {
         "properties": {
-          "Idempotency-Key": {
-            "anyOf": [
-              {
-                "maxLength": 255,
-                "minLength": 16,
-                "pattern": "^[\\x21-\\x7e]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-            ]
-          },
           "act_id": {
             "examples": [
               "USC_T42_C21_S1983"
@@ -3703,22 +3079,6 @@
     "get_section_enactments": {
       "inputSchema": {
         "properties": {
-          "Idempotency-Key": {
-            "anyOf": [
-              {
-                "maxLength": 255,
-                "minLength": 16,
-                "pattern": "^[\\x21-\\x7e]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-            ]
-          },
           "act_id": {
             "examples": [
               "STATE_MS_T27_C71_S27-71-5"
@@ -3739,22 +3099,6 @@
     "get_section_neighbors": {
       "inputSchema": {
         "properties": {
-          "Idempotency-Key": {
-            "anyOf": [
-              {
-                "maxLength": 255,
-                "minLength": 16,
-                "pattern": "^[\\x21-\\x7e]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-            ]
-          },
           "act_id": {
             "examples": [
               "USC_T42_C21_S1983"
@@ -3784,22 +3128,6 @@
     "get_section_rulemaking": {
       "inputSchema": {
         "properties": {
-          "Idempotency-Key": {
-            "anyOf": [
-              {
-                "maxLength": 255,
-                "minLength": 16,
-                "pattern": "^[\\x21-\\x7e]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-            ]
-          },
           "act_id": {
             "examples": [
               "CFR_T21_P314_S314_50"
@@ -3820,22 +3148,6 @@
     "get_sections_batch": {
       "inputSchema": {
         "properties": {
-          "Idempotency-Key": {
-            "anyOf": [
-              {
-                "maxLength": 255,
-                "minLength": 16,
-                "pattern": "^[\\x21-\\x7e]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-            ]
-          },
           "actIds": {
             "examples": [
               [
@@ -3881,22 +3193,6 @@
     "get_session_law": {
       "inputSchema": {
         "properties": {
-          "Idempotency-Key": {
-            "anyOf": [
-              {
-                "maxLength": 255,
-                "minLength": 16,
-                "pattern": "^[\\x21-\\x7e]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-            ]
-          },
           "jurisdiction": {
             "anyOf": [
               {
@@ -3988,22 +3284,6 @@
     "get_session_law_body": {
       "inputSchema": {
         "properties": {
-          "Idempotency-Key": {
-            "anyOf": [
-              {
-                "maxLength": 255,
-                "minLength": 16,
-                "pattern": "^[\\x21-\\x7e]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-            ]
-          },
           "cursor": {
             "anyOf": [
               {
@@ -4089,22 +3369,6 @@
     "get_session_law_changes": {
       "inputSchema": {
         "properties": {
-          "Idempotency-Key": {
-            "anyOf": [
-              {
-                "maxLength": 255,
-                "minLength": 16,
-                "pattern": "^[\\x21-\\x7e]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-            ]
-          },
           "jurisdiction": {
             "anyOf": [
               {
@@ -4204,22 +3468,6 @@
     "get_session_law_versions": {
       "inputSchema": {
         "properties": {
-          "Idempotency-Key": {
-            "anyOf": [
-              {
-                "maxLength": 255,
-                "minLength": 16,
-                "pattern": "^[\\x21-\\x7e]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-            ]
-          },
           "session_law_id": {
             "examples": [
               "SSL_MN_2025S1_G_Y2025_C1"
@@ -4240,22 +3488,6 @@
     "get_session_laws_batch": {
       "inputSchema": {
         "properties": {
-          "Idempotency-Key": {
-            "anyOf": [
-              {
-                "maxLength": 255,
-                "minLength": 16,
-                "pattern": "^[\\x21-\\x7e]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-            ]
-          },
           "ids": {
             "examples": [
               [
@@ -4362,22 +3594,6 @@
     "get_us_case": {
       "inputSchema": {
         "properties": {
-          "Idempotency-Key": {
-            "anyOf": [
-              {
-                "maxLength": 255,
-                "minLength": 16,
-                "pattern": "^[\\x21-\\x7e]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-            ]
-          },
           "case_id": {
             "examples": [
               "USCASE_3F9A2B1C4D5E6F708192"
@@ -4397,22 +3613,6 @@
     "get_us_cases_batch": {
       "inputSchema": {
         "properties": {
-          "Idempotency-Key": {
-            "anyOf": [
-              {
-                "maxLength": 255,
-                "minLength": 16,
-                "pattern": "^[\\x21-\\x7e]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-            ]
-          },
           "caseIds": {
             "examples": [
               [
@@ -4439,22 +3639,6 @@
     "get_us_docket": {
       "inputSchema": {
         "properties": {
-          "Idempotency-Key": {
-            "anyOf": [
-              {
-                "maxLength": 255,
-                "minLength": 16,
-                "pattern": "^[\\x21-\\x7e]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-            ]
-          },
           "docket_id": {
             "examples": [
               "USDKT_3F9A2B1C4D5E6F708192"
@@ -4474,22 +3658,6 @@
     "get_us_judge": {
       "inputSchema": {
         "properties": {
-          "Idempotency-Key": {
-            "anyOf": [
-              {
-                "maxLength": 255,
-                "minLength": 16,
-                "pattern": "^[\\x21-\\x7e]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-            ]
-          },
           "include": {
             "anyOf": [
               {
@@ -4523,22 +3691,6 @@
     "get_us_opinion": {
       "inputSchema": {
         "properties": {
-          "Idempotency-Key": {
-            "anyOf": [
-              {
-                "maxLength": 255,
-                "minLength": 16,
-                "pattern": "^[\\x21-\\x7e]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-            ]
-          },
           "format": {
             "default": "html",
             "enum": [
@@ -4569,22 +3721,6 @@
     "get_us_opinions_batch": {
       "inputSchema": {
         "properties": {
-          "Idempotency-Key": {
-            "anyOf": [
-              {
-                "maxLength": 255,
-                "minLength": 16,
-                "pattern": "^[\\x21-\\x7e]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-            ]
-          },
           "format": {
             "default": "html",
             "enum": [
@@ -4619,22 +3755,6 @@
     "get_us_statute_section": {
       "inputSchema": {
         "properties": {
-          "Idempotency-Key": {
-            "anyOf": [
-              {
-                "maxLength": 255,
-                "minLength": 16,
-                "pattern": "^[\\x21-\\x7e]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-            ]
-          },
           "act_id": {
             "examples": [
               "USC_T42_C21_S1983"
@@ -4659,22 +3779,6 @@
     "get_us_statute_section_text": {
       "inputSchema": {
         "properties": {
-          "Idempotency-Key": {
-            "anyOf": [
-              {
-                "maxLength": 255,
-                "minLength": 16,
-                "pattern": "^[\\x21-\\x7e]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-            ]
-          },
           "act_id": {
             "examples": [
               "CFR_T17_P240_S240_10b5_1"
@@ -4755,22 +3859,6 @@
     "list_docket_documents": {
       "inputSchema": {
         "properties": {
-          "Idempotency-Key": {
-            "anyOf": [
-              {
-                "maxLength": 255,
-                "minLength": 16,
-                "pattern": "^[\\x21-\\x7e]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-            ]
-          },
           "cursor": {
             "anyOf": [
               {
@@ -4864,22 +3952,6 @@
     "list_rin_agenda": {
       "inputSchema": {
         "properties": {
-          "Idempotency-Key": {
-            "anyOf": [
-              {
-                "maxLength": 255,
-                "minLength": 16,
-                "pattern": "^[\\x21-\\x7e]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-            ]
-          },
           "cursor": {
             "anyOf": [
               {
@@ -4939,22 +4011,6 @@
     "list_rulemaking_committee_records": {
       "inputSchema": {
         "properties": {
-          "Idempotency-Key": {
-            "anyOf": [
-              {
-                "maxLength": 255,
-                "minLength": 16,
-                "pattern": "^[\\x21-\\x7e]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-            ]
-          },
           "committee": {
             "anyOf": [
               {
@@ -5051,22 +4107,6 @@
     "list_rulemaking_dockets": {
       "inputSchema": {
         "properties": {
-          "Idempotency-Key": {
-            "anyOf": [
-              {
-                "maxLength": 255,
-                "minLength": 16,
-                "pattern": "^[\\x21-\\x7e]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-            ]
-          },
           "agencyId": {
             "anyOf": [
               {
@@ -5180,22 +4220,6 @@
     "list_session_laws": {
       "inputSchema": {
         "properties": {
-          "Idempotency-Key": {
-            "anyOf": [
-              {
-                "maxLength": 255,
-                "minLength": 16,
-                "pattern": "^[\\x21-\\x7e]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-            ]
-          },
           "approvedFrom": {
             "anyOf": [
               {
@@ -5559,22 +4583,6 @@
     "list_statute_divisions": {
       "inputSchema": {
         "properties": {
-          "Idempotency-Key": {
-            "anyOf": [
-              {
-                "maxLength": 255,
-                "minLength": 16,
-                "pattern": "^[\\x21-\\x7e]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-            ]
-          },
           "act": {
             "anyOf": [
               {
@@ -6027,22 +5035,6 @@
     "list_us_cases": {
       "inputSchema": {
         "properties": {
-          "Idempotency-Key": {
-            "anyOf": [
-              {
-                "maxLength": 255,
-                "minLength": 16,
-                "pattern": "^[\\x21-\\x7e]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-            ]
-          },
           "courtId": {
             "anyOf": [
               {
@@ -6335,22 +5327,6 @@
     "list_us_dockets": {
       "inputSchema": {
         "properties": {
-          "Idempotency-Key": {
-            "anyOf": [
-              {
-                "maxLength": 255,
-                "minLength": 16,
-                "pattern": "^[\\x21-\\x7e]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-            ]
-          },
           "appealFromCourtId": {
             "anyOf": [
               {
@@ -6581,22 +5557,6 @@
     "list_us_judges": {
       "inputSchema": {
         "properties": {
-          "Idempotency-Key": {
-            "anyOf": [
-              {
-                "maxLength": 255,
-                "minLength": 16,
-                "pattern": "^[\\x21-\\x7e]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-            ]
-          },
           "active": {
             "anyOf": [
               {
@@ -6667,22 +5627,6 @@
     "resolve_case_citations": {
       "inputSchema": {
         "properties": {
-          "Idempotency-Key": {
-            "anyOf": [
-              {
-                "maxLength": 255,
-                "minLength": 16,
-                "pattern": "^[\\x21-\\x7e]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-            ]
-          },
           "citations": {
             "anyOf": [
               {
@@ -6730,22 +5674,6 @@
     "resolve_statute_citation": {
       "inputSchema": {
         "properties": {
-          "Idempotency-Key": {
-            "anyOf": [
-              {
-                "maxLength": 255,
-                "minLength": 16,
-                "pattern": "^[\\x21-\\x7e]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-            ]
-          },
           "cite": {
             "examples": [
               "42 U.S.C. 1983"
@@ -6861,22 +5789,6 @@
     "resolve_statute_citations_batch": {
       "inputSchema": {
         "properties": {
-          "Idempotency-Key": {
-            "anyOf": [
-              {
-                "maxLength": 255,
-                "minLength": 16,
-                "pattern": "^[\\x21-\\x7e]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-            ]
-          },
           "citations": {
             "examples": [
               [
@@ -6999,22 +5911,6 @@
     "search_session_laws": {
       "inputSchema": {
         "properties": {
-          "Idempotency-Key": {
-            "anyOf": [
-              {
-                "maxLength": 255,
-                "minLength": 16,
-                "pattern": "^[\\x21-\\x7e]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-            ]
-          },
           "approvedFrom": {
             "anyOf": [
               {
@@ -7249,22 +6145,6 @@
     "search_us_cases": {
       "inputSchema": {
         "properties": {
-          "Idempotency-Key": {
-            "anyOf": [
-              {
-                "maxLength": 255,
-                "minLength": 16,
-                "pattern": "^[\\x21-\\x7e]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-            ]
-          },
           "caseName": {
             "anyOf": [
               {
@@ -7556,22 +6436,6 @@
           }
         },
         "properties": {
-          "Idempotency-Key": {
-            "anyOf": [
-              {
-                "maxLength": 255,
-                "minLength": 16,
-                "pattern": "^[\\x21-\\x7e]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
-            ]
-          },
           "actStatus": {
             "anyOf": [
               {
