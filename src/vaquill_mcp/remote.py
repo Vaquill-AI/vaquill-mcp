@@ -88,6 +88,7 @@ from vaquill_mcp.aliases import register_aliases
 from vaquill_mcp.brand_assets import square_icon
 from vaquill_mcp.client_identity import make_client_stamp
 from vaquill_mcp import ops_alerts
+from vaquill_mcp.case_law_errors import CaseLawErrorGuidance, StaleNotice
 from vaquill_mcp.config import _SPEC_PATHS, get_base_url, get_timeout
 from vaquill_mcp.instructions import instructions_for
 from vaquill_mcp.oauth import ConnectorKeyResolver
@@ -192,6 +193,26 @@ _MAX_RETRIES = 3
 _MIN_WAIT_S = 0.5
 _MAX_WAIT_S = 8.0
 _TOTAL_SLEEP_BUDGET_S = 20.0
+# Wall clock for the whole call (attempts plus waits): past it nothing is retried.
+_TOTAL_WALL_BUDGET_S = 12.0
+
+# A 503 from these routes is the case-law database shedding load or hitting its
+# statement timeout, and the body is the same text for both. Re-running a query
+# that timed out only repeats the work on a struggling database, so it is never
+# retried here; the caller gets the answer at once and the error text says what to do.
+_NO_503_RETRY_PREFIXES = (
+    "/api/v1/us/cases",
+    "/api/v1/us/opinions",
+    "/api/v1/us/dockets",
+    "/api/v1/us/oral-arguments",
+    "/api/v1/us/judges",
+    "/api/v1/us/courts",
+)
+_TIMEOUT_WORDS = ("timed out", "timeout", "statement_timeout")
+
+
+def _is_case_law_path(path: str) -> bool:
+    return any(path == p or path.startswith(p + "/") for p in _NO_503_RETRY_PREFIXES)
 
 # One process serves every user, so the httpx defaults (100 connections, 20
 # keepalive) would cap concurrent backend calls for all of them together.
@@ -219,10 +240,12 @@ class _RetryTransport(httpx2.AsyncBaseTransport):
     """Bounded retry around another transport.
 
     Retries a 429, 502 or 503 answer and a connect error or connect timeout (the
-    request provably never reached the backend). At most `_MAX_RETRIES`, each
-    wait clamped to [0.5, 8] s, `Retry-After` honoured, and `_TOTAL_SLEEP_BUDGET_S`
-    across the whole call: when the next wait would exceed it, the last response
-    is returned unchanged. A request whose stream cannot be re-read is sent once.
+    request provably never reached the backend). Never a read timeout, never a 503
+    from a case-law route, never a 503 whose body says the query timed out. At
+    most `_MAX_RETRIES`, each wait clamped to [0.5, 8] s, and a `Retry-After`
+    longer than 8 s is not waited out at all: the response is returned unchanged,
+    as it is when the sleep or wall-clock budget would be exceeded. A request
+    whose stream cannot be re-read is sent once.
     """
 
     def __init__(self, inner: httpx2.AsyncBaseTransport) -> None:
@@ -243,6 +266,7 @@ class _RetryTransport(httpx2.AsyncBaseTransport):
         replayable = isinstance(request.stream, httpx2.ByteStream)
         slept = 0.0
         attempt = 0
+        started = time.monotonic()
         while True:
             try:
                 response = await self._inner.handle_async_request(request)
@@ -250,7 +274,10 @@ class _RetryTransport(httpx2.AsyncBaseTransport):
                 if not replayable or attempt >= _MAX_RETRIES:
                     raise
                 wait = self._wait(None, attempt)
-                if slept + wait > _TOTAL_SLEEP_BUDGET_S:
+                if (
+                    slept + wait > _TOTAL_SLEEP_BUDGET_S
+                    or time.monotonic() - started + wait > _TOTAL_WALL_BUDGET_S
+                ):
                     raise
             else:
                 if (
@@ -259,8 +286,16 @@ class _RetryTransport(httpx2.AsyncBaseTransport):
                     or attempt >= _MAX_RETRIES
                 ):
                     return response
-                wait = self._wait(_retry_after_seconds(response), attempt)
-                if slept + wait > _TOTAL_SLEEP_BUDGET_S:
+                if response.status_code == 503 and await self._503_is_final(request, response):
+                    return response
+                retry_after = _retry_after_seconds(response)
+                if retry_after is not None and retry_after > _MAX_WAIT_S:
+                    return response
+                wait = self._wait(retry_after, attempt)
+                if (
+                    slept + wait > _TOTAL_SLEEP_BUDGET_S
+                    or time.monotonic() - started + wait > _TOTAL_WALL_BUDGET_S
+                ):
                     return response
                 await response.aclose()
             logger.info(
@@ -269,6 +304,17 @@ class _RetryTransport(httpx2.AsyncBaseTransport):
             await asyncio.sleep(wait)
             slept += wait
             attempt += 1
+
+    @staticmethod
+    async def _503_is_final(request: httpx2.Request, response: httpx2.Response) -> bool:
+        """True when this 503 must reach the caller as it is, without a retry."""
+        if _is_case_law_path(request.url.path):
+            return True
+        try:
+            body = (await response.aread())[:2000].decode("utf-8", "replace").lower()
+        except Exception:
+            return False
+        return any(word in body for word in _TIMEOUT_WORDS)
 
     @staticmethod
     def _wait(retry_after: float | None, attempt: int) -> float:
@@ -467,6 +513,8 @@ def create_remote_server(
     # provider config does: the hosted and stdio catalogues must not diverge.
     server.add_middleware(DeterministicToolOrder())
     server.add_middleware(ops_alerts.FailureAlerts())
+    server.add_middleware(CaseLawErrorGuidance())
+    server.add_middleware(StaleNotice())
     register_aliases(
         server, client, jurisdiction, base_url, published_tool_names(openapi_spec)
     )

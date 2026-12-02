@@ -34,6 +34,7 @@ from mcp.types import ToolAnnotations
 from vaquill_mcp import __version__
 from vaquill_mcp.aliases import register_aliases
 from vaquill_mcp.client_identity import make_client_stamp
+from vaquill_mcp.case_law_errors import CaseLawErrorGuidance, StaleNotice
 from vaquill_mcp.config import (
     get_api_key,
     get_base_url,
@@ -1018,6 +1019,8 @@ def create_server(jurisdiction: str | None = None) -> FastMCP:
     # Sorted `tools/list`, so the provider prompt-prefix cache survives. See
     # ordering.py: nothing sorted before this and the stability was accidental.
     mcp.add_middleware(DeterministicToolOrder())
+    mcp.add_middleware(CaseLawErrorGuidance())
+    mcp.add_middleware(StaleNotice())
 
     # The generic search/fetch pair that research-style clients match on.
     # Additive: every typed tool above is untouched, and the aliases stand down

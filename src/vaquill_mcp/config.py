@@ -56,6 +56,14 @@ def get_base_url() -> str:
     return url
 
 
+#: Floor for the read timeout. The backend case-law statement cap is 10 s and a
+#: slow answer can take about 17 s end to end (queue, 10 s query, serialisation),
+#: so no setting may cut a call off before 30 s: a read timeout that fires first
+#: would drop an answer the backend is still about to send, and the model would
+#: retry it. The default (120 s) covers the long /ask and body routes.
+MIN_READ_TIMEOUT_S = 30.0
+
+
 def get_timeout() -> float:
     """Read timeout from environment or use default.
 
@@ -72,7 +80,7 @@ def get_timeout() -> float:
         raise ValueError(f"VAQUILL_TIMEOUT must be a number, got: {raw!r}") from None
     if timeout <= 0:
         raise ValueError(f"VAQUILL_TIMEOUT must be positive, got: {timeout}")
-    return timeout
+    return max(timeout, MIN_READ_TIMEOUT_S)
 
 
 def get_jurisdiction() -> str:

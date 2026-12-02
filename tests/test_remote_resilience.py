@@ -98,7 +98,7 @@ async def test_503_then_200_retries_once(sleeps: list[float]) -> None:
     assert len(sleeps) == 1
 
 
-async def test_retry_after_seconds_is_honoured_and_clamped(sleeps: list[float]) -> None:
+async def test_retry_after_seconds_is_honoured_and_a_long_one_is_returned(sleeps: list[float]) -> None:
     client, _ = _client(
         lambda _r, n: httpx2.Response(429, headers={"Retry-After": "1"})
         if n == 1
@@ -107,8 +107,9 @@ async def test_retry_after_seconds_is_honoured_and_clamped(sleeps: list[float]) 
         else httpx2.Response(200)
     )
     response = await client.get("/x")
-    assert response.status_code == 200
-    assert sleeps == [1.0, 8.0]
+    # 1 s is waited out; 999 s is longer than the cap, so that 429 reaches the caller.
+    assert response.status_code == 429
+    assert sleeps == [1.0]
 
 
 async def test_retry_after_http_date_is_parsed(sleeps: list[float]) -> None:
@@ -179,3 +180,48 @@ def test_the_pool_limits_are_explicit_and_generous() -> None:
     assert pool._max_connections == 1000
     assert pool._max_keepalive_connections == 200
     assert pool._keepalive_expiry == 30.0
+
+
+_CASE = "/api/v1/us/cases/USCASE_X/citations"
+
+
+async def test_case_law_503_is_never_retried(sleeps: list[float]) -> None:
+    client, calls = _client(lambda _r, n: httpx2.Response(503, headers={"retry-after": "5"}))
+    response = await client.get(_CASE)
+    assert response.status_code == 503
+    assert len(calls) == 1
+    assert sleeps == []
+
+
+async def test_503_saying_the_query_timed_out_is_not_retried(sleeps: list[float]) -> None:
+    client, calls = _client(
+        lambda _r, n: httpx2.Response(503, json={"detail": "The query timed out."})
+    )
+    response = await client.get("/api/v1/us/statutes/search")
+    assert response.status_code == 503
+    assert len(calls) == 1
+
+
+async def test_other_503_still_retries(sleeps: list[float]) -> None:
+    client, calls = _client(
+        lambda _r, n: httpx2.Response(503) if n == 1 else httpx2.Response(200, json={})
+    )
+    response = await client.get("/api/v1/us/statutes/search")
+    assert response.status_code == 200
+    assert len(calls) == 2
+
+
+async def test_long_retry_after_is_not_cut_short(sleeps: list[float]) -> None:
+    client, calls = _client(lambda _r, n: httpx2.Response(429, headers={"retry-after": "60"}))
+    response = await client.get("/api/v1/us/statutes/search")
+    assert response.status_code == 429
+    assert len(calls) == 1
+    assert sleeps == []
+
+
+async def test_edge_502_on_case_law_still_retries(sleeps: list[float]) -> None:
+    client, calls = _client(
+        lambda _r, n: httpx2.Response(502) if n == 1 else httpx2.Response(200, json={})
+    )
+    assert (await client.get(_CASE)).status_code == 200
+    assert len(calls) == 2
