@@ -72,6 +72,7 @@ from fastmcp.utilities.types import File
 from mcp.types import EmbeddedResource
 from pydantic import Field
 
+from vaquill_mcp import ops_alerts
 from vaquill_mcp.instructions import instructions_for
 from vaquill_mcp.log_redaction import quiet_http_client_loggers
 from vaquill_mcp.ordering import DeterministicToolOrder
@@ -561,8 +562,11 @@ def create_tribunals_server(
         from vaquill_mcp.client_identity import make_client_stamp
         from vaquill_mcp.config import get_api_key, get_base_url, get_timeout
 
+        from vaquill_mcp.remote import _build_transport
+
         user_agent = f"vaquill-mcp/{__version__}"
         owned = httpx2.AsyncClient(
+            transport=_build_transport(),
             base_url=get_base_url(),
             headers={
                 "Authorization": f"Bearer {get_api_key()}",
@@ -602,4 +606,5 @@ def create_tribunals_server(
     )
     register_tribunals_tools(mcp, client, costs)
     mcp.add_middleware(DeterministicToolOrder())
+    mcp.add_middleware(ops_alerts.FailureAlerts())
     return mcp

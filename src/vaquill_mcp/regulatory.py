@@ -82,6 +82,7 @@ from fastmcp.utilities.types import File
 from mcp.types import EmbeddedResource
 from pydantic import Field
 
+from vaquill_mcp import ops_alerts
 from vaquill_mcp.descriptions import TOOL_DESCRIPTIONS, TOOL_TITLES
 from vaquill_mcp.instructions import instructions_for
 from vaquill_mcp.log_redaction import quiet_http_client_loggers
@@ -1230,6 +1231,8 @@ def create_regulatory_server(
         from vaquill_mcp.client_identity import make_client_stamp
         from vaquill_mcp.config import get_api_key, get_base_url, get_timeout
 
+        from vaquill_mcp.remote import _build_transport
+
         user_agent = f"vaquill-mcp/{__version__}"
         owned = httpx2.AsyncClient(
             base_url=get_base_url(),
@@ -1239,6 +1242,7 @@ def create_regulatory_server(
             },
             event_hooks={"request": [make_client_stamp(user_agent)]},
             timeout=httpx2.Timeout(get_timeout(), connect=10.0),
+            transport=_build_transport(),
         )
         client = owned
 
@@ -1272,4 +1276,5 @@ def create_regulatory_server(
     )
     register_regulatory_tools(mcp, client, costs)
     mcp.add_middleware(DeterministicToolOrder())
+    mcp.add_middleware(ops_alerts.FailureAlerts())
     return mcp

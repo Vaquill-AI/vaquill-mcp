@@ -126,6 +126,15 @@ logger = logging.getLogger(__name__)
 # again. Give it an `ORIGINS` row and a subdomain instead.
 _MOUNTS: tuple[tuple[str, str], ...] = (("US", ""),)
 
+# Path prefixes that moved to their own origin. About 1,700 requests a day still
+# arrive at `/in/mcp` and `/in/s/<key>/mcp` from connectors configured before
+# 2026-11-26, and a 404 gives those clients no way to learn the new address.
+# Each row answers 308 (method and body preserved) with the same path and query
+# on the new origin. Matching is on whole path segments, so `/inbox` is not
+# `/in`. The path can carry a `vq_key_` key, so it is never logged.
+_RETIRED_PREFIXES: tuple[tuple[str, str], ...] = (("/in", "https://in-mcp.vaquill.ai"),)
+_ALL_METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS", "HEAD"]
+
 
 def build_app() -> Starlette:
     """Compose one ASGI app serving every jurisdiction."""
@@ -246,6 +255,37 @@ def build_app() -> Starlette:
             }
         )
 
+    def _retired_prefix_route(prefix: str, new_origin: str) -> list[Route]:
+        async def moved(request):
+            rest = request.path_params.get("rest", "")
+            location = f"{new_origin}/{rest}"
+            if request.url.query:
+                location += f"?{request.url.query}"
+            logger.info("Retired path prefix %s redirected (path withheld)", prefix)
+            return JSONResponse(
+                {
+                    "error": "moved",
+                    "message": (
+                        f"This server moved to {new_origin}/mcp. "
+                        "Update the connector URL."
+                    ),
+                    "location": location,
+                },
+                status_code=308,
+                headers={"Location": location},
+            )
+
+        return [
+            Route(prefix, moved, methods=_ALL_METHODS),
+            Route(prefix + "/{rest:path}", moved, methods=_ALL_METHODS),
+        ]
+
+    retired_routes = [
+        r
+        for prefix, origin_ in _RETIRED_PREFIXES
+        for r in _retired_prefix_route(prefix, origin_)
+    ]
+
     async def openai_apps_challenge(_request):
         """Domain-verification token for a directory that publishes MCP servers.
 
@@ -296,6 +336,7 @@ def build_app() -> Starlette:
                 openai_apps_challenge,
             ),
             *asset_routes(),
+            *retired_routes,
             *routes,
         ],
         lifespan=lifespan,

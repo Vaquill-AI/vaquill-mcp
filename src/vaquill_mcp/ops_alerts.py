@@ -1,0 +1,170 @@
+"""Slack alerts for MCP failures the backend never sees.
+
+The backend logs every request that reaches it (`api_request_logs`), and a
+database trigger posts each MCP error from there to Slack (backend migration
+20261202130000_mcp_telemetry_slack_alerts.sql). Three kinds of failure never
+reach that log, so this server reports them itself:
+
+* the backend could not be reached at all, or did not answer in time;
+* a 5xx answered by the edge rather than the backend (Traefik, or uvicorn
+  shedding load), recognised by the missing `X-Request-ID` the backend's
+  middleware puts on every answer it sends;
+* a tool that crashed inside this server, or a call that arrived with no key.
+
+Posting goes straight to Slack, not through the backend, because the backend
+being down is one of the things to report.
+
+The webhook is `VAQUILL_MCP_ALERT_WEBHOOK_URL`. Unset means off, which is the
+state in every test and every local run. A test run is refused even when the
+variable is set, because a developer's shell can carry the production webhook.
+
+Each line names the failure, the backend path or the tool, the calling client
+and the exception type. Never query text, arguments, a key or an exception
+message: those can carry what the user typed.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import logging
+import os
+import time
+from typing import Any
+
+import httpx2
+import mcp.types as mt
+from fastmcp.exceptions import ToolError
+from fastmcp.server.middleware import CallNext, Middleware, MiddlewareContext
+
+from vaquill_mcp.client_identity import calling_client
+
+logger = logging.getLogger(__name__)
+
+WEBHOOK_ENV = "VAQUILL_MCP_ALERT_WEBHOOK_URL"
+
+#: One line per key per window; the next line after it says how many were held.
+WINDOW_S = 600.0
+_POST_TIMEOUT_S = 5.0
+_MAX_FIELD = 80
+
+_last_sent: dict[str, float] = {}
+_held: dict[str, int] = {}
+_pending: set[asyncio.Task[None]] = set()
+
+
+def _webhook() -> str:
+    if os.environ.get("PYTEST_CURRENT_TEST"):
+        return ""
+    return os.environ.get(WEBHOOK_ENV, "").strip()
+
+
+def _inert(value: object, limit: int = _MAX_FIELD) -> str:
+    """Printable, short, and no Slack markup (`<!channel>`, `<url|text>`)."""
+    text = "".join(ch if ch.isprintable() else " " for ch in str(value))[:limit]
+    return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+def _take(key: str, now: float) -> tuple[bool, int]:
+    """(send, held since the last line) for `key`, and record the attempt."""
+    last = _last_sent.get(key)
+    if last is not None and now - last < WINDOW_S:
+        _held[key] = _held.get(key, 0) + 1
+        return False, 0
+    _last_sent[key] = now
+    return True, _held.pop(key, 0)
+
+
+async def _post(webhook: str, text: str) -> None:
+    try:
+        async with httpx2.AsyncClient(timeout=_POST_TIMEOUT_S) as client:
+            response = await client.post(webhook, json={"text": text})
+        if response.status_code >= 300:
+            logger.warning("MCP alert refused by Slack (HTTP %d)", response.status_code)
+    except Exception as exc:
+        # Type only: the message can embed the webhook URL, which is a secret.
+        logger.warning("MCP alert not sent (%s)", type(exc).__name__)
+
+
+def report(kind: str, key: str, summary: str) -> bool:
+    """Queue one Slack line, throttled per (kind, key). Never raises, never blocks.
+
+    Returns whether a line was queued, for tests and logs.
+    """
+    try:
+        webhook = _webhook()
+        if not webhook:
+            return False
+        send, held = _take(f"{kind}|{key}", time.monotonic())
+        if not send:
+            return False
+        client = calling_client()
+        text = f"[MCP] {summary}"
+        if client:
+            text += f"\nClient: {_inert(client, 60)}"
+        if held:
+            text += f"\n({held} more like this were held back since the last line)"
+        task = asyncio.get_running_loop().create_task(_post(webhook, text))
+        _pending.add(task)
+        task.add_done_callback(_pending.discard)
+        return True
+    except Exception as exc:
+        logger.warning("MCP alert skipped (%s)", type(exc).__name__)
+        return False
+
+
+def report_transport_failure(request: httpx2.Request, exc: BaseException) -> None:
+    """The backend was not reached, or did not answer in time."""
+    path = _inert(request.url.path)
+    name = type(exc).__name__
+    report(
+        "backend_unreachable",
+        f"{name}|{path}",
+        f":rotating_light: *MCP could not reach the backend* ({name}) on {request.method} {path}",
+    )
+
+
+def report_edge_status(request: httpx2.Request, response: httpx2.Response) -> None:
+    """A final 5xx the backend did not send (no X-Request-ID), so it is in no log."""
+    if response.status_code < 500 or response.headers.get("x-request-id"):
+        return
+    path = _inert(request.url.path)
+    report(
+        "edge_5xx",
+        f"{response.status_code}|{path}",
+        f":rotating_light: *MCP got HTTP {response.status_code} from the edge*"
+        f" (Traefik or uvicorn, not the app) on {request.method} {path}",
+    )
+
+
+class FailureAlerts(Middleware):
+    """Posts a tool call that failed inside this server, then re-raises it.
+
+    A `ToolError` is an answer, not a crash: the backend's own error messages
+    arrive that way and the database trigger already reports those. The one
+    exception is a call with no key, which the backend never sees.
+    """
+
+    async def on_call_tool(
+        self,
+        context: MiddlewareContext[mt.CallToolRequestParams],
+        call_next: CallNext[mt.CallToolRequestParams, Any],
+    ) -> Any:
+        try:
+            return await call_next(context)
+        except Exception as exc:
+            tool = _inert(getattr(context.message, "name", "unknown tool"))
+            if type(exc).__name__ == "MissingApiKey":
+                report(
+                    "missing_key",
+                    tool,
+                    f":warning: *MCP call with no API key* on `{tool}`"
+                    " (the client sent neither a sign-in nor a key)",
+                )
+            elif not isinstance(exc, ToolError):
+                name = type(exc).__name__
+                report(
+                    "tool_crash",
+                    f"{name}|{tool}",
+                    f":rotating_light: *MCP tool crashed* `{tool}` ({name})",
+                )
+            raise

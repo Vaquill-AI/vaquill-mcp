@@ -294,7 +294,7 @@ async def test_no_credential_at_all_fails_the_call_rather_than_the_listing(
     async with _serving() as app:
         async with _client(app, "/mcp") as client:
             assert await client.list_tools()  # green, and meaningless
-            with pytest.raises(Exception, match="[Mm]issing API key"):
+            with pytest.raises(Exception, match="API key"):
                 await client.call_tool(_FREE_TOOL, {})
 
     assert not [c for c in respx_mock.calls if "coverage" in str(c.request.url)]
@@ -498,12 +498,16 @@ async def test_india_is_gone_from_this_host_entirely(
             )
             stray = await raw.get("/.well-known/oauth-protected-resource/in/mcp")
 
-    # Not 200-without-a-challenge any more: not served at all.
-    assert init.status_code == 404, "the /in/mcp mount is still bound"
-    assert key_shape.status_code == 404, "the /in/s path-key mount is still bound"
+    # Not served here any more: a 308 to the new origin, never a live app.
+    assert init.status_code == 308, "the /in/mcp URL no longer redirects"
+    assert init.headers["location"] == "https://in-mcp.vaquill.ai/mcp"
+    assert key_shape.status_code == 308
+    assert key_shape.headers["location"] == "https://in-mcp.vaquill.ai/s/vq_key_test"
     assert stray.status_code == 404
-    # The US root must be unaffected by the removal.
-    assert "/in" not in {r.path for r in app.routes}
+    # No MOUNT at /in: only the redirect routes answer there.
+    from starlette.routing import Mount
+
+    assert not [r for r in app.routes if isinstance(r, Mount) and r.path == "/in"]
 
 
 async def test_offline_access_is_advertised_so_refresh_is_possible(

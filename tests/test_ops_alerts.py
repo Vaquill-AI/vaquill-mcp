@@ -1,0 +1,198 @@
+"""Slack alerts for MCP failures the backend never logs (ops_alerts.py)."""
+
+from __future__ import annotations
+
+import asyncio
+from types import SimpleNamespace
+
+import httpx2
+import pytest
+from fastmcp.exceptions import ToolError
+
+from vaquill_mcp import ops_alerts, remote
+from vaquill_mcp.remote import MissingApiKey, _RetryTransport
+from tests.test_remote_dual_mount import _live_api  # noqa: F401  (fixture)
+
+_HOOK = "https://hooks.example/mcp"
+
+
+@pytest.fixture
+def posted(monkeypatch: pytest.MonkeyPatch) -> list[str]:
+    """Sending switched on, the network replaced by a list, throttle state fresh."""
+    sent: list[str] = []
+
+    async def _post(webhook: str, text: str) -> None:
+        assert webhook == _HOOK
+        sent.append(text)
+
+    monkeypatch.setenv(ops_alerts.WEBHOOK_ENV, _HOOK)
+    monkeypatch.setattr(ops_alerts, "_webhook", lambda: _HOOK)
+    monkeypatch.setattr(ops_alerts, "_post", _post)
+    monkeypatch.setattr(ops_alerts, "_last_sent", {})
+    monkeypatch.setattr(ops_alerts, "_held", {})
+    return sent
+
+
+async def _drain() -> None:
+    # Await the queued posts directly: some tests replace asyncio.sleep.
+    await asyncio.gather(*list(ops_alerts._pending))
+
+
+async def test_nothing_is_sent_without_a_webhook(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv(ops_alerts.WEBHOOK_ENV, raising=False)
+    assert ops_alerts.report("k", "x", "hello") is False
+
+
+def test_a_test_run_never_posts_even_with_the_webhook_set(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # A developer shell can carry the production webhook.
+    monkeypatch.setenv(ops_alerts.WEBHOOK_ENV, _HOOK)
+    assert ops_alerts._webhook() == ""
+
+
+async def test_one_line_per_window_then_the_held_count(
+    posted: list[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    clock = [1000.0]
+    monkeypatch.setattr(ops_alerts.time, "monotonic", lambda: clock[0])
+    assert ops_alerts.report("k", "x", "first") is True
+    assert ops_alerts.report("k", "x", "second") is False
+    assert ops_alerts.report("k", "x", "third") is False
+    assert ops_alerts.report("k", "other", "a different key") is True
+    clock[0] += ops_alerts.WINDOW_S + 1
+    assert ops_alerts.report("k", "x", "after") is True
+    await _drain()
+    assert posted[0] == "[MCP] first"
+    assert posted[2].startswith("[MCP] after")
+    assert "(2 more like this were held back since the last line)" in posted[2]
+
+
+async def test_an_edge_5xx_is_reported_and_an_app_5xx_is_not(posted: list[str]) -> None:
+    request = httpx2.Request("POST", "https://api.vaquill.ai/api/v1/us/statutes/search?q=secret")
+    ops_alerts.report_edge_status(request, httpx2.Response(503))
+    ops_alerts.report_edge_status(
+        request, httpx2.Response(502, headers={"X-Request-ID": "abc"})
+    )
+    ops_alerts.report_edge_status(request, httpx2.Response(404))
+    await _drain()
+    assert len(posted) == 1
+    assert "HTTP 503 from the edge" in posted[0]
+    assert "/api/v1/us/statutes/search" in posted[0]
+    # The query string can carry what the user typed: never in a line.
+    assert "secret" not in posted[0]
+
+
+def _client(handler) -> httpx2.AsyncClient:
+    return httpx2.AsyncClient(
+        transport=_RetryTransport(httpx2.MockTransport(handler)),
+        base_url="https://b.test",
+    )
+
+
+@pytest.fixture
+def no_sleep(monkeypatch: pytest.MonkeyPatch) -> None:
+    async def _sleep(_seconds: float) -> None:
+        return None
+
+    monkeypatch.setattr(remote.asyncio, "sleep", _sleep)
+
+
+async def test_an_unreachable_backend_is_reported_once_after_the_retries(
+    posted: list[str], no_sleep: None
+) -> None:
+    calls: list[int] = []
+
+    def _down(request: httpx2.Request) -> httpx2.Response:
+        calls.append(1)
+        raise httpx2.ConnectError("refused", request=request)
+
+    with pytest.raises(httpx2.ConnectError):
+        await _client(_down).post("/api/v1/us/cases/search", json={"query": "secret"})
+    await _drain()
+    assert len(calls) == 4
+    assert len(posted) == 1
+    assert "could not reach the backend* (ConnectError) on POST /api/v1/us/cases/search" in posted[0]
+    assert "secret" not in posted[0]
+
+
+async def test_a_read_timeout_is_reported(posted: list[str], no_sleep: None) -> None:
+    def _slow(request: httpx2.Request) -> httpx2.Response:
+        raise httpx2.ReadTimeout("slow", request=request)
+
+    with pytest.raises(httpx2.ReadTimeout):
+        await _client(_slow).get("/api/v1/us/statutes/body")
+    await _drain()
+    assert len(posted) == 1
+    assert "(ReadTimeout)" in posted[0]
+
+
+async def test_a_retried_503_that_recovers_is_not_reported(
+    posted: list[str], no_sleep: None
+) -> None:
+    seen: list[int] = []
+
+    def _flaky(_request: httpx2.Request) -> httpx2.Response:
+        seen.append(1)
+        return httpx2.Response(503) if len(seen) == 1 else httpx2.Response(200)
+
+    response = await _client(_flaky).get("/x")
+    await _drain()
+    assert response.status_code == 200
+    assert posted == []
+
+
+def _context(name: str) -> SimpleNamespace:
+    return SimpleNamespace(message=SimpleNamespace(name=name))
+
+
+async def _raising(exc: BaseException):
+    async def _call_next(_context):
+        raise exc
+
+    return _call_next
+
+
+@pytest.mark.parametrize(
+    ("exc", "expected"),
+    [
+        (RuntimeError("boom with user text"), "MCP tool crashed* `search_us_statutes` (RuntimeError)"),
+        (MissingApiKey("no key"), "MCP call with no API key* on `search_us_statutes`"),
+        (ToolError("Section not found"), None),
+    ],
+)
+async def test_the_middleware_reports_crashes_and_missing_keys_only(
+    posted: list[str], exc: BaseException, expected: str | None
+) -> None:
+    middleware = ops_alerts.FailureAlerts()
+    with pytest.raises(type(exc)):
+        await middleware.on_call_tool(_context("search_us_statutes"), await _raising(exc))
+    await _drain()
+    if expected is None:
+        assert posted == []
+    else:
+        assert len(posted) == 1
+        assert expected in posted[0]
+        assert "user text" not in posted[0]
+
+
+async def test_slack_markup_in_a_name_is_inert(posted: list[str]) -> None:
+    middleware = ops_alerts.FailureAlerts()
+    with pytest.raises(RuntimeError):
+        await middleware.on_call_tool(_context("<!channel>"), await _raising(RuntimeError()))
+    await _drain()
+    assert "<!channel>" not in posted[0]
+    assert "&lt;!channel&gt;" in posted[0]
+
+
+async def test_a_success_passes_through_untouched(posted: list[str]) -> None:
+    async def _ok(_context):
+        return "result"
+
+    assert await ops_alerts.FailureAlerts().on_call_tool(_context("t"), _ok) == "result"
+    assert posted == []
+
+
+def test_the_remote_server_installs_the_middleware(_live_api: None) -> None:  # noqa: F811
+    server = remote.create_remote_server("US")
+    assert any(isinstance(m, ops_alerts.FailureAlerts) for m in server.middleware)

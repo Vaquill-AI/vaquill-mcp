@@ -302,7 +302,6 @@ def build_app(origin: Origin | None = None) -> Starlette:
     from starlette.middleware import Middleware
 
     from vaquill_mcp import __version__
-    from vaquill_mcp.brand_assets import asset_routes
     from vaquill_mcp.client_identity import make_client_stamp
     from vaquill_mcp.config import get_base_url, get_timeout
     from vaquill_mcp.oauth import (
@@ -311,7 +310,7 @@ def build_app(origin: Origin | None = None) -> Starlette:
         build_connector_key_resolver,
     )
     from vaquill_mcp.registration_guard import RegistrationRateLimit
-    from vaquill_mcp.remote import _PerRequestBearerAuth
+    from vaquill_mcp.remote import _build_transport, _PerRequestBearerAuth
 
     origin = origin or get_origin()
 
@@ -330,6 +329,11 @@ def build_app(origin: Origin | None = None) -> Starlette:
     # `_PerRequestBearerAuth` and is never held on the client, which serves
     # everybody. The OAuth token is never forwarded; it is resolved to a
     # `vq_key_` first (see `remote._PerRequestBearerAuth`).
+    # The transport is the one `remote` gives the US and India servers: a
+    # large pool, retries on a dropped connection or a 503, and a Slack line
+    # (`ops_alerts`) when the backend cannot be reached at all. This client,
+    # not the factory's own, is the one the hosted reg-mcp and tribunals-mcp
+    # use, because the factory builds a client only when handed none.
     user_agent = f"vaquill-mcp-remote/{__version__}"
     client = httpx2.AsyncClient(
         base_url=base_url,
@@ -337,6 +341,7 @@ def build_app(origin: Origin | None = None) -> Starlette:
         headers={"User-Agent": user_agent, "Accept": "application/json"},
         event_hooks={"request": [make_client_stamp(user_agent)]},
         timeout=httpx2.Timeout(get_timeout(), connect=10.0),
+        transport=_build_transport(),
     )
     costs = fetch_costs(base_url)
 
@@ -362,7 +367,6 @@ def build_app(origin: Origin | None = None) -> Starlette:
         transport="streamable-http",
         middleware=[Middleware(RegistrationRateLimit), Middleware(BrandSkinMiddleware)],
     )
-    sub_apps = (key_app, mcp_app)
 
     return _assemble(origin, key_app=key_app, mcp_app=mcp_app, closing=client.aclose)
 

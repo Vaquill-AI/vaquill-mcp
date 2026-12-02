@@ -205,7 +205,7 @@
       "status": 200
     },
     "mountedRoutesOAuthOff": {
-      "4:/s": [
+      "6:/s": [
         {
           "index": 0,
           "kind": "Route",
@@ -222,7 +222,7 @@
           "path": "/health"
         }
       ],
-      "5:/": [
+      "7:/": [
         {
           "index": 0,
           "kind": "Route",
@@ -279,12 +279,40 @@
       },
       {
         "index": 4,
+        "kind": "Route",
+        "methods": [
+          "DELETE",
+          "GET",
+          "HEAD",
+          "OPTIONS",
+          "PATCH",
+          "POST",
+          "PUT"
+        ],
+        "path": "/in"
+      },
+      {
+        "index": 5,
+        "kind": "Route",
+        "methods": [
+          "DELETE",
+          "GET",
+          "HEAD",
+          "OPTIONS",
+          "PATCH",
+          "POST",
+          "PUT"
+        ],
+        "path": "/in/{rest:path}"
+      },
+      {
+        "index": 6,
         "kind": "Mount",
         "methods": null,
         "path": "/s"
       },
       {
-        "index": 5,
+        "index": 7,
         "kind": "Mount",
         "methods": null,
         "path": ""
@@ -292,7 +320,7 @@
     ]
   },
   "vaquill_mcp.remote_main#oauth_on": {
-    "4:/s": [
+    "6:/s": [
       {
         "index": 0,
         "kind": "Route",
@@ -309,7 +337,7 @@
         "path": "/health"
       }
     ],
-    "5:/": [
+    "7:/": [
       {
         "index": 0,
         "kind": "Route",

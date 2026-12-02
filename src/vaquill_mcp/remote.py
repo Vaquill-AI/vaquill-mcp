@@ -64,8 +64,11 @@ handles horizontal scaling.
 
 from __future__ import annotations
 
+import asyncio
 import contextlib
+import email.utils
 import logging
+import time
 from collections.abc import AsyncGenerator, AsyncIterator, Generator
 from typing import Any
 
@@ -77,12 +80,14 @@ import httpx2
 from fastmcp import FastMCP
 from fastmcp.server.dependencies import get_http_request
 from fastmcp.server.providers.openapi import OpenAPIProvider
+from fastmcp.exceptions import ToolError
 from mcp.types import Icon
 
 from vaquill_mcp import __version__
 from vaquill_mcp.aliases import register_aliases
 from vaquill_mcp.brand_assets import square_icon
 from vaquill_mcp.client_identity import make_client_stamp
+from vaquill_mcp import ops_alerts
 from vaquill_mcp.config import _SPEC_PATHS, get_base_url, get_timeout
 from vaquill_mcp.instructions import instructions_for
 from vaquill_mcp.oauth import ConnectorKeyResolver
@@ -127,6 +132,26 @@ def _oauth_subject() -> str | None:
     return token.subject
 
 
+class MissingApiKey(ToolError, ValueError):
+    """No credential reached the request: no bearer, and no usable `/s/{key}`.
+
+    A ToolError so FastMCP logs one line at `log_level` WITHOUT a traceback and
+    returns the message to the client even with error masking on. A ValueError
+    too, because it replaced a bare ValueError that callers may still catch.
+    """
+
+    def __init__(self, message: str) -> None:
+        super().__init__(message, log_level=logging.WARNING)
+
+
+_MISSING_KEY_MESSAGE = (
+    "No Vaquill API key was sent with this request. Sign in through the "
+    "connector (OAuth), or use the URL https://mcp.vaquill.ai/s/<your vq_key_>/mcp "
+    "with your key in place of <your vq_key_>. Get a key at "
+    "https://vaquill.ai/developer."
+)
+
+
 def _get_api_key() -> str:
     """Extract API key from Bearer header (preferred) or URL path ``/s/{api_key}``.
 
@@ -141,9 +166,10 @@ def _get_api_key() -> str:
     try:
         request = get_http_request()
     except Exception:
-        raise ValueError(
-            "Cannot extract API key -- not running in HTTP context. "
-            "The remote server requires Streamable HTTP transport."
+        raise MissingApiKey(
+            "Cannot extract API key: not running in an HTTP context. "
+            "The remote server requires Streamable HTTP transport. "
+            + _MISSING_KEY_MESSAGE
         ) from None
 
     auth_header = request.headers.get("authorization", "")
@@ -156,10 +182,105 @@ def _get_api_key() -> str:
     if api_key and api_key != "_":
         return api_key
 
-    raise ValueError(
-        "Missing API key. Provide via Authorization: Bearer header "
-        "or URL path /s/{your_api_key}"
-    )
+    raise MissingApiKey(_MISSING_KEY_MESSAGE)
+
+
+# Backend statuses worth one more try. 504 is deliberately absent: the backend
+# may have finished the work and charged for it, so a re-send could double bill.
+_RETRY_STATUSES = frozenset({429, 502, 503})
+_MAX_RETRIES = 3
+_MIN_WAIT_S = 0.5
+_MAX_WAIT_S = 8.0
+_TOTAL_SLEEP_BUDGET_S = 20.0
+
+# One process serves every user, so the httpx defaults (100 connections, 20
+# keepalive) would cap concurrent backend calls for all of them together.
+_POOL_LIMITS = httpx2.Limits(
+    max_connections=1000, max_keepalive_connections=200, keepalive_expiry=30.0
+)
+
+
+def _retry_after_seconds(response: httpx2.Response) -> float | None:
+    """`Retry-After` as seconds: an integer, or an HTTP-date. None if absent or bad."""
+    raw = response.headers.get("retry-after")
+    if not raw:
+        return None
+    raw = raw.strip()
+    if raw.isdigit():
+        return float(raw)
+    try:
+        when = email.utils.parsedate_to_datetime(raw)
+    except (TypeError, ValueError):
+        return None
+    return max(0.0, when.timestamp() - time.time())
+
+
+class _RetryTransport(httpx2.AsyncBaseTransport):
+    """Bounded retry around another transport.
+
+    Retries a 429, 502 or 503 answer and a connect error or connect timeout (the
+    request provably never reached the backend). At most `_MAX_RETRIES`, each
+    wait clamped to [0.5, 8] s, `Retry-After` honoured, and `_TOTAL_SLEEP_BUDGET_S`
+    across the whole call: when the next wait would exceed it, the last response
+    is returned unchanged. A request whose stream cannot be re-read is sent once.
+    """
+
+    def __init__(self, inner: httpx2.AsyncBaseTransport) -> None:
+        self._inner = inner
+
+    async def handle_async_request(self, request: httpx2.Request) -> httpx2.Response:
+        # The FINAL outcome is reported, once, after the retries: a failure the
+        # backend never logged has no other way to reach Slack (ops_alerts).
+        try:
+            response = await self._send(request)
+        except httpx2.TransportError as exc:
+            ops_alerts.report_transport_failure(request, exc)
+            raise
+        ops_alerts.report_edge_status(request, response)
+        return response
+
+    async def _send(self, request: httpx2.Request) -> httpx2.Response:
+        replayable = isinstance(request.stream, httpx2.ByteStream)
+        slept = 0.0
+        attempt = 0
+        while True:
+            try:
+                response = await self._inner.handle_async_request(request)
+            except (httpx2.ConnectError, httpx2.ConnectTimeout):
+                if not replayable or attempt >= _MAX_RETRIES:
+                    raise
+                wait = self._wait(None, attempt)
+                if slept + wait > _TOTAL_SLEEP_BUDGET_S:
+                    raise
+            else:
+                if (
+                    response.status_code not in _RETRY_STATUSES
+                    or not replayable
+                    or attempt >= _MAX_RETRIES
+                ):
+                    return response
+                wait = self._wait(_retry_after_seconds(response), attempt)
+                if slept + wait > _TOTAL_SLEEP_BUDGET_S:
+                    return response
+                await response.aclose()
+            logger.info(
+                "Retrying backend call (attempt %d, wait %.1fs)", attempt + 1, wait
+            )
+            await asyncio.sleep(wait)
+            slept += wait
+            attempt += 1
+
+    @staticmethod
+    def _wait(retry_after: float | None, attempt: int) -> float:
+        base = retry_after if retry_after is not None else 0.5 * (2**attempt)
+        return min(_MAX_WAIT_S, max(_MIN_WAIT_S, base))
+
+    async def aclose(self) -> None:
+        await self._inner.aclose()
+
+
+def _build_transport() -> httpx2.AsyncBaseTransport:
+    return _RetryTransport(httpx2.AsyncHTTPTransport(limits=_POOL_LIMITS))
 
 
 class _PerRequestBearerAuth(httpx2.Auth):
@@ -267,6 +388,7 @@ def create_remote_server(
         # context (the startup fetches) still sends. See client_identity.py.
         event_hooks={"request": [make_client_stamp(user_agent)]},
         timeout=httpx2.Timeout(timeout, connect=10.0),
+        transport=_build_transport(),
     )
 
     @contextlib.asynccontextmanager
@@ -344,6 +466,7 @@ def create_remote_server(
     # Both mirror the stdio server deliberately, for the same reason the
     # provider config does: the hosted and stdio catalogues must not diverge.
     server.add_middleware(DeterministicToolOrder())
+    server.add_middleware(ops_alerts.FailureAlerts())
     register_aliases(
         server, client, jurisdiction, base_url, published_tool_names(openapi_spec)
     )

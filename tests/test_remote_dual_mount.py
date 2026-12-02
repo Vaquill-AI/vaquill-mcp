@@ -71,7 +71,6 @@ def _live_india(_live_api: None, respx_mock) -> None:
         mock_spec_fetches(respx_mock, _BASE, _spec, ["IN"])
 
 
-
 def test_every_jurisdiction_mounts_both_url_shapes(_live_api: None) -> None:
     """Both URL shapes, for every jurisdiction in the table, and no others.
 
@@ -301,4 +300,52 @@ def test_the_challenge_is_not_shadowed_by_the_root_mount(
 
     monkeypatch.setenv("OPENAI_APPS_CHALLENGE_TOKEN", "tok-not-shadowed")
     with TestClient(build_app()) as client:
-        assert client.get("/.well-known/openai-apps-challenge").text == "tok-not-shadowed"
+        assert (
+            client.get("/.well-known/openai-apps-challenge").text == "tok-not-shadowed"
+        )
+
+
+@pytest.mark.parametrize(
+    ("method", "path", "location"),
+    [
+        ("GET", "/in/mcp", "https://in-mcp.vaquill.ai/mcp"),
+        (
+            "GET",
+            "/in/s/vq_key_abc/mcp?x=1",
+            "https://in-mcp.vaquill.ai/s/vq_key_abc/mcp?x=1",
+        ),
+        ("POST", "/in/mcp", "https://in-mcp.vaquill.ai/mcp"),
+        (
+            "DELETE",
+            "/in/s/vq_key_abc/mcp",
+            "https://in-mcp.vaquill.ai/s/vq_key_abc/mcp",
+        ),
+        ("GET", "/in", "https://in-mcp.vaquill.ai/"),
+    ],
+)
+def test_the_retired_india_prefix_redirects_with_308(
+    _live_api: None, method: str, path: str, location: str
+) -> None:
+    from starlette.testclient import TestClient
+
+    from vaquill_mcp.remote_main import build_app
+
+    with TestClient(build_app()) as client:
+        response = client.request(method, path, follow_redirects=False)
+    assert response.status_code == 308
+    assert response.headers["location"] == location
+    body = response.json()
+    assert body["error"] == "moved"
+    assert body["location"] == location
+    assert "https://in-mcp.vaquill.ai/mcp" in body["message"]
+
+
+def test_the_redirect_leaves_health_and_lookalike_paths_alone(_live_api: None) -> None:
+    from starlette.testclient import TestClient
+
+    from vaquill_mcp.remote_main import build_app
+
+    with TestClient(build_app()) as client:
+        assert client.get("/health").status_code == 200
+        assert client.get("/inbox", follow_redirects=False).status_code != 308
+        assert client.get("/mcp", follow_redirects=False).status_code != 308

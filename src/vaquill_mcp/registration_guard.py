@@ -11,7 +11,7 @@ reported the endpoint as unauthenticated on 2026-10-01; the exposure that
 matters is storage growth and registration churn, and a per-address ceiling
 closes it without changing who can connect.
 
-The limit is generous by default (30 registrations per 10 minutes per address),
+The limit is generous by default (600 registrations per 10 minutes per address),
 far above what a person connecting clients by hand reaches, and tunable with
 `VAQUILL_OAUTH_REGISTER_LIMIT` / `VAQUILL_OAUTH_REGISTER_WINDOW_S`. A limit of
 0 disables it.
@@ -47,7 +47,7 @@ from collections import deque
 
 logger = logging.getLogger(__name__)
 
-_DEFAULT_LIMIT = 30
+_DEFAULT_LIMIT = 600
 _DEFAULT_WINDOW_S = 600
 #: Hard cap on tracked addresses so a spray of distinct sources cannot grow the
 #: table without bound. Past it, the oldest-seen addresses are evicted.

@@ -124,3 +124,17 @@ async def test_malformed_json_is_left_to_the_library() -> None:
     async with _sized_client() as c:
         r = await c.post("/register", content=b"{not json")
         assert r.status_code == 200
+
+
+def test_the_default_limit_admits_a_firm_onboarding_at_once(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Platforms register many clients from a few backend addresses."""
+    monkeypatch.delenv("VAQUILL_OAUTH_REGISTER_LIMIT", raising=False)
+    monkeypatch.delenv("VAQUILL_OAUTH_REGISTER_WINDOW_S", raising=False)
+    from vaquill_mcp import registration_guard
+
+    assert registration_guard._DEFAULT_LIMIT == 600
+    assert registration_guard._DEFAULT_WINDOW_S == 600
+    guarded = RegistrationRateLimit(lambda *a: None)
+    assert guarded.limit == 600
