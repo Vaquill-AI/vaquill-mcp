@@ -658,12 +658,10 @@ TOOL_DESCRIPTIONS: dict[str, str] = {
         "The cases a decision cites (direction=cites) or the cases that cite it "
         "(direction=cited_by, the default), most-mentioned first, each with "
         "mentionCount. Use to follow the authority a court relied on or find later "
-        "decisions applying it. Lists citations only: to learn how a later case "
-        "used it, read that opinion. Page with limit (1 to 100, default 20) and "
-        "offset while hasMore; an empty page is charged. A landmark case can have "
-        "tens of thousands of citing cases: cited_by is the heavy direction and may "
-        "answer 503 (nothing charged); use direction=cites or a small limit, and do "
-        "not repeat a failed call at once. An unknown id is a 404, not charged."
+        "decisions applying it. Lists citations only. Page with limit and offset "
+        "while hasMore; an empty page is charged. For a landmark case cited_by is "
+        "heavy and may answer 503 (not charged): use a small limit or "
+        "direction=cites, and wait before a retry. An unknown id is a 404."
     ),
     "get_opinion_citations": (
         "The opinions one opinion cites (direction=cites) or that cite it "
