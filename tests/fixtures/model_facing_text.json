@@ -1227,7 +1227,7 @@
       },
       "get_legislative_history_document": {
         "annotationTitle": "Legislative History Document",
-        "description": "One legislative history document by source and id: metadata, links and its passages in order, paged by passageCursor. fields 'metadata' skips the text and costs less.",
+        "description": "One legislative history document by source and id: metadata, links and its passages in order, paged by passageCursor. fields 'metadata' skips the text and costs less. Set passageLimit to 10 for a first look: the default 50 can pass 150 KB.",
         "schema": {
           "properties.doc_id.description": "Source document id.",
           "properties.fields.default": "full",
@@ -1237,6 +1237,8 @@
             "metadata"
           ],
           "properties.passageCursor.description": "`nextPassageCursor` of the previous call.",
+          "properties.passageLimit.default": 50,
+          "properties.passageLimit.description": "Passages per call (default 50). Use 10 for a first look, then page with passageCursor.",
           "properties.source.description": "Source code."
         },
         "title": "Legislative History Document"
@@ -1589,7 +1591,7 @@
       },
       "search_legislative_history": {
         "annotationTitle": "Search Legislative History",
-        "description": "Search hearings, committee reports, floor debate, CRS reports and state bill analyses, or list documents citing a bill, public law, USC section or CFR part (references).",
+        "description": "Search congressional floor debate, committee reports, CRS reports and the other sources the API serves (leave `sources` empty to search them all), or list documents citing a bill, public law, USC section or CFR part (references). Rows are long: keep `limit` at 10 or less.",
         "schema": {
           "properties.chamber.description": "`house`, `senate` or `joint`.",
           "properties.chamber.enum": [
@@ -1604,10 +1606,16 @@
           "properties.dateTo.description": "Latest date, YYYY-MM-DD.",
           "properties.docTypes.description": "Document types such as `hearing`, `report`.",
           "properties.limit.default": 20,
-          "properties.limit.description": "Results per page.",
+          "properties.limit.description": "Rows per page (default 20). Use 10 or less.",
           "properties.query.description": "Words to match (any of them, best matches first).",
           "properties.references.description": "Return documents that cite ANY of these references.",
-          "properties.sources.description": "Source codes (`/sources`), for example `chrg`, `crs`.",
+          "properties.sort.description": "`relevance` (default with `query`), `date_desc` (default without) or `date_asc`.",
+          "properties.sort.enum": [
+            "relevance",
+            "date_desc",
+            "date_asc"
+          ],
+          "properties.sources.description": "Source codes to search. Leave empty for every served source; an unserved code is refused with the list of served ones.",
           "properties.state.description": "State codes, or `US` for federal documents."
         },
         "title": "Search Legislative History"

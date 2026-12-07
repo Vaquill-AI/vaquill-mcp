@@ -64,13 +64,17 @@ def friendly_message(tool: str, text: str) -> str | None:
             "Rate limit reached. Nothing was charged. Wait a few seconds, then retry."
         )
     if status == 404:
-        return "No case with that id. Nothing was charged. Find the id with search_us_cases or resolve_case_citations."
+        return "No case with that id. Nothing was charged. Find the id with search_us_cases or resolve_citations."
     if status in (400, 422):
         detail = _DETAIL.search(text)
         reason = detail.group(1)[:200] if detail else "a parameter was refused"
         return (
             f"The request was refused: {reason} Nothing was charged. "
-            "direction takes cites or cited_by; limit is 1 to 100; offset is 0 to 10000."
+            + (
+                "direction takes cites or cited_by; limit is 1 to 100; offset is 0 to 10000."
+                if tool in {"get_case_citations", "get_opinion_citations"}
+                else "limit is 1 to 100; offset is 0 to 10000. Case ids come from search_us_cases."
+            )
         )
     return None
 

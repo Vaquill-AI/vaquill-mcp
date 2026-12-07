@@ -77,9 +77,34 @@ async def _call(
             body = response.json()
             detail = body.get("detail") if isinstance(body, dict) else body
         except ValueError:
+            body = None  # a proxy's HTML error page: no field to name
             detail = response.text[:500]
-        raise ToolError(f"{response.status_code}: {detail}")
+        raise ToolError(_with_next_step(response.status_code, detail, body, path))
     return response.json()
+
+
+_NEXT_STEP = (
+    ("/us/oral-arguments", "Find argument ids with get_us_oral_argument (filter by court_id and dates)."),
+    ("/us/opinions", "Opinion ids (USOP_ and 20 hex) come from get_us_case."),
+    ("/us/cases", "Case ids (USCASE_ and 20 hex) come from search_us_cases; for a citation call resolve_citations."),
+    ("/us/courts", "Court ids come from list_us_courts."),
+)
+
+
+def _with_next_step(status: int, detail: Any, body: Any, path: str) -> str:
+    """The API's message, the refused field when it names one, and the tool to call next."""
+    text = f"{status}: {detail}"
+    if status in (400, 404, 422):
+        errors = body.get("errors") if isinstance(body, dict) else None
+        if isinstance(errors, list) and errors:
+            first = errors[0] if isinstance(errors[0], dict) else {}
+            loc = [str(x) for x in first.get("loc", []) if x not in ("query", "body", "path")]
+            if loc:
+                text += f" Refused argument: {'.'.join(loc)}. {str(first.get('msg', ''))[:200]}"
+        for prefix, hint in _NEXT_STEP:
+            if prefix in path:
+                return f"{text} {hint}"
+    return text
 
 
 # A case citation is `volume reporter page` ("410 U.S. 113", "550 F.3d 1203 (9th Cir. 2008)").

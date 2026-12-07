@@ -2264,6 +2264,11 @@
           "passageCursor": {
             "type": "string"
           },
+          "passageLimit": {
+            "default": 50,
+            "maximum": 200,
+            "type": "integer"
+          },
           "source": {
             "type": "string"
           }
@@ -2725,6 +2730,14 @@
           },
           "references": {
             "$ref": "#/$defs/References"
+          },
+          "sort": {
+            "enum": [
+              "relevance",
+              "date_desc",
+              "date_asc"
+            ],
+            "type": "string"
           },
           "sources": {
             "items": {

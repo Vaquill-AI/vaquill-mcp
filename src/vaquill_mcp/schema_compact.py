@@ -65,7 +65,7 @@ _US_HIDDEN: dict[str, frozenset[str]] = {
         {"excerptChars", "placeType", "changedSince", "includeBody", "offset", "groupBy"}
     ),
     "search_legislative_history": frozenset(
-        {"includeNonCanonical", "updatedSince", "groupBy", "includeText", "jurisdiction", "sort"}
+        {"includeNonCanonical", "updatedSince", "groupBy", "includeText", "jurisdiction"}
     ),
     "search_us_cases": frozenset({"offset", "passages", "courtSystem", "docketNumber"}),
     "get_us_statute_section_text": frozenset({"structured"}),
@@ -73,7 +73,6 @@ _US_HIDDEN: dict[str, frozenset[str]] = {
     "get_section_changes": frozenset({"sinceId", "beforeId", "order"}),
     "list_us_courts": frozenset({"isActive", "system"}),
     "get_section_dossier": frozenset({"bodyFormat"}),
-    "get_legislative_history_document": frozenset({"passageLimit"}),
     "search_us_bills": frozenset({"updatedSince", "offset", "jurisdiction", "sponsorId"}),
     "extract_citations": frozenset({"resolve"}),
 }  # fmt: skip
@@ -81,6 +80,18 @@ _US_HIDDEN: dict[str, frozenset[str]] = {
 _ACT_ID = "Section id (actId), e.g. `USC_T42_C21_S1983`."
 #: Curated parameter text where the API's first sentence would be cut mid-thought.
 _US_PARAM_TEXT: dict[tuple[str, str], str] = {
+    (
+        "search_legislative_history",
+        "sources",
+    ): (
+        "Source codes to search. Leave empty for every served source; an unserved code is "
+        "refused with the list of served ones."
+    ),
+    ("search_legislative_history", "limit"): "Rows per page (default 20). Use 10 or less.",
+    (
+        "get_legislative_history_document",
+        "passageLimit",
+    ): "Passages per call (default 50). Use 10 for a first look, then page with passageCursor.",
     (
         "count_statute_sections",
         "query",

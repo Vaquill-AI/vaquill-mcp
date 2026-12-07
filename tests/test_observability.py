@@ -231,7 +231,9 @@ def test_init_settings(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("SENTRY_DSN", "https://public@sentry.example/1")
     monkeypatch.delenv("SENTRY_TRACES_SAMPLE_RATE", raising=False)
     assert init_sentry("remote") is True
-    assert seen["send_default_pii"] is False
+    # Unset on purpose: off by default in every 2.x, and sentry-sdk 2.77 warns when it is
+    # passed at all, which CI's -W error::DeprecationWarning turns into a failure.
+    assert "send_default_pii" not in seen
     assert seen["traces_sample_rate"] == 0.1
     assert seen["release"] == f"vaquill-mcp@{__version__}"
     assert seen["before_send"] is scrub_event

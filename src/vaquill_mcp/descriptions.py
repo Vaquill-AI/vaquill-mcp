@@ -1431,13 +1431,15 @@ US_CATALOGUE_DESCRIPTIONS: dict[str, str] = {
         "terms it defines."
     ),
     "search_legislative_history": (
-        "Search hearings, committee reports, floor debate, CRS reports and state bill "
-        "analyses, or list documents citing a bill, public law, USC section or CFR "
-        "part (references)."
+        "Search congressional floor debate, committee reports, CRS reports and the other "
+        "sources the API serves (leave `sources` empty to search them all), or list documents "
+        "citing a bill, public law, USC section or CFR part (references). Rows are long: keep "
+        "`limit` at 10 or less."
     ),
     "get_legislative_history_document": (
         "One legislative history document by source and id: metadata, links and its passages in "
-        "order, paged by passageCursor. fields 'metadata' skips the text and costs less."
+        "order, paged by passageCursor. fields 'metadata' skips the text and costs less. Set "
+        "passageLimit to 10 for a first look: the default 50 can pass 150 KB."
     ),
     "get_section_cross_state": (
         "Provisions in other states on the same subject as one state statute section, "

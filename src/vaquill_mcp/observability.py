@@ -6,7 +6,9 @@ SENTRY
 `init_sentry` does nothing unless `SENTRY_DSN` is set, and nothing (with one warning) when
 `sentry-sdk` is not installed, so the stdio package never needs it. When it runs:
 
-- `send_default_pii=False`, no request bodies, no local variables in frames;
+- personal data off: `send_default_pii` is left unset, which is off in every sentry-sdk 2.x
+  (2.77 deprecates the option and warns whenever it is passed, even as False); no request
+  bodies, no local variables in frames;
 - the logging integration keeps breadcrumbs but never turns a log record into an event: FastMCP
   logs every tool error with `logger.exception`, and an upstream 4xx is an answer, not a fault;
 - `before_send` (`scrub_event`) runs the log redaction (`log_redaction.scrub_text`) over every
@@ -96,7 +98,6 @@ def init_sentry(component: str) -> bool:
         dsn=dsn,
         release=f"vaquill-mcp@{__version__}",
         environment=os.environ.get("SENTRY_ENVIRONMENT") or None,
-        send_default_pii=False,
         traces_sample_rate=_traces_rate(os.environ.get("SENTRY_TRACES_SAMPLE_RATE")),
         max_request_body_size="never",
         include_local_variables=False,
