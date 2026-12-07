@@ -27,6 +27,8 @@ from __future__ import annotations
 import json
 
 from tests.surface_helpers import FIXTURES, check_golden
+from unittest.mock import patch
+
 from vaquill_mcp import server
 from vaquill_mcp.config import _SPEC_PATHS
 
@@ -55,7 +57,10 @@ def _ignored_segments() -> list[str]:
                 },
             }
         }
-        names = server._derive_mcp_names(spec)
+        # The US allow-list (2026-12-07) excludes these made-up paths; the naming rule is
+        # what is measured here, so the exclusion is switched off for the probe.
+        with patch.object(server, "is_excluded_route", return_value=False):
+            names = server._derive_mcp_names(spec)
         if names["probe_api_v1_a_get"] == "leaf_probe":
             ignored.append(segment)
     return ignored

@@ -162,6 +162,20 @@ def _strip_url_queries(value: object) -> object:
     return redacted if redacted != text else value
 
 
+#: A bearer credential of any shape (an OAuth access token is not a `vq_key_`).
+_BEARER_RE = re.compile(r"(?i)\b(bearer)\s+[A-Za-z0-9._~+/=\-]{8,}")
+
+
+def scrub_text(text: str) -> str:
+    """`text` with keys, bearer tokens and URL query strings removed.
+
+    The same scrubbing the log filters apply, as one function for text that leaves the
+    process by another route (a Sentry event, see `observability.scrub_event`).
+    """
+    text = _BEARER_RE.sub(r"\1 [redacted]", text)
+    return str(_strip_url_queries(_KEY_RE.sub(_REPLACEMENT, text)))
+
+
 def _summarize_validation_errors(detail: object) -> str:
     """Location and error type of each pydantic error, never its `input`."""
     if isinstance(detail, list) and all(isinstance(e, dict) for e in detail):

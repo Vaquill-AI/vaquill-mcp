@@ -2,7 +2,7 @@
 
 <!-- mcp-name: io.github.Vaquill-AI/vaquill-mcp -->
 
-MCP server for [Vaquill](https://www.vaquill.ai) legal research API. Covers US federal and 50-state primary law: USC, CFR, state statutes and regulations, state and US constitutions, court rules, the Federal Register, executive orders, and agency guidance. Search primary law, resolve statutory citations, browse the hierarchy, and ground answers in official sources, all from your AI tools.
+Vaquill AI US Law: the MCP server for [Vaquill](https://www.vaquill.ai), a legal data lab for AI. Covers US federal and 50-state statutes and regulations (USC, CFR, state codes and administrative codes, constitutions, court rules, agency guidance), then case law, session laws, rulemaking, bills, local law and legislative history. Search, resolve citations, browse the hierarchy, and ground answers in official sources, all from your AI tools.
 
 Vaquill also publishes hosted MCP servers for Indian primary law and for Indian regulatory publications. See [Three hosted servers](#three-hosted-servers).
 
@@ -22,7 +22,7 @@ server. The same API key and the same credit balance work on all three.
 
 | Server | Covers | URL |
 |--------|--------|-----|
-| US | US federal and state primary law | `https://mcp.vaquill.ai/mcp` |
+| Vaquill AI US Law | US federal and state statutes, regulations and case law | `https://mcp.vaquill.ai/mcp` |
 | India primary law | Central and State Acts, judgments, tribunal records | `https://in-mcp.vaquill.ai/mcp` |
 | India regulatory | Circulars, notifications and orders from SEBI, RBI and other regulators | `https://reg-mcp.vaquill.ai/mcp` |
 
@@ -258,110 +258,69 @@ would rather read the credential from the environment.
 
 ## Available Tools
 
-Tools are generated from the live Vaquill API's OpenAPI spec at startup, so the
-set always matches the current API. For the **authoritative, up-to-date list and
-per-call credit costs**, run the free `get_pricing` tool or inspect your MCP
-client's tool list.
+The US server, **Vaquill AI US Law**, publishes 35 tools, the hosted India server 40 and the
+regulatory server 7, counting `search` and `fetch`. Every one is read-only.
+22 US tools are generated from an allow-list of routes in the live OpenAPI document
+(`US_TOOL_ROUTES` in `server.py`); a route the API adds is not a tool until it is listed there.
+The other 11 are hand-written in `us_tools.py` because each merges several routes.
+Each description ends with the credit cost, read at startup from the live pricing table.
+Law change alerts (boards and watches) are deliberately **not** MCP tools: create and manage
+them in the Vaquill console or over the REST API.
 
-The US server publishes 52 tools, the hosted India server 40 and the regulatory
-server 7, counting `search` and `fetch`. Every one is read-only. Law change alerts (boards and watches) are deliberately **not** MCP
-tools: the API still serves them, so create and manage alerts in the Vaquill
-console or over the REST API directly.
-
-The main groups (representative tools shown):
-
-### US statutes & regulations
-
-USC, CFR, all 50 state codes, constitutions, state court rules, the Federal
-Register, and agency guidance.
+### Statutes and regulations
 
 | Tool | Description |
 |------|-------------|
-| `search_us_statutes` | Hybrid semantic + keyword search; filter by `corpusType`, `state`, `titleNumber`, `chapter`, year, and more. `matchType: "boolean"` takes a terms-and-connectors expression (`AND`, `OR`, `NOT`, `/s`, `/p`, `/N`, wildcards) and returns only sections that satisfy it, with `totalMatches` / `totalMatchesExact` and a `nextOffset` to page to the end. |
-| `count_statute_sections` | Exact section count for a scope, or for a Boolean expression (`query` + `matchType: "boolean"`, with `isExact` and `parsedQuery`). |
-| `get_us_statute_section` | Section metadata by `actId` (citation, hierarchy, official-source links). |
-| `get_us_statute_section_text` | Full HTML + plain text of a section. |
-| `get_sections_batch` | Metadata for up to 50 sections in one call. |
-| `resolve_statute_citation` | Resolve a Bluebook citation (e.g. `42 U.S.C. § 1983`) straight to its section. Optional `state` (a 2-letter code or `federal`) and `corpusType` are constraints, and a real citation they exclude comes back with `citationOutsideFilters`. |
-| `list_statute_divisions` | Browse the statutory hierarchy one level at a time. |
-| `list_statutes_coverage` | Self-describing coverage matrix: which corpora exist in which jurisdiction. |
+| `search_us_statutes` | Search statutes, regulations, constitutions, court rules and agency guidance. Ranked by meaning, or `matchType: "boolean"` for terms and connectors, paged to the end. |
+| `count_statute_sections` | Exact section count for a scope, or for a Boolean expression. |
+| `list_statute_divisions` | Walk a code's hierarchy one level at a time. |
+| `get_us_statute_section` | Metadata for one or up to 50 sections by `actId`. |
+| `get_us_statute_section_text` | The text of a section, with tables and images where printed. |
+| `get_section_dossier` | Everything about one section in one call: text, definitions, changes, citing sections and cases, rulemaking, enactments, register notices. |
+| `get_section_cross_state` | The same provision in other states, ranked by similarity. |
+| `get_section_changes` | What our refreshes observed changing on a section. |
+| `resolve_citations` | Statute, regulation and case citations, resolved together in one call. |
+| `extract_citations` | Find and resolve every statute and regulation citation in a passage of text. |
+| `list_law_sources` | What the server holds, per corpus and jurisdiction (free). |
 
-### US case law
-
-Court opinions from federal and state courts: search the text, resolve a reporter
-citation to a case, read a decision and each of its opinions, and follow the cases it
-cites and the cases that cite it. Costs are appended to each tool's description at
-startup from the live pricing table. Start with `resolve_case_citations` when you hold a
-citation (`410 U.S. 113`) and `search_us_cases` when you hold a topic; statutes and
-regulations, including `42 U.S.C. 1983`, stay on the statute tools above.
+### Case law
 
 | Tool | Description |
 |------|-------------|
-| `search_us_cases` | Full-text keyword search over opinion text, best match first, one result per case with the matching opinion and a snippet. Filter by `courtIds`, `state`, `dateFrom` / `dateTo`, `publicationStatus` and `judgeId`. Paged with `limit` and `offset` while `hasMore`. |
-| `resolve_case_citations` | Up to 100 reporter citations to cases, one result per entry (`resolved`, `ambiguous`, `not_found` or `unparsed`; an unparsed string is not charged). |
-| `get_us_case` | One decision by `caseId`: court, dates, parties, publication status, reporter citations, panel, `citedByCount` and its opinions with their ids. |
-| `get_us_cases_batch` | Up to 50 decisions in one call; a missing id is listed in `notFound` and not charged. |
-| `get_us_opinion` | The text of one opinion by `opinionId`, as `html` (a citation to a case we hold carries its `caseId`) or `text`. |
-| `get_us_opinions_batch` | The text of up to 20 opinions in one call. |
-| `get_case_citations` | The cases a decision cites (`direction=cites`) or that cite it (`direction=cited_by`), most-mentioned first, with `mentionCount`. |
-| `get_opinion_citations` | The same citation graph for one opinion. |
-| `get_case_parentheticals` | How later decisions describe a case in a parenthetical. |
-| `list_us_cases` | Decisions by court, state, judge, date or publication status, with no text query. |
-| `list_us_judges` | Judges by name, court and whether they still sit. |
-| `list_us_courts` | The courts we hold decisions for, filtered by `state`, `level` or `system`, with what we hold per court on `include=coverage`. Gives the `courtId` that `search_us_cases` takes. |
-| `get_us_judge` | One judge's profile: positions held, education and affiliations. |
-| `list_us_dockets` | Court dockets by `courtId`, `docketNumber`, caption words and filing window. Personal identifiers are masked. |
-| `get_us_docket` | One docket: court, caption, dates, assigned judge, `caseIds` of its decisions. The docket sheet's entries and filed documents are not held. |
+| `search_us_cases` | Full-text search over opinions, one result per case. A `query` is required. |
+| `get_us_case` | One or up to 50 decisions by `caseId`. |
+| `get_us_opinion` | The text of one or more opinions, as `text` or `html`. |
+| `get_case_citations` | The cases a decision or one opinion cites, or that cite it. |
+| `get_case_parentheticals` | How later decisions describe a case. |
+| `get_case_statutes` | The statutes and regulations a case cites. |
+| `list_us_courts` | Courts, their `courtId` and what we hold per court (free). |
+| `get_us_oral_argument` | One oral argument record, or a list by court, docket and date. |
 
-The REST API also serves routes that are not MCP tools, to keep the catalogue a model
-chooses from small: one court by id (`list_us_courts` returns the same records), the change
-feed (`GET /us/cases/changes`),
-oral argument records and the list of a judge's disclosure reports.
-
-### Reading a section in context
+### Session laws, rulemaking, bills, local law, legislative history
 
 | Tool | Description |
 |------|-------------|
-| `get_section_neighbors` | The sections immediately before and after, in statutory order. |
-| `get_section_definitions` | The defined terms that govern a section, from its chapter's definitions section. |
-| `get_section_cited_by` | Which USC/CFR sections cross-reference this one (the inverse of `crossReferences`). |
-| `get_section_cross_state` | Provisions in other states addressing the same subject, ranked by similarity. |
-| `get_section_changes` | What our refreshes observed changing on this section over time. |
+| `list_session_laws` / `search_session_laws` | State session laws (acts as enacted): list by session and date, or keyword search of the enacted text. |
+| `get_session_law` / `get_session_law_body` | One or more session laws by id, and the printed text. |
+| `search_federal_rulemaking` | Federal dockets, everything on one CFR part, or court rules committee records. |
+| `search_state_registers` | State administrative register notices. |
+| `get_rulemaking_record` | Open any rulemaking record; the id's form picks it (docket, RIN, CFR section, committee record, register item). |
+| `search_us_bills` / `get_us_bills` | Federal and state bills: search, then read records, actions, votes, versions, text and diffs. |
+| `search_local_law` / `get_local_law_sections` | Municipal and county codes, charters and zoning ordinances. |
+| `search_legislative_history` / `get_legislative_history_document` | Hearings, committee reports, floor debate, CRS reports and state bill analyses. |
 
-### Federal rulemaking
-
-The Federal Register lineage of the CFR, and the dockets and Unified Agenda entries that
-share a Regulation Identifier Number (RIN). Metadata only: no comment text. Costs are
-appended to each tool's description at startup from the live pricing table.
-
-| Tool | Description |
-|------|-------------|
-| `get_section_rulemaking` | The Federal Register documents behind one CFR section, from its printed source note and eCFR amendment dates, with a `quality` tier per match. |
-| `get_part_rulemaking` | Every Federal Register document that references a CFR title and part, newest first, over the most recent `years` (default 5). |
-| `get_rulemaking_docket` | One Regulations.gov docket: agency, type, title, RIN, document counts and comment count (`null` means not measured). |
-| `list_rulemaking_dockets` | Dockets, most recently modified first, filtered by `agencyId`, `docketType`, `rin`, `hasRin` and a modified window. Cursor paged. |
-| `list_docket_documents` | The documents of one docket, oldest first, with comment periods and Federal Register document numbers. Cursor paged. |
-| `get_rulemaking_rin` | Everything held for one RIN: Unified Agenda entry, OIRA reviews, dockets, Federal Register documents by role, CFR parts and related RINs. |
-| `list_rin_agenda` | The Unified Agenda edition history of one RIN, newest first, with `from` and `to` edition ids (`YYYYMM`). |
-| `list_rulemaking_committee_records` | Judicial Conference Rules Committee records (minutes, agenda books, reports, rules packages, comments), most recent first, filtered by `committee`, `docType`, `year`, `ruleSet`, `rule` and `docketId`. Drafting history, not law; comments and suggestions have title, filename and text withheld. Cursor paged. |
-| `get_rulemaking_committee_record` | One committee record with its comment dockets, Federal Rule links and a window of page text (`pageFrom`, `pageLimit`). Same withheld-text rule. |
-| `get_rulemaking_coverage` | What the rulemaking store holds per source, with a freshness verdict (free). |
-
-### Utility
+### Account and the generic pair
 
 | Tool | Description |
 |------|-------------|
-| `get_pricing` | Live API credit pricing (free, no auth). |
+| `get_credit_usage` | Free. Balance, next expiry, the price of each tool and spend over the last `days` days. |
 | `search` | Generic one-string corpus search returning `{id, title, url}`. |
 | `fetch` | Generic one-string retrieval returning `{id, title, text, url, metadata}`. |
 
 `search` and `fetch` exist because ChatGPT's deep research and company-knowledge
 connectors match a corpus server by those exact names and their single-string
-signature, and refuse to work without them. They are thin wrappers over the
-typed tools above, which any client that can call them should prefer: the typed
-ones filter by jurisdiction, corpus, date and status, and these two do not.
-`fetch` is deliberately lenient about its `id`, accepting an act_id, a citation
-URL, a bare path, or a Bluebook citation such as `42 U.S.C. 1983`.
+signature. Any client that can call the typed tools should prefer them.
+`fetch` accepts an act_id, a citation URL, a bare path, or a citation such as `42 U.S.C. 1983`.
 
 ### Resources and prompts
 

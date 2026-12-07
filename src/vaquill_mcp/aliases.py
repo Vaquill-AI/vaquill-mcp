@@ -37,7 +37,7 @@ citation rather than an act_id is resolved through the citation resolver first.
 from __future__ import annotations
 
 import re
-from typing import Any
+from typing import Annotated, Any
 from urllib.parse import urlparse
 
 # httpx2, not httpx. fastmcp 4 deprecated passing an `httpx.AsyncClient` to
@@ -46,6 +46,7 @@ from urllib.parse import urlparse
 # fork with the same public API, so this is an import swap, not a rewrite.
 import httpx2
 from fastmcp import FastMCP
+from pydantic import Field
 
 from vaquill_mcp.descriptions import TOOL_TITLES
 
@@ -125,13 +126,9 @@ def _register_us(mcp: FastMCP, client: httpx2.AsyncClient, base_url: str) -> Non
         name="search",
         title=TOOL_TITLES["search"],
         description=(
-            "Generic corpus search over US statutes, regulations and other enacted "
-            "law, returning `{id, title, url}` records for citation. Present so this "
-            "server works in clients that require the standard search/fetch pair. "
-            "If you can call `search_us_statutes`, prefer it: it filters by "
-            "jurisdiction, corpus, date and status, which this cannot. It does not "
-            "search court decisions; use `search_us_cases` for those. Pair with "
-            "`fetch` to read a result."
+            "Search US statutes, regulations and other enacted law, returning {id, title, url} "
+            "records; read one with fetch. search_us_statutes adds filters; search_us_cases "
+            "covers court decisions."
         ),
         annotations={
             "readOnlyHint": True,
@@ -139,7 +136,9 @@ def _register_us(mcp: FastMCP, client: httpx2.AsyncClient, base_url: str) -> Non
             "openWorldHint": False,
             "title": TOOL_TITLES["search"]},
     )
-    async def search(query: str) -> dict[str, list[dict[str, str]]]:
+    async def search(
+        query: Annotated[str, Field(description="Words or a question about US law.")],
+    ) -> dict[str, list[dict[str, str]]]:
         """Search US statutes, regulations, constitutions and court rules."""
         response = await client.post(
             "/api/v1/us/statutes/search",
@@ -172,14 +171,8 @@ def _register_us(mcp: FastMCP, client: httpx2.AsyncClient, base_url: str) -> Non
         name="fetch",
         title=TOOL_TITLES["fetch"],
         description=(
-            "Fetch the full text of one US law section by the `id` from a `search` "
-            "result, returning `{id, title, text, url, metadata}`. Also accepts a "
-            "citation URL, a bare path, or a Bluebook citation such as "
-            "'42 U.S.C. 1983'. `text` is Markdown, with tables and images "
-            "(`![alt](url)`) where the publisher printed them, when the section "
-            "has them; otherwise plain text. Present for clients that require the "
-            "standard search/fetch pair; prefer `get_us_statute_section_text` if "
-            "available. Charged as a section lookup plus a body read."
+            "The text of one US law section by the id from a search result, or by a citation "
+            "('42 U.S.C. 1983'), as Markdown with tables and images where printed."
         ),
         annotations={
             "readOnlyHint": True,
@@ -187,7 +180,11 @@ def _register_us(mcp: FastMCP, client: httpx2.AsyncClient, base_url: str) -> Non
             "openWorldHint": False,
             "title": TOOL_TITLES["fetch"]},
     )
-    async def fetch(id: str) -> dict[str, Any]:  # noqa: A002 - the spec names it `id`
+    async def fetch(  # the spec names it `id`
+        id: Annotated[
+            str, Field(description="The id from a search result, or a citation.")
+        ],  # noqa: A002
+    ) -> dict[str, Any]:
         """Retrieve one US law section by act_id, URL, path or citation."""
         act_id, citation = _coerce_act_id(id)
 
@@ -273,7 +270,11 @@ def _register_in(mcp: FastMCP, client: httpx2.AsyncClient, base_url: str) -> Non
             "openWorldHint": False,
             "title": TOOL_TITLES["search_in"]},
     )
-    async def search(query: str) -> dict[str, list[dict[str, str]]]:
+    async def search(
+        query: Annotated[
+            str, Field(description="Words or a question about Indian law.")
+        ],
+    ) -> dict[str, list[dict[str, str]]]:
         """Search Indian legislation down to the individual section."""
         response = await client.post("/api/v1/in/acts/search", json={"query": query})
         response.raise_for_status()
@@ -316,7 +317,11 @@ def _register_in(mcp: FastMCP, client: httpx2.AsyncClient, base_url: str) -> Non
             "openWorldHint": False,
             "title": TOOL_TITLES["fetch_in"]},
     )
-    async def fetch(id: str) -> dict[str, Any]:  # noqa: A002 - the spec names it `id`
+    async def fetch(  # the spec names it `id`
+        id: Annotated[
+            str, Field(description="The id from a search result, or a citation.")
+        ],  # noqa: A002
+    ) -> dict[str, Any]:
         """Retrieve one Indian enactment's source links by act_id, URL or path."""
         act_id, fallback = _coerce_act_id(id)
         act_id = act_id or fallback

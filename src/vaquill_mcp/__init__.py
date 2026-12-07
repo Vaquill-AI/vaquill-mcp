@@ -2,7 +2,7 @@
 
 import logging
 
-__version__ = "0.7.3"
+__version__ = "0.8.0"
 __all__ = ["__version__", "create_server"]
 
 # PEP 593: Libraries should add NullHandler to prevent "No handler found"

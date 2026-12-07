@@ -197,12 +197,12 @@ async def test_prompts_do_not_inflate_the_tool_budget(
     # on 2026-10-14 with four more session-law tools and
     # extract_statute_citations, and to 35 on 2026-11-03 with the six rulemaking tools.
     # and to 37 on 2026-11-07 with the two Rules Committee records tools.
-    # 53 since 2026-12-07 (get_case_statutes), 52 since 2026-11-22: 37, plus the fifteen US case-law tools listed in
+    # 35 since 2026-12-07 (the agreed 35-tool catalogue). 53 earlier on 2026-12-07, 52 since 2026-11-22: 37, plus the fifteen US case-law tools listed in
     # `test_us_case_law_tools.CASE_TOOLS`. Several case-law routes are deliberately
     # not tools (see `_ROUTE_MAPS`).
     # India: 37 since 2026-11-27, once the committed fixture matched the live document
     # (see test_remote_dual_mount for the arithmetic).
     # India: 33 once five deprecated operations left and india_act_record joined (see
     # test_remote_dual_mount for the arithmetic).
-    expected = 53 if jurisdiction == "US" else 33
+    expected = 35 if jurisdiction == "US" else 33
     assert len(await server.list_tools()) == expected

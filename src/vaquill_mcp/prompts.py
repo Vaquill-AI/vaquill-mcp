@@ -120,7 +120,7 @@ def _register_us(mcp: FastMCP) -> None:
         return f"""\
 Determine whether **{citation}** is still good law, using the Vaquill US corpus.
 
-1. `resolve_statute_citation` with the citation to get the `act_id`. Prefer this
+1. `resolve_citations` with the citation to get the `act_id`. Prefer this
    over searching for the citation text.
 2. `get_us_statute_section` on that `act_id`. Read THREE fields, which answer
    different questions and are routinely conflated:
@@ -161,13 +161,13 @@ That filter removes what we know is dead; it does not verify the remainder."""
 Survey how **{topic}** is treated across {scope}.
 
 1. Read the `vaquill://us/coverage` resource FIRST, or call
-   `list_statutes_coverage`. Establish which jurisdictions we actually hold for
+   `list_law_sources`. Establish which jurisdictions we actually hold for
    the relevant `corpusType` before searching.
 2. `search_us_statutes` with `corpusType: "STATE"` and a `state` LIST, which is
    one call rather than one per jurisdiction. Add `excludeRepealed: true`.
 3. For a representative hit, `get_section_cross_state` to find the sibling
    provisions in other states, ranked by similarity.
-4. `get_sections_batch` (up to 50 ids per call) for the details you need.
+4. `get_us_statute_section` (up to 50 ids per call) for the details you need.
 
 When reporting:
 - group states by rule, and name the outliers;
@@ -235,17 +235,17 @@ nothing was amended.**"""
 Verify every US legal citation in the passage below.
 
 1. Extract the citations verbatim.
-2. `resolve_statute_citations_batch` with up to 50 at once. It costs the same
-   per citation as resolving them one at a time and takes one round trip instead
-   of fifty. Duplicates collapse and order is preserved.
-3. Do not set `state` or `corpusType` unless every citation belongs to one
-   jurisdiction or corpus: a scope is a constraint, so a federal citation under
+2. `resolve_citations` with all of them at once. It costs the same per citation
+   as resolving them one at a time and takes one round trip. Statute and case
+   citations come back in separate lists, order preserved.
+3. Do not set `state` unless every citation belongs to one jurisdiction:
+   a scope is a constraint, so a federal citation under
    `state: "ca"` is unresolved by design. If an unresolved item carries
    `citationOutsideFilters`, the section is real and your scope excluded it:
    retry that citation without the scope. A form several states print (`CCR`,
-   `AAC`, `IAC`) can still fail unscoped; retry the single
-   `resolve_statute_citation` with the right `state`.
-4. `get_sections_batch` on the resolved `act_id`s to confirm each section says
+   `AAC`, `IAC`) can still fail unscoped; retry that citation in
+   `resolve_citations` with the right `state`.
+4. `get_us_statute_section` on the resolved `act_id`s to confirm each section says
    what the passage claims.
 
 Report per citation: resolved or not, the official source link, and whether the

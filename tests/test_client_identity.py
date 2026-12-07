@@ -28,7 +28,7 @@ from vaquill_mcp.client_identity import _clean, calling_client, with_client
 
 _FIXTURES = pathlib.Path(__file__).resolve().parent / "fixtures"
 _BASE = "https://api.vaquill.ai"
-_FREE_TOOL = "list_statutes_coverage"
+_FREE_TOOL = "list_law_sources"
 
 
 def _spec(jurisdiction: str) -> dict:

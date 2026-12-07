@@ -1,9 +1,9 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.Vaquill-AI/vaquill-mcp",
-  "title": "Vaquill",
+  "title": "Vaquill AI US Law",
   "description": "Search US and Indian statutes, regulations, constitutions, and court rules.",
-  "version": "0.7.3",
+  "version": "0.8.0",
   "repository": {
     "url": "https://github.com/Vaquill-AI/vaquill-mcp",
     "source": "github"
@@ -13,7 +13,7 @@
       "registryType": "pypi",
       "registryBaseUrl": "https://pypi.org",
       "identifier": "vaquill-mcp",
-      "version": "0.7.3",
+      "version": "0.8.0",
       "runtimeHint": "uvx",
       "transport": {
         "type": "stdio"

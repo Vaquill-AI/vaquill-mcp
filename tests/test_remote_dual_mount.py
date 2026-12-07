@@ -180,10 +180,10 @@ async def test_the_hosted_us_app_publishes_no_alert_tools(_live_india: None) -> 
     # rulemaking tools (section and part).
     # 37 since 2026-11-07: 35, plus list_rulemaking_committee_records and
     # get_rulemaking_committee_record.
-    # 53 since 2026-12-07 (get_case_statutes), 52 since 2026-11-22: 37, plus the fifteen US case-law tools listed in
+    # 35 since 2026-12-07 (the agreed 35-tool catalogue). 53 earlier on 2026-12-07, 52 since 2026-11-22: 37, plus the fifteen US case-law tools listed in
     # `test_us_case_law_tools.CASE_TOOLS`. Several case-law routes are deliberately
     # not tools (see `_ROUTE_MAPS`).
-    assert len(us) == 53, sorted(us)
+    assert len(us) == 35, sorted(us)
     # 37 since 2026-11-27: 22, plus the fifteen case-law, tribunal and act-version tools the
     # committed India fixture predated (it was 19 paths from 2026-11-10 against 49 live), less
     # the three file routes, which return PDF through a JSON-only tool path. Translation and

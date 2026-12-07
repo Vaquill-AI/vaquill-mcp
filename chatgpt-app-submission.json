@@ -2,9 +2,9 @@
   "$schema": "https://developers.openai.com/apps-sdk/schemas/chatgpt-app-submission.v1.json",
   "schema_version": 1,
   "app_info": {
-    "display_name": "Vaquill AI Primary Law",
-    "subtitle": "US statutes and regulations",
-    "description": "Vaquill AI gives ChatGPT direct access to United States primary law, ingested from official government publishers and cited back to them. It covers the US Code and the Code of Federal Regulations, all 50 state statutory codes plus DC and Puerto Rico, state administrative regulations, federal and state court rules and constitutions, agency guidance from 51 named sources, agency adjudications, the Statutes at Large and the Federal Register: more than 5.4 million sections, including repealed and historical provisions kept with their status.\n\nSearch every corpus at once or scope to one jurisdiction, body of law or status. Resolve a citation such as 42 U.S.C. 1983 to the exact provision it names. Read a section's operative text, or read it as it stood on a past date and see what changed. Walk a code's hierarchy, find the sections that cite a provision, the terms it defines, its neighbours and the equivalent rule in other states.\n\nEvery legal-record result carries its official source URL and the publisher's own status for that section. The derived good-law verdict reports what the PUBLISHER records about repeal or supersession; it is not a judicial-validity check, and where currency cannot be vouched for it reports unknown rather than over-claiming. Coverage is self-describing, so an empty result can be told apart from an absence of law.",
+    "display_name": "Vaquill AI US Law",
+    "subtitle": "US statutes, regulations and case law",
+    "description": "Vaquill AI US Law gives ChatGPT direct access to United States law, statutes and regulations first and case law second, ingested from official government and court publishers and cited back to them. It covers the US Code and the Code of Federal Regulations, all 50 state statutory codes plus DC and Puerto Rico, state administrative regulations, federal and state court rules and constitutions, agency guidance from 51 named sources, agency adjudications, the Statutes at Large and the Federal Register: more than 5.4 million sections, including repealed and historical provisions kept with their status.\n\nSearch every corpus at once or scope to one jurisdiction, body of law or status. Resolve a citation such as 42 U.S.C. 1983 to the exact provision it names. Read a section's operative text, or read it as it stood on a past date and see what changed. Walk a code's hierarchy, find the sections that cite a provision, the terms it defines, its neighbours and the equivalent rule in other states.\n\nEvery legal-record result carries its official source URL and the publisher's own status for that section. The derived good-law verdict reports what the PUBLISHER records about repeal or supersession; it is not a judicial-validity check, and where currency cannot be vouched for it reports unknown rather than over-claiming. Coverage is self-describing, so an empty result can be told apart from an absence of law.",
     "category": "PRODUCTIVITY"
   },
   "tools": {
@@ -16,19 +16,19 @@
       },
       "justifications": {
         "read_only_justification": "Counts the sections inside a requested scope and returns a number without reading or altering any record.",
-        "open_world_justification": "Queries Vaquill's own bounded corpus of United States primary law and does not interact with an open-ended set of external entities.",
+        "open_world_justification": "Queries Vaquill's own bounded corpus of United States law and does not interact with an open-ended set of external entities.",
         "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
       }
     },
-    "extract_statute_citations": {
+    "extract_citations": {
       "annotations": {
         "readOnlyHint": true,
         "openWorldHint": false,
         "destructiveHint": false
       },
       "justifications": {
-        "read_only_justification": "Finds the statute citations in a passage of text the caller supplies and returns them without storing the text or changing any record.",
-        "open_world_justification": "Queries Vaquill's own bounded corpus of United States primary law and does not interact with an open-ended set of external entities.",
+        "read_only_justification": "Reads the citations in a passage of text and resolves them to stored sections; the text is not stored and nothing is altered.",
+        "open_world_justification": "Queries Vaquill's own bounded corpus of United States law and does not interact with an open-ended set of external entities.",
         "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
       }
     },
@@ -40,475 +40,7 @@
       },
       "justifications": {
         "read_only_justification": "Retrieves the stored text of one law section by identifier, URL or citation and does not modify data.",
-        "open_world_justification": "Queries Vaquill's own bounded corpus of United States primary law and does not interact with an open-ended set of external entities.",
-        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
-      }
-    },
-    "get_credit_balance": {
-      "annotations": {
-        "readOnlyHint": true,
-        "openWorldHint": false,
-        "destructiveHint": false
-      },
-      "justifications": {
-        "read_only_justification": "Reads the caller's current credit balance and does not spend, grant or alter it.",
-        "open_world_justification": "Queries Vaquill's own bounded corpus of United States primary law and does not interact with an open-ended set of external entities.",
-        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
-      }
-    },
-    "get_pricing": {
-      "annotations": {
-        "readOnlyHint": true,
-        "openWorldHint": false,
-        "destructiveHint": false
-      },
-      "justifications": {
-        "read_only_justification": "Returns the published per-endpoint credit prices and does not change any account state.",
-        "open_world_justification": "Queries Vaquill's own bounded corpus of United States primary law and does not interact with an open-ended set of external entities.",
-        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
-      }
-    },
-    "get_section_changes": {
-      "annotations": {
-        "readOnlyHint": true,
-        "openWorldHint": false,
-        "destructiveHint": false
-      },
-      "justifications": {
-        "read_only_justification": "Returns the recorded amendment timeline for a section without modifying it.",
-        "open_world_justification": "Queries Vaquill's own bounded corpus of United States primary law and does not interact with an open-ended set of external entities.",
-        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
-      }
-    },
-    "get_section_cited_by": {
-      "annotations": {
-        "readOnlyHint": true,
-        "openWorldHint": false,
-        "destructiveHint": false
-      },
-      "justifications": {
-        "read_only_justification": "Returns the sections whose text cites a given section and does not change data.",
-        "open_world_justification": "Queries Vaquill's own bounded corpus of United States primary law and does not interact with an open-ended set of external entities.",
-        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
-      }
-    },
-    "get_section_cross_state": {
-      "annotations": {
-        "readOnlyHint": true,
-        "openWorldHint": false,
-        "destructiveHint": false
-      },
-      "justifications": {
-        "read_only_justification": "Returns equivalent provisions in other states and does not change data.",
-        "open_world_justification": "Queries Vaquill's own bounded corpus of United States primary law and does not interact with an open-ended set of external entities.",
-        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
-      }
-    },
-    "get_section_definitions": {
-      "annotations": {
-        "readOnlyHint": true,
-        "openWorldHint": false,
-        "destructiveHint": false
-      },
-      "justifications": {
-        "read_only_justification": "Returns the defined terms governing a section and does not change data.",
-        "open_world_justification": "Queries Vaquill's own bounded corpus of United States primary law and does not interact with an open-ended set of external entities.",
-        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
-      }
-    },
-    "get_section_enactments": {
-      "annotations": {
-        "readOnlyHint": true,
-        "openWorldHint": false,
-        "destructiveHint": false
-      },
-      "justifications": {
-        "read_only_justification": "Returns the acts that a state publisher lists against a section and does not modify any record.",
-        "open_world_justification": "Queries Vaquill's own bounded corpus of United States primary law and does not interact with an open-ended set of external entities.",
-        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
-      }
-    },
-    "get_section_neighbors": {
-      "annotations": {
-        "readOnlyHint": true,
-        "openWorldHint": false,
-        "destructiveHint": false
-      },
-      "justifications": {
-        "read_only_justification": "Returns the sections adjacent to a given one and does not change data.",
-        "open_world_justification": "Queries Vaquill's own bounded corpus of United States primary law and does not interact with an open-ended set of external entities.",
-        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
-      }
-    },
-    "get_sections_batch": {
-      "annotations": {
-        "readOnlyHint": true,
-        "openWorldHint": false,
-        "destructiveHint": false
-      },
-      "justifications": {
-        "read_only_justification": "Returns stored records for several sections in one request without modifying them.",
-        "open_world_justification": "Queries Vaquill's own bounded corpus of United States primary law and does not interact with an open-ended set of external entities.",
-        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
-      }
-    },
-    "get_session_law": {
-      "annotations": {
-        "readOnlyHint": true,
-        "openWorldHint": false,
-        "destructiveHint": false
-      },
-      "justifications": {
-        "read_only_justification": "Returns one session law record and does not modify it.",
-        "open_world_justification": "Queries Vaquill's own bounded corpus of United States primary law and does not interact with an open-ended set of external entities.",
-        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
-      }
-    },
-    "get_session_law_body": {
-      "annotations": {
-        "readOnlyHint": true,
-        "openWorldHint": false,
-        "destructiveHint": false
-      },
-      "justifications": {
-        "read_only_justification": "Returns the text of one session law and does not modify it.",
-        "open_world_justification": "Queries Vaquill's own bounded corpus of United States primary law and does not interact with an open-ended set of external entities.",
-        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
-      }
-    },
-    "get_session_law_changes": {
-      "annotations": {
-        "readOnlyHint": true,
-        "openWorldHint": false,
-        "destructiveHint": false
-      },
-      "justifications": {
-        "read_only_justification": "Returns the changes a session law made to code sections and does not modify any record.",
-        "open_world_justification": "Queries Vaquill's own bounded corpus of United States primary law and does not interact with an open-ended set of external entities.",
-        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
-      }
-    },
-    "get_session_laws_batch": {
-      "annotations": {
-        "readOnlyHint": true,
-        "openWorldHint": false,
-        "destructiveHint": false
-      },
-      "justifications": {
-        "read_only_justification": "Returns several session law records in one call. It is a POST only because the list of ids is too long for a URL, and it writes nothing.",
-        "open_world_justification": "Queries Vaquill's own bounded corpus of United States primary law and does not interact with an open-ended set of external entities.",
-        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
-      }
-    },
-    "get_us_statute_section": {
-      "annotations": {
-        "readOnlyHint": true,
-        "openWorldHint": false,
-        "destructiveHint": false
-      },
-      "justifications": {
-        "read_only_justification": "Returns stored metadata for one section and does not change it.",
-        "open_world_justification": "Queries Vaquill's own bounded corpus of United States primary law and does not interact with an open-ended set of external entities.",
-        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
-      }
-    },
-    "get_us_statute_section_text": {
-      "annotations": {
-        "readOnlyHint": true,
-        "openWorldHint": false,
-        "destructiveHint": false
-      },
-      "justifications": {
-        "read_only_justification": "Returns the stored text of one section and does not change it.",
-        "open_world_justification": "Queries Vaquill's own bounded corpus of United States primary law and does not interact with an open-ended set of external entities.",
-        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
-      }
-    },
-    "list_session_laws": {
-      "annotations": {
-        "readOnlyHint": true,
-        "openWorldHint": false,
-        "destructiveHint": false
-      },
-      "justifications": {
-        "read_only_justification": "Lists one state's session laws with the filters the caller sets and does not modify any record.",
-        "open_world_justification": "Queries Vaquill's own bounded corpus of United States primary law and does not interact with an open-ended set of external entities.",
-        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
-      }
-    },
-    "list_statute_divisions": {
-      "annotations": {
-        "readOnlyHint": true,
-        "openWorldHint": false,
-        "destructiveHint": false
-      },
-      "justifications": {
-        "read_only_justification": "Lists the divisions inside a code and returns them without modifying data.",
-        "open_world_justification": "Queries Vaquill's own bounded corpus of United States primary law and does not interact with an open-ended set of external entities.",
-        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
-      }
-    },
-    "list_statutes_coverage": {
-      "annotations": {
-        "readOnlyHint": true,
-        "openWorldHint": false,
-        "destructiveHint": false
-      },
-      "justifications": {
-        "read_only_justification": "Returns counts describing what the corpus holds and does not change any record.",
-        "open_world_justification": "Queries Vaquill's own bounded corpus of United States primary law and does not interact with an open-ended set of external entities.",
-        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
-      }
-    },
-    "resolve_statute_citation": {
-      "annotations": {
-        "readOnlyHint": true,
-        "openWorldHint": false,
-        "destructiveHint": false
-      },
-      "justifications": {
-        "read_only_justification": "Looks up the provision a citation names and returns it without modifying data.",
-        "open_world_justification": "Queries Vaquill's own bounded corpus of United States primary law and does not interact with an open-ended set of external entities.",
-        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
-      }
-    },
-    "resolve_statute_citations_batch": {
-      "annotations": {
-        "readOnlyHint": true,
-        "openWorldHint": false,
-        "destructiveHint": false
-      },
-      "justifications": {
-        "read_only_justification": "Looks up several citations in one request and returns the matches without modifying data.",
-        "open_world_justification": "Queries Vaquill's own bounded corpus of United States primary law and does not interact with an open-ended set of external entities.",
-        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
-      }
-    },
-    "search": {
-      "annotations": {
-        "readOnlyHint": true,
-        "openWorldHint": false,
-        "destructiveHint": false
-      },
-      "justifications": {
-        "read_only_justification": "Runs a ranked query over Vaquill's own corpus of United States primary law and returns matching records without changing anything.",
-        "open_world_justification": "Queries Vaquill's own bounded corpus of United States primary law and does not interact with an open-ended set of external entities.",
-        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
-      }
-    },
-    "search_session_laws": {
-      "annotations": {
-        "readOnlyHint": true,
-        "openWorldHint": false,
-        "destructiveHint": false
-      },
-      "justifications": {
-        "read_only_justification": "Searches session law text. It is a POST only because the query and filters are long, and it writes nothing.",
-        "open_world_justification": "Queries Vaquill's own bounded corpus of United States primary law and does not interact with an open-ended set of external entities.",
-        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
-      }
-    },
-    "search_us_statutes": {
-      "annotations": {
-        "readOnlyHint": true,
-        "openWorldHint": false,
-        "destructiveHint": false
-      },
-      "justifications": {
-        "read_only_justification": "Runs a filtered search over the stored statute corpus and returns matching sections without writing.",
-        "open_world_justification": "Queries Vaquill's own bounded corpus of United States primary law and does not interact with an open-ended set of external entities.",
-        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
-      }
-    },
-    "get_session_law_versions": {
-      "annotations": {
-        "readOnlyHint": true,
-        "openWorldHint": false,
-        "destructiveHint": false
-      },
-      "justifications": {
-        "read_only_justification": "Lists the recorded versions of a state session law and does not modify any record.",
-        "open_world_justification": "Queries Vaquill's own bounded corpus of United States primary law and does not interact with an open-ended set of external entities.",
-        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
-      }
-    },
-    "get_section_rulemaking": {
-      "annotations": {
-        "readOnlyHint": true,
-        "openWorldHint": false,
-        "destructiveHint": false
-      },
-      "justifications": {
-        "read_only_justification": "Returns the Federal Register documents linked to a CFR section and does not modify any record.",
-        "open_world_justification": "Queries Vaquill's own bounded corpus of United States primary law and does not interact with an open-ended set of external entities.",
-        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
-      }
-    },
-    "get_part_rulemaking": {
-      "annotations": {
-        "readOnlyHint": true,
-        "openWorldHint": false,
-        "destructiveHint": false
-      },
-      "justifications": {
-        "read_only_justification": "Returns the Federal Register documents that reference a CFR part and does not modify any record.",
-        "open_world_justification": "Queries Vaquill's own bounded corpus of United States primary law and does not interact with an open-ended set of external entities.",
-        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
-      }
-    },
-    "get_rulemaking_docket": {
-      "annotations": {
-        "readOnlyHint": true,
-        "openWorldHint": false,
-        "destructiveHint": false
-      },
-      "justifications": {
-        "read_only_justification": "Returns one Regulations.gov docket record and does not modify any record.",
-        "open_world_justification": "Queries Vaquill's own bounded corpus of United States primary law and does not interact with an open-ended set of external entities.",
-        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
-      }
-    },
-    "list_rulemaking_dockets": {
-      "annotations": {
-        "readOnlyHint": true,
-        "openWorldHint": false,
-        "destructiveHint": false
-      },
-      "justifications": {
-        "read_only_justification": "Lists Regulations.gov docket records and does not modify any record.",
-        "open_world_justification": "Queries Vaquill's own bounded corpus of United States primary law and does not interact with an open-ended set of external entities.",
-        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
-      }
-    },
-    "list_rulemaking_committee_records": {
-      "annotations": {
-        "readOnlyHint": true,
-        "openWorldHint": false,
-        "destructiveHint": false
-      },
-      "justifications": {
-        "read_only_justification": "Lists Judicial Conference Rules Committee records and does not modify any record.",
-        "open_world_justification": "Queries Vaquill's own bounded corpus of United States primary law and does not interact with an open-ended set of external entities.",
-        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
-      }
-    },
-    "get_rulemaking_committee_record": {
-      "annotations": {
-        "readOnlyHint": true,
-        "openWorldHint": false,
-        "destructiveHint": false
-      },
-      "justifications": {
-        "read_only_justification": "Returns one Judicial Conference Rules Committee record and its page text and does not modify any record.",
-        "open_world_justification": "Queries Vaquill's own bounded corpus of United States primary law and does not interact with an open-ended set of external entities.",
-        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
-      }
-    },
-    "list_docket_documents": {
-      "annotations": {
-        "readOnlyHint": true,
-        "openWorldHint": false,
-        "destructiveHint": false
-      },
-      "justifications": {
-        "read_only_justification": "Lists the document metadata of one Regulations.gov docket and does not modify any record.",
-        "open_world_justification": "Queries Vaquill's own bounded corpus of United States primary law and does not interact with an open-ended set of external entities.",
-        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
-      }
-    },
-    "get_rulemaking_rin": {
-      "annotations": {
-        "readOnlyHint": true,
-        "openWorldHint": false,
-        "destructiveHint": false
-      },
-      "justifications": {
-        "read_only_justification": "Returns the rulemaking records held for one Regulation Identifier Number and does not modify any record.",
-        "open_world_justification": "Queries Vaquill's own bounded corpus of United States primary law and does not interact with an open-ended set of external entities.",
-        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
-      }
-    },
-    "list_rin_agenda": {
-      "annotations": {
-        "readOnlyHint": true,
-        "openWorldHint": false,
-        "destructiveHint": false
-      },
-      "justifications": {
-        "read_only_justification": "Lists the Unified Agenda editions that carried one RIN and does not modify any record.",
-        "open_world_justification": "Queries Vaquill's own bounded corpus of United States primary law and does not interact with an open-ended set of external entities.",
-        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
-      }
-    },
-    "get_rulemaking_coverage": {
-      "annotations": {
-        "readOnlyHint": true,
-        "openWorldHint": false,
-        "destructiveHint": false
-      },
-      "justifications": {
-        "read_only_justification": "Returns what the rulemaking store holds and does not modify any record.",
-        "open_world_justification": "Queries Vaquill's own bounded corpus of United States primary law and does not interact with an open-ended set of external entities.",
-        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
-      }
-    },
-    "search_us_cases": {
-      "annotations": {
-        "readOnlyHint": true,
-        "openWorldHint": false,
-        "destructiveHint": false
-      },
-      "justifications": {
-        "read_only_justification": "Searches the text of stored court opinions and returns matches without changing data.",
-        "open_world_justification": "Queries Vaquill's own bounded corpus of United States primary law and does not interact with an open-ended set of external entities.",
-        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
-      }
-    },
-    "get_us_case": {
-      "annotations": {
-        "readOnlyHint": true,
-        "openWorldHint": false,
-        "destructiveHint": false
-      },
-      "justifications": {
-        "read_only_justification": "Returns one stored court decision record and does not change data.",
-        "open_world_justification": "Queries Vaquill's own bounded corpus of United States primary law and does not interact with an open-ended set of external entities.",
-        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
-      }
-    },
-    "get_us_opinion": {
-      "annotations": {
-        "readOnlyHint": true,
-        "openWorldHint": false,
-        "destructiveHint": false
-      },
-      "justifications": {
-        "read_only_justification": "Returns the stored text of one court opinion and does not change data.",
-        "open_world_justification": "Queries Vaquill's own bounded corpus of United States primary law and does not interact with an open-ended set of external entities.",
-        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
-      }
-    },
-    "resolve_case_citations": {
-      "annotations": {
-        "readOnlyHint": true,
-        "openWorldHint": false,
-        "destructiveHint": false
-      },
-      "justifications": {
-        "read_only_justification": "Looks up which stored cases carry the given reporter citations and does not change data.",
-        "open_world_justification": "Queries Vaquill's own bounded corpus of United States primary law and does not interact with an open-ended set of external entities.",
-        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
-      }
-    },
-    "get_us_cases_batch": {
-      "annotations": {
-        "readOnlyHint": true,
-        "openWorldHint": false,
-        "destructiveHint": false
-      },
-      "justifications": {
-        "read_only_justification": "Returns several stored court decision records at once and does not change data.",
-        "open_world_justification": "Queries Vaquill's own bounded corpus of United States primary law and does not interact with an open-ended set of external entities.",
+        "open_world_justification": "Queries Vaquill's own bounded corpus of United States law and does not interact with an open-ended set of external entities.",
         "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
       }
     },
@@ -520,19 +52,7 @@
       },
       "justifications": {
         "read_only_justification": "Returns the citation graph of a stored decision and does not change data.",
-        "open_world_justification": "Queries Vaquill's own bounded corpus of United States primary law and does not interact with an open-ended set of external entities.",
-        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
-      }
-    },
-    "get_opinion_citations": {
-      "annotations": {
-        "readOnlyHint": true,
-        "openWorldHint": false,
-        "destructiveHint": false
-      },
-      "justifications": {
-        "read_only_justification": "Returns the citation graph of a stored opinion and does not change data.",
-        "open_world_justification": "Queries Vaquill's own bounded corpus of United States primary law and does not interact with an open-ended set of external entities.",
+        "open_world_justification": "Queries Vaquill's own bounded corpus of United States law and does not interact with an open-ended set of external entities.",
         "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
       }
     },
@@ -544,7 +64,7 @@
       },
       "justifications": {
         "read_only_justification": "Returns how stored decisions describe a case and does not change data.",
-        "open_world_justification": "Queries Vaquill's own bounded corpus of United States primary law and does not interact with an open-ended set of external entities.",
+        "open_world_justification": "Queries Vaquill's own bounded corpus of United States law and does not interact with an open-ended set of external entities.",
         "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
       }
     },
@@ -556,43 +76,223 @@
       },
       "justifications": {
         "read_only_justification": "Returns the provisions a stored decision cites and does not change data.",
-        "open_world_justification": "Queries Vaquill's own bounded corpus of United States primary law and does not interact with an open-ended set of external entities.",
+        "open_world_justification": "Queries Vaquill's own bounded corpus of United States law and does not interact with an open-ended set of external entities.",
         "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
       }
     },
-    "list_us_cases": {
+    "get_credit_usage": {
       "annotations": {
         "readOnlyHint": true,
         "openWorldHint": false,
         "destructiveHint": false
       },
       "justifications": {
-        "read_only_justification": "Lists stored court decisions and does not change data.",
-        "open_world_justification": "Queries Vaquill's own bounded corpus of United States primary law and does not interact with an open-ended set of external entities.",
+        "read_only_justification": "Reads the account's credit balance, tool prices and recent spend without changing the balance or any record.",
+        "open_world_justification": "Queries Vaquill's own bounded corpus of United States law and does not interact with an open-ended set of external entities.",
         "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
       }
     },
-    "get_us_opinions_batch": {
+    "get_legislative_history_document": {
       "annotations": {
         "readOnlyHint": true,
         "openWorldHint": false,
         "destructiveHint": false
       },
       "justifications": {
-        "read_only_justification": "Returns several stored opinions at once and does not change data.",
-        "open_world_justification": "Queries Vaquill's own bounded corpus of United States primary law and does not interact with an open-ended set of external entities.",
+        "read_only_justification": "Reads one stored legislative history document and returns it without altering anything.",
+        "open_world_justification": "Queries Vaquill's own bounded corpus of United States law and does not interact with an open-ended set of external entities.",
         "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
       }
     },
-    "list_us_judges": {
+    "get_local_law_sections": {
       "annotations": {
         "readOnlyHint": true,
         "openWorldHint": false,
         "destructiveHint": false
       },
       "justifications": {
-        "read_only_justification": "Lists stored judge records and does not change data.",
-        "open_world_justification": "Queries Vaquill's own bounded corpus of United States primary law and does not interact with an open-ended set of external entities.",
+        "read_only_justification": "Reads stored local law sections by id and returns them without altering anything.",
+        "open_world_justification": "Queries Vaquill's own bounded corpus of United States law and does not interact with an open-ended set of external entities.",
+        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
+      }
+    },
+    "get_rulemaking_record": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Reads one stored rulemaking record by id and returns it without altering anything.",
+        "open_world_justification": "Queries Vaquill's own bounded corpus of United States law and does not interact with an open-ended set of external entities.",
+        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
+      }
+    },
+    "get_section_changes": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Returns the recorded amendment timeline for a section without modifying it.",
+        "open_world_justification": "Queries Vaquill's own bounded corpus of United States law and does not interact with an open-ended set of external entities.",
+        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
+      }
+    },
+    "get_section_cross_state": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Returns equivalent provisions in other states and does not change data.",
+        "open_world_justification": "Queries Vaquill's own bounded corpus of United States law and does not interact with an open-ended set of external entities.",
+        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
+      }
+    },
+    "get_section_dossier": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Reads one stored section together with its related stored records and returns them without altering anything.",
+        "open_world_justification": "Queries Vaquill's own bounded corpus of United States law and does not interact with an open-ended set of external entities.",
+        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
+      }
+    },
+    "get_session_law": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Returns one session law record and does not modify it.",
+        "open_world_justification": "Queries Vaquill's own bounded corpus of United States law and does not interact with an open-ended set of external entities.",
+        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
+      }
+    },
+    "get_session_law_body": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Returns the text of one session law and does not modify it.",
+        "open_world_justification": "Queries Vaquill's own bounded corpus of United States law and does not interact with an open-ended set of external entities.",
+        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
+      }
+    },
+    "get_us_bills": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Reads one or more stored bill records, with their text when asked, without altering anything.",
+        "open_world_justification": "Queries Vaquill's own bounded corpus of United States law and does not interact with an open-ended set of external entities.",
+        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
+      }
+    },
+    "get_us_case": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Returns one stored court decision record and does not change data.",
+        "open_world_justification": "Queries Vaquill's own bounded corpus of United States law and does not interact with an open-ended set of external entities.",
+        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
+      }
+    },
+    "get_us_opinion": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Returns the stored text of one court opinion and does not change data.",
+        "open_world_justification": "Queries Vaquill's own bounded corpus of United States law and does not interact with an open-ended set of external entities.",
+        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
+      }
+    },
+    "get_us_oral_argument": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Reads stored oral argument records and returns them without altering anything.",
+        "open_world_justification": "Queries Vaquill's own bounded corpus of United States law and does not interact with an open-ended set of external entities.",
+        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
+      }
+    },
+    "get_us_statute_section": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Returns stored metadata for one section and does not change it.",
+        "open_world_justification": "Queries Vaquill's own bounded corpus of United States law and does not interact with an open-ended set of external entities.",
+        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
+      }
+    },
+    "get_us_statute_section_text": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Returns the stored text of one section and does not change it.",
+        "open_world_justification": "Queries Vaquill's own bounded corpus of United States law and does not interact with an open-ended set of external entities.",
+        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
+      }
+    },
+    "list_law_sources": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Returns the catalogue of stored sources and their document counts without reading or altering any record.",
+        "open_world_justification": "Queries Vaquill's own bounded corpus of United States law and does not interact with an open-ended set of external entities.",
+        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
+      }
+    },
+    "list_session_laws": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Lists one state's session laws with the filters the caller sets and does not modify any record.",
+        "open_world_justification": "Queries Vaquill's own bounded corpus of United States law and does not interact with an open-ended set of external entities.",
+        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
+      }
+    },
+    "list_statute_divisions": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Lists the divisions inside a code and returns them without modifying data.",
+        "open_world_justification": "Queries Vaquill's own bounded corpus of United States law and does not interact with an open-ended set of external entities.",
         "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
       }
     },
@@ -604,43 +304,127 @@
       },
       "justifications": {
         "read_only_justification": "Lists the stored courts and does not change data.",
-        "open_world_justification": "Queries Vaquill's own bounded corpus of United States primary law and does not interact with an open-ended set of external entities.",
+        "open_world_justification": "Queries Vaquill's own bounded corpus of United States law and does not interact with an open-ended set of external entities.",
         "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
       }
     },
-    "get_us_judge": {
+    "resolve_citations": {
       "annotations": {
         "readOnlyHint": true,
         "openWorldHint": false,
         "destructiveHint": false
       },
       "justifications": {
-        "read_only_justification": "Returns one stored judge profile and does not change data.",
-        "open_world_justification": "Queries Vaquill's own bounded corpus of United States primary law and does not interact with an open-ended set of external entities.",
+        "read_only_justification": "Matches citations to the stored statute sections and court cases they name and returns those records without altering anything.",
+        "open_world_justification": "Queries Vaquill's own bounded corpus of United States law and does not interact with an open-ended set of external entities.",
         "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
       }
     },
-    "list_us_dockets": {
+    "search": {
       "annotations": {
         "readOnlyHint": true,
         "openWorldHint": false,
         "destructiveHint": false
       },
       "justifications": {
-        "read_only_justification": "Lists stored court dockets and does not change data.",
-        "open_world_justification": "Queries Vaquill's own bounded corpus of United States primary law and does not interact with an open-ended set of external entities.",
+        "read_only_justification": "Runs a ranked query over Vaquill's own corpus of United States law and returns matching records without changing anything.",
+        "open_world_justification": "Queries Vaquill's own bounded corpus of United States law and does not interact with an open-ended set of external entities.",
         "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
       }
     },
-    "get_us_docket": {
+    "search_federal_rulemaking": {
       "annotations": {
         "readOnlyHint": true,
         "openWorldHint": false,
         "destructiveHint": false
       },
       "justifications": {
-        "read_only_justification": "Returns one stored court docket record and does not change data.",
-        "open_world_justification": "Queries Vaquill's own bounded corpus of United States primary law and does not interact with an open-ended set of external entities.",
+        "read_only_justification": "Searches stored federal rulemaking records and returns matches without altering anything.",
+        "open_world_justification": "Queries Vaquill's own bounded corpus of United States law and does not interact with an open-ended set of external entities.",
+        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
+      }
+    },
+    "search_legislative_history": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Searches stored legislative history documents and returns matches without altering anything.",
+        "open_world_justification": "Queries Vaquill's own bounded corpus of United States law and does not interact with an open-ended set of external entities.",
+        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
+      }
+    },
+    "search_local_law": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Searches stored municipal and county code sections and returns matches without altering anything.",
+        "open_world_justification": "Queries Vaquill's own bounded corpus of United States law and does not interact with an open-ended set of external entities.",
+        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
+      }
+    },
+    "search_session_laws": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Searches session law text. It is a POST only because the query and filters are long, and it writes nothing.",
+        "open_world_justification": "Queries Vaquill's own bounded corpus of United States law and does not interact with an open-ended set of external entities.",
+        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
+      }
+    },
+    "search_state_registers": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Searches stored state register notices and returns matches without altering anything.",
+        "open_world_justification": "Queries Vaquill's own bounded corpus of United States law and does not interact with an open-ended set of external entities.",
+        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
+      }
+    },
+    "search_us_bills": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Searches stored bill records and returns matches without altering anything.",
+        "open_world_justification": "Queries Vaquill's own bounded corpus of United States law and does not interact with an open-ended set of external entities.",
+        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
+      }
+    },
+    "search_us_cases": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Searches the text of stored court opinions and returns matches without changing data.",
+        "open_world_justification": "Queries Vaquill's own bounded corpus of United States law and does not interact with an open-ended set of external entities.",
+        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
+      }
+    },
+    "search_us_statutes": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Runs a filtered search over the stored statute corpus and returns matching sections without writing.",
+        "open_world_justification": "Queries Vaquill's own bounded corpus of United States law and does not interact with an open-ended set of external entities.",
         "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
       }
     }
@@ -650,7 +434,7 @@
       "description": "Confirm the connection and check what the corpus holds for a state.",
       "user_prompt": "What does Vaquill hold for California law?",
       "file_attachment_urls": null,
-      "tools_triggered": "list_statutes_coverage",
+      "tools_triggered": "list_law_sources",
       "expected_output": "The California row of the coverage matrix: per-corpus section counts across statutes, regulations, state register notices, court rules, attorney general opinions, state agency guidance and the state constitution, with the date they were measured.",
       "expected_output_url": null
     },
@@ -658,7 +442,7 @@
       "description": "Resolve a citation the user supplies rather than a research topic.",
       "user_prompt": "Resolve the citation 42 U.S.C. 1983.",
       "file_attachment_urls": null,
-      "tools_triggered": "resolve_statute_citation",
+      "tools_triggered": "resolve_citations",
       "expected_output": "The exact provision, its title, its publisher status and an official government source URL, plus the identifier other tools accept.",
       "expected_output_url": null
     },
@@ -682,7 +466,7 @@
       "description": "Find how other states address the same subject as a known state statute.",
       "user_prompt": "Which other states have a covenant not to compete statute similar to Texas Business and Commerce Code 15.50?",
       "file_attachment_urls": null,
-      "tools_triggered": "resolve_statute_citation, get_section_cross_state",
+      "tools_triggered": "resolve_citations, get_section_cross_state",
       "expected_output": "Provisions from other states on the same subject, ranked by similarity, each with its own citation and its own act identifier. A source URL is shown for each provision where we are permitted to publish one.",
       "expected_output_url": null
     }

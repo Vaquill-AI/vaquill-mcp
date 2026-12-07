@@ -67,6 +67,11 @@ async def test_catalogue_gains_exactly_the_two_aliases(
     server = _mount(jurisdiction, monkeypatch, respx_mock)
     published = {tool.name for tool in await server.list_tools()}
     expected = published_tool_names(_spec(jurisdiction)) | {"search", "fetch"}
+    if jurisdiction == "US":
+        # The hand-written US tools (us_tools.py) that merge several routes into one.
+        from vaquill_mcp.us_tools import US_TOOL_TITLES
+
+        expected |= set(US_TOOL_TITLES)
     assert published == expected
 
 
@@ -173,7 +178,9 @@ async def test_law_change_alert_tools_are_absent_from_the_us_catalogue(
     # 53 since 2026-12-07 (get_case_statutes), 52 since 2026-11-22: 37, plus the fifteen US case-law tools listed in
     # `test_us_case_law_tools.CASE_TOOLS`. Several case-law routes are deliberately
     # not tools (see `_ROUTE_MAPS`).
-    assert len(published) == 53, sorted(published)
+    # 35 since 2026-12-07: the agreed catalogue. 22 generated from the allow-list
+    # (`server.US_TOOL_ROUTES`), 11 hand-written (us_tools.py), and search and fetch.
+    assert len(published) == 35, sorted(published)
 
 
 # ---------------------------------------------------------------------------

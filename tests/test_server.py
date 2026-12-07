@@ -11,6 +11,7 @@ from vaquill_mcp.descriptions import TOOL_DESCRIPTIONS
 from vaquill_mcp.server import (
     _FUNC_OVERRIDES,
     _ROUTE_MAPS,
+    US_TOOL_ROUTES,
     _build_tool_costs,
     _derive_mcp_names,
     _fetch_openapi_spec,
@@ -174,11 +175,12 @@ _PROD_PRICING_ENDPOINTS = {
 class TestMCPNames:
     """Tool names are AUTO-DERIVED from the live OpenAPI, not hand-maintained."""
 
-    def test_verbose_operationid_reduced_to_function_name(self) -> None:
+    def test_allow_listed_route_takes_its_catalogue_name(self) -> None:
+        """A US route's tool name comes from US_TOOL_ROUTES, not from its operationId."""
         names = _derive_mcp_names(_SAMPLE_SPEC)
         assert (
             names["list_statutes_coverage_api_v1_us_statutes_coverage_get"]
-            == "list_statutes_coverage"
+            == "list_law_sources"
         )
 
     def test_no_verbose_suffix_leaks_into_names(self) -> None:
@@ -214,13 +216,15 @@ class TestMCPNames:
         )
         assert list(old.values()) == list(new.values()) == ["search_us_statutes"]
 
-    def test_explicit_operation_id_is_left_verbatim(self) -> None:
-        """A hand-set operation_id (no _api_v1_) is not remapped; FastMCP uses it."""
+    def test_a_us_route_outside_the_allow_list_derives_no_name(self) -> None:
+        """Only the allow-listed US routes are named; everything else is excluded."""
         names = _derive_mcp_names(_SAMPLE_SPEC)
-        assert "resolve_statute_citation" not in names
-        # the collision partner keeps its clean name because the statute side
-        # was disambiguated via the explicit operation_id above
-        assert names["resolve_citation_api_v1_citations_resolve_get"] == "resolve_citation"
+        assert set(names.values()) <= set(US_TOOL_ROUTES.values()) | {
+            n
+            for n in names.values()
+            if not n.startswith(("list_statutes", "resolve_statute"))
+        }
+        assert "resolve_statute_citation" not in names.values()
 
     def test_no_duplicate_names(self) -> None:
         names = _derive_mcp_names(_SAMPLE_SPEC)
@@ -292,65 +296,65 @@ class TestRouteExclusion:
             if isinstance(op, dict) and op.get("operationId")
         }
 
-    def test_stream_route_excluded(self) -> None:
+    def test_ask_routes_excluded(self) -> None:
         assert is_excluded_route("POST", "/api/v1/ask/stream")
-        assert not is_excluded_route("POST", "/api/v1/ask")
+        assert is_excluded_route("POST", "/api/v1/ask")
 
-    def test_agent_signup_routes_excluded(self) -> None:
+    def test_agent_and_alert_routes_excluded(self) -> None:
         # Keyless key-acquisition routes: an MCP session already holds a key.
-        assert is_excluded_route("POST", "/api/v1/agent/signup")
-        assert is_excluded_route("POST", "/api/v1/agent/verify")
-        assert is_excluded_route("POST", "/api/v1/agent/token")
+        for method, path in self._AGENT_ROUTES | self._ALERT_ROUTES:
+            assert is_excluded_route(method, path), (method, path)
         assert is_excluded_route("POST", "/api/v1/agent/x402/credits")
-        assert not is_excluded_route("GET", "/api/v1/agent/keys")
+        assert is_excluded_route("GET", "/api/v1/agent/keys")
 
-    def test_every_route_map_excludes(self) -> None:
-        """Nothing here re-types a route; each map exists only to drop one."""
+    def test_route_maps_publish_the_allow_list_then_exclude(self) -> None:
+        """TOOL maps come first and are exactly the allow-list; every later map excludes."""
         from fastmcp.server.providers.openapi import MCPType
 
-        assert _ROUTE_MAPS
-        for route_map in _ROUTE_MAPS:
+        tools = [m for m in _ROUTE_MAPS if m.mcp_type == MCPType.TOOL]
+        assert len(tools) == len(US_TOOL_ROUTES)
+        assert _ROUTE_MAPS[: len(tools)] == tools
+        for route_map in _ROUTE_MAPS[len(tools) :]:
             assert route_map.mcp_type == MCPType.EXCLUDE
             assert route_map.methods == "*"
             assert not route_map.tags
 
-    def test_us_exclusions_are_exactly_the_alert_routes(self) -> None:
-        """Both directions against the real document: every alert route is
-        dropped, and no other US route is."""
+    def test_us_published_routes_are_exactly_the_allow_list(self) -> None:
+        """Both directions against the real document: every allow-listed route exists and
+        is published, and no other US route is."""
         routes = self._routes("US")
-        assert self._ALERT_ROUTES <= routes, (
-            "the US fixture no longer carries every alert route, so this check "
-            f"would pass vacuously: missing {sorted(self._ALERT_ROUTES - routes)}"
+        allowed = set(US_TOOL_ROUTES)
+        assert allowed <= routes, (
+            f"allow-listed routes missing from the document: {sorted(allowed - routes)}"
         )
-        assert self._CASE_LAW_EXCLUDED_ROUTES <= routes, (
-            "the US fixture no longer carries every excluded case-law route, so "
-            "their exclusion would pass vacuously: missing "
-            f"{sorted(self._CASE_LAW_EXCLUDED_ROUTES - routes)}"
-        )
-        excluded = {r for r in routes if is_excluded_route(*r)}
-        assert self._AGENT_ROUTES <= routes, sorted(self._AGENT_ROUTES - routes)
-        assert all(is_excluded_route(*r) for r in self._UNHELD_ROUTES)
-        assert excluded == (
-            self._ALERT_ROUTES
-            | self._CASE_LAW_EXCLUDED_ROUTES
-            | self._AGENT_ROUTES
-            | (self._UNHELD_ROUTES & routes)
-        )
+        published = {r for r in routes if not is_excluded_route(*r)}
+        assert published == allowed, sorted(published ^ allowed)
+        assert len(set(US_TOOL_ROUTES.values())) == len(US_TOOL_ROUTES)
 
-    def test_the_published_case_law_neighbours_are_not_excluded(self) -> None:
-        """The by-id and feed patterns must not swallow the routes beside them."""
-        for path in (
-            "/api/v1/us/courts",
-            "/api/v1/us/cases/list",
-            "/api/v1/us/dockets/list",
-            "/api/v1/us/dockets/{docket_id}",
-            "/api/v1/us/cases/{case_id}",
-            "/api/v1/us/cases/{case_id}/citations",
-            "/api/v1/us/judges",
-            "/api/v1/us/judges/{judge_id}",
-            "/api/v1/us/opinions/{opinion_id}",
+    def test_a_new_us_route_is_excluded_by_default(self) -> None:
+        """A route the backend adds is not published until someone allow-lists it."""
+        for method, path in (
+            ("GET", "/api/v1/us/cases/list"),
+            ("GET", "/api/v1/us/judges"),
+            ("GET", "/api/v1/us/statutes/new-thing"),
+            ("POST", "/api/v1/us/whatever/search"),
+            ("GET", "/api/v1/citations/resolve"),
         ):
-            assert not is_excluded_route("GET", path), path
+            assert is_excluded_route(method, path), path
+
+    def test_allow_list_patterns_are_anchored(self) -> None:
+        """An allow-listed path does not publish its neighbours or longer paths."""
+        assert not is_excluded_route("POST", "/api/v1/us/statutes/search")
+        assert not is_excluded_route(
+            "GET", "/api/v1/us/statutes/section/{act_id}/changes"
+        )
+        for method, path in (
+            ("POST", "/api/v1/us/statutes/searchx"),
+            ("POST", "/api/v1/us/statutes/search/extra"),
+            ("GET", "/api/v1/us/statutes/search"),
+            ("GET", "/api/v1/us/statutes/section/{act_id}/changes/x"),
+        ):
+            assert is_excluded_route(method, path), (method, path)
 
     def test_only_the_deliberate_india_routes_are_excluded(self) -> None:
         """Translation and regulatory publications are not on the India origin, and the
@@ -390,25 +394,14 @@ class TestRouteExclusion:
         for kept in ("get_india_case_body", "get_india_case_detail", "list_india_tribunal_matter_orders"):
             assert kept in names, kept
 
-    def test_exclusions_are_anchored(self) -> None:
-        """A route that merely contains the word must survive."""
-        for path in (
-            "/api/v1/us/statutes/watches",
-            "/api/v1/watchesx",
-            "/api/v1/us/boards",
-            "/api/v1/boardsx",
-            "/api/v1/research/search",
-            "/api/v1/citations/resolve",
-            "/api/v1/us/statutes/section/{act_id}/changes",
-        ):
-            assert not is_excluded_route("GET", path), path
-
 
 class TestDescriptions:
     """Verify all mapped tools have custom descriptions."""
 
     def test_all_tools_have_descriptions(self) -> None:
-        for tool_name in _FUNC_OVERRIDES.values():
+        # The US catalogue names its tools from US_TOOL_ROUTES (2026-12-07), so only the
+        # renames that still reach a published tool are checked here.
+        for tool_name in set(_FUNC_OVERRIDES.values()) & _production_tool_names():
             assert tool_name in TOOL_DESCRIPTIONS, (
                 f"Tool '{tool_name}' is missing a description in descriptions.py"
             )
@@ -640,24 +633,20 @@ class TestCostInjection:
         costs = _build_tool_costs(spec, entries)
         assert costs == {}, sorted(costs)
 
-    def test_explicit_operation_id_route_still_gets_its_cost(self) -> None:
-        """`resolve_statute_citation` has a hand-set operation_id.
-
-        It is therefore absent from the derived-name map, and a cost builder
-        that only walked that map would skip it.
-        """
+    def test_allow_listed_route_gets_its_cost(self) -> None:
+        """A tool named by the US allow-list, not by its operationId, still gets its cost."""
         costs = _build_tool_costs(
             _prod_spec(),
             [
                 {
-                    "endpoint": "/us/statutes/resolve",
-                    "operation": "Resolver",
+                    "endpoint": "/us/statutes/extract-citations",
+                    "operation": "Extract",
                     "credits": 2,
                     "regions": ["US"],
                 }
             ],
         )
-        assert costs["resolve_statute_citation"] == "Cost: 2 credits."
+        assert costs["extract_citations"] == "Cost: 2 credits."
 
     def test_format_cost_single_tier(self) -> None:
         entries = [{"credits": 4, "operation": "US Statutes Search", "regions": ["US"]}]
@@ -817,7 +806,7 @@ class TestCreateServer:
         )
 
         server = create_server()
-        assert server.name == "Vaquill Legal Research"
+        assert server.name == "Vaquill AI US Law"
 
     def test_raises_without_api_key(
         self, monkeypatch: pytest.MonkeyPatch
@@ -883,19 +872,11 @@ class TestMainEntryPoint:
 
 
 class TestExtractCitationsDescription:
-    def test_description_names_the_range_and_count_fields(self) -> None:
+    def test_description_is_short_and_points_at_resolve(self) -> None:
         from vaquill_mcp.descriptions import TOOL_DESCRIPTIONS
 
-        desc = TOOL_DESCRIPTIONS["extract_statute_citations"]
-        for field in (
-            "charStart",
-            "charEnd",
-            "rangeRole",
-            "rangePartner",
-            "interior",
-            "distinctSections",
-        ):
-            assert field in desc, field
+        desc = TOOL_DESCRIPTIONS["extract_citations"]
+        assert "resolve_citations" in desc
         assert not re.search(r"\d+\s*credit", desc, re.IGNORECASE)
         assert "India" not in desc
 

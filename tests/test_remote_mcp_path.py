@@ -37,7 +37,7 @@ _FIXTURES = pathlib.Path(__file__).resolve().parent / "fixtures"
 _BASE = "https://api.vaquill.ai"
 
 # Free, and one live call is the only real proof the wiring works.
-_FREE_TOOL = "list_statutes_coverage"
+_FREE_TOOL = "list_law_sources"
 
 
 def _spec(jurisdiction: str) -> dict:

@@ -21,7 +21,9 @@ _ALIASES = {"search", "fetch"}
 
 
 def test_the_manifest_lists_exactly_the_published_tools() -> None:
-    served = published_tool_names(_US_SPEC) | _ALIASES
+    from vaquill_mcp.us_tools import US_TOOL_TITLES
+
+    served = published_tool_names(_US_SPEC) | _ALIASES | set(US_TOOL_TITLES)
     listed = set(_MANIFEST["tools"])
     assert listed == served, (
         f"only in the server: {sorted(served - listed)}; only in the manifest: {sorted(listed - served)}"

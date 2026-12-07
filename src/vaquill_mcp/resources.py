@@ -97,7 +97,7 @@ _GUIDE_US = """\
 **Do not build one from a citation.** The title and section are derivable; the
 CHAPTER segment is not, because it exists only in the data. `Tex. Property Code
 93.005` is `STATE_TX_Cpr_C93_S93.005`, not `STATE_TX_C93_S93.005`. Hand-assembled
-ids usually 404. Start from `search_us_statutes` or `resolve_statute_citation`.
+ids usually 404. Start from `search_us_statutes` or `resolve_citations`.
 
 ## "Is this still good law?"
 Two fields, and they answer different questions.
@@ -130,7 +130,7 @@ on the section.
 and returns ONLY sections whose full text satisfies it, ranked by relevance
 among them. Use it when you need exact logic (alternatives, exclusions,
 proximity, word forms) or every match; stay on `any` for a plain-English
-question, and use `resolve_statute_citation` for a citation.
+question, and use `resolve_citations` for a citation.
 
 - Operators are UPPERCASE: `AND`, `OR`, `NOT`, `/s` (same sentence), `/p`
   (same paragraph), `/N` (within N words, 1-255), `+s` `+p` `+N` (left term
@@ -169,8 +169,8 @@ scope before saying so.
 ## Cost discipline
 `get_us_statute_section` returns metadata WITHOUT the text; the body is a
 separate, dearer call. Confirm you have the right section first. When you hold
-several ids, `get_sections_batch` and `resolve_statute_citations_batch` take up
-to 50 in one round trip (priced per item, so it is a latency win, not a
+several ids, `get_us_statute_section` and `resolve_citations` take a list
+in one round trip (priced per item, so it is a latency win, not a
 discount). Sections that are not found are skipped and not charged.
 
 ## Coverage

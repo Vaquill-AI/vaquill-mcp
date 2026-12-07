@@ -66,6 +66,9 @@ remote = [
     # second replica breaks the flow outright because /authorize and
     # /oauth/callback stop sharing transactions. See `_durable_storage`.
     "py-key-value-aio[redis]>=0.2.0",
+    # Error reporting, off unless SENTRY_DSN is set (observability.init_sentry). The stdio
+    # package never needs it: init_sentry is a no-op when it is not installed.
+    "sentry-sdk>=2.20,<3",
 ]
 dev = [
     "pytest>=8.0",

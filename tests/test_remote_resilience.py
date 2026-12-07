@@ -9,6 +9,7 @@ import httpx2
 import pytest
 from fastmcp.exceptions import ToolError
 
+from vaquill_mcp.case_search_lock import CaseSearchSerializingTransport
 from vaquill_mcp import remote
 from vaquill_mcp.remote import MissingApiKey, _RetryTransport
 
@@ -174,7 +175,10 @@ async def test_read_timeout_is_not_retried(sleeps: list[float]) -> None:
 
 
 def test_the_pool_limits_are_explicit_and_generous() -> None:
-    transport = remote._build_transport()
+    outer = remote._build_transport()
+    # The per-key case-search lock wraps the retry layer (case_search_lock.py).
+    assert isinstance(outer, CaseSearchSerializingTransport)
+    transport = outer._inner
     assert isinstance(transport, _RetryTransport)
     pool = transport._inner._pool
     assert pool._max_connections == 1000

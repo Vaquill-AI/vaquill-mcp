@@ -2115,178 +2115,21 @@
       "inputSchema": {
         "$defs": {
           "CorpusType": {
-            "enum": [
-              "USC",
-              "CFR",
-              "STATE",
-              "CONSTITUTION",
-              "FEDERAL_RULES",
-              "FEDERAL_LOCAL_RULES",
-              "STATE_CONSTITUTION",
-              "STATE_RULES",
-              "EXECUTIVE_ACTION",
-              "REGULATION",
-              "FEDERAL_REGISTER",
-              "FEDERAL_REGISTER_NOTICE",
-              "AGENCY_GUIDANCE",
-              "SENTENCING_GUIDELINES",
-              "US_TAX_TREATY",
-              "US_TREATY",
-              "STATE_AGENCY_GUIDANCE",
-              "STATE_AG_OPINION",
-              "STATE_REGISTER",
-              "SESSION_LAW",
-              "STATUTE_COMPILATION",
-              "AGENCY_ADJUDICATION",
-              "CFR_ANNUAL",
-              "USC_ANNUAL",
-              "FEDERAL_BILL",
-              "FEDERAL_RULES_ANNUAL",
-              "FEDERAL_RULES_PROPOSED",
-              "JURY_INSTRUCTION",
-              "ETHICS_OPINION",
-              "STATE_EXECUTIVE_ORDER",
-              "MUNICIPAL_CODE"
-            ],
             "type": "string"
           }
         },
         "properties": {
-          "actStatus": {
-            "anyOf": [
-              {
-                "enum": [
-                  "abolished",
-                  "deleted",
-                  "expired",
-                  "in_force",
-                  "inactive",
-                  "non_precedential",
-                  "not_funded",
-                  "not_yet_effective",
-                  "omitted",
-                  "proposed",
-                  "recodified",
-                  "recompiled",
-                  "rejected",
-                  "relocated",
-                  "removed",
-                  "renumbered",
-                  "repealed",
-                  "rescinded",
-                  "reserved",
-                  "revoked",
-                  "superseded",
-                  "terminated",
-                  "transferred",
-                  "unconstitutional",
-                  "vacant",
-                  "vacated",
-                  "vetoed",
-                  "withdrawn"
-                ],
-                "type": "string"
-              },
-              {
-                "items": {
-                  "enum": [
-                    "abolished",
-                    "deleted",
-                    "expired",
-                    "in_force",
-                    "inactive",
-                    "non_precedential",
-                    "not_funded",
-                    "not_yet_effective",
-                    "omitted",
-                    "proposed",
-                    "recodified",
-                    "recompiled",
-                    "rejected",
-                    "relocated",
-                    "removed",
-                    "renumbered",
-                    "repealed",
-                    "rescinded",
-                    "reserved",
-                    "revoked",
-                    "superseded",
-                    "terminated",
-                    "transferred",
-                    "unconstitutional",
-                    "vacant",
-                    "vacated",
-                    "vetoed",
-                    "withdrawn"
-                  ],
-                  "type": "string"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "repealed"
-            ]
-          },
-          "article": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "Amendment XIV"
-            ]
-          },
           "chapter": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "554"
-            ]
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           },
           "code": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "tx_26"
-            ]
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           },
           "corpusType": {
             "anyOf": [
@@ -2298,322 +2141,52 @@
                   "$ref": "#/$defs/CorpusType"
                 },
                 "type": "array"
-              },
-              {
-                "type": "null"
               }
-            ],
-            "examples": [
-              "REGULATION"
             ]
           },
           "excludeRepealed": {
-            "default": false,
-            "examples": [
-              true
-            ],
             "type": "boolean"
           },
           "matchType": {
-            "anyOf": [
-              {
-                "const": "boolean",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "boolean"
-            ]
+            "const": "boolean",
+            "type": "string"
           },
           "part": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "240"
-            ]
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           },
           "query": {
-            "anyOf": [
-              {
-                "maxLength": 500,
-                "minLength": 2,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "retaliat! /s whistleblow!"
-            ]
+            "type": "string"
           },
           "state": {
-            "anyOf": [
-              {
-                "enum": [
-                  "federal",
-                  "al",
-                  "ak",
-                  "as",
-                  "az",
-                  "ar",
-                  "ca",
-                  "co",
-                  "ct",
-                  "de",
-                  "dc",
-                  "fl",
-                  "ga",
-                  "gu",
-                  "hi",
-                  "id",
-                  "il",
-                  "in",
-                  "ia",
-                  "ks",
-                  "ky",
-                  "la",
-                  "me",
-                  "md",
-                  "ma",
-                  "mi",
-                  "mn",
-                  "ms",
-                  "mo",
-                  "mt",
-                  "ne",
-                  "nv",
-                  "nh",
-                  "nj",
-                  "nm",
-                  "ny",
-                  "nc",
-                  "nd",
-                  "mp",
-                  "oh",
-                  "ok",
-                  "or",
-                  "pa",
-                  "pr",
-                  "ri",
-                  "sc",
-                  "sd",
-                  "tn",
-                  "tx",
-                  "ut",
-                  "vt",
-                  "vi",
-                  "va",
-                  "wa",
-                  "wv",
-                  "wi",
-                  "wy"
-                ],
-                "type": "string"
-              },
-              {
-                "items": {
-                  "enum": [
-                    "federal",
-                    "al",
-                    "ak",
-                    "as",
-                    "az",
-                    "ar",
-                    "ca",
-                    "co",
-                    "ct",
-                    "de",
-                    "dc",
-                    "fl",
-                    "ga",
-                    "gu",
-                    "hi",
-                    "id",
-                    "il",
-                    "in",
-                    "ia",
-                    "ks",
-                    "ky",
-                    "la",
-                    "me",
-                    "md",
-                    "ma",
-                    "mi",
-                    "mn",
-                    "ms",
-                    "mo",
-                    "mt",
-                    "ne",
-                    "nv",
-                    "nh",
-                    "nj",
-                    "nm",
-                    "ny",
-                    "nc",
-                    "nd",
-                    "mp",
-                    "oh",
-                    "ok",
-                    "or",
-                    "pa",
-                    "pr",
-                    "ri",
-                    "sc",
-                    "sd",
-                    "tn",
-                    "tx",
-                    "ut",
-                    "vt",
-                    "vi",
-                    "va",
-                    "wa",
-                    "wv",
-                    "wi",
-                    "wy"
-                  ],
-                  "type": "string"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "tx"
-            ]
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           },
           "titleNumber": {
-            "anyOf": [
-              {
-                "minimum": 1.0,
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              42
-            ]
+            "minimum": 1,
+            "type": "integer"
           }
         },
-        "required": [],
         "type": "object"
       },
       "method": "POST",
       "path": "/api/v1/us/statutes/count"
     },
-    "extract_statute_citations": {
+    "extract_citations": {
       "inputSchema": {
         "properties": {
           "includeUnresolved": {
             "default": true,
-            "examples": [
-              true
-            ],
-            "type": "boolean"
-          },
-          "resolve": {
-            "default": true,
-            "examples": [
-              true
-            ],
             "type": "boolean"
           },
           "state": {
-            "anyOf": [
-              {
-                "enum": [
-                  "al",
-                  "ak",
-                  "as",
-                  "az",
-                  "ar",
-                  "ca",
-                  "co",
-                  "ct",
-                  "de",
-                  "dc",
-                  "fl",
-                  "ga",
-                  "gu",
-                  "hi",
-                  "id",
-                  "il",
-                  "in",
-                  "ia",
-                  "ks",
-                  "ky",
-                  "la",
-                  "me",
-                  "md",
-                  "ma",
-                  "mi",
-                  "mn",
-                  "ms",
-                  "mo",
-                  "mt",
-                  "ne",
-                  "nv",
-                  "nh",
-                  "nj",
-                  "nm",
-                  "ny",
-                  "nc",
-                  "nd",
-                  "mp",
-                  "oh",
-                  "ok",
-                  "or",
-                  "pa",
-                  "pr",
-                  "ri",
-                  "sc",
-                  "sd",
-                  "tn",
-                  "tx",
-                  "ut",
-                  "vt",
-                  "vi",
-                  "va",
-                  "wa",
-                  "wv",
-                  "wi",
-                  "wy"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "ca"
-            ]
+            "type": "string"
           },
           "text": {
-            "examples": [
-              "Plaintiff sued under 42 U.S.C. \u00a7 1983(b). See also Cal. Civ. Code \u00a7 1942 and 42 U.S.C. \u00a7 1983."
-            ],
-            "maxLength": 200000,
-            "minLength": 1,
             "type": "string"
           }
         },
@@ -2625,80 +2198,18 @@
       "method": "POST",
       "path": "/api/v1/us/statutes/extract-citations"
     },
-    "get_case_citations": {
-      "inputSchema": {
-        "properties": {
-          "case_id": {
-            "examples": [
-              "USCASE_3F9A2B1C4D5E6F708192"
-            ],
-            "pattern": "^USCASE_[0-9A-F]{20}$",
-            "type": "string"
-          },
-          "direction": {
-            "default": "cited_by",
-            "enum": [
-              "cites",
-              "cited_by"
-            ],
-            "examples": [
-              "cites"
-            ],
-            "type": "string"
-          },
-          "limit": {
-            "default": 20,
-            "examples": [
-              10
-            ],
-            "maximum": 100.0,
-            "minimum": 1.0,
-            "type": "integer"
-          },
-          "offset": {
-            "default": 0,
-            "examples": [
-              20
-            ],
-            "maximum": 10000.0,
-            "minimum": 0.0,
-            "type": "integer"
-          }
-        },
-        "required": [
-          "case_id"
-        ],
-        "type": "object"
-      },
-      "method": "GET",
-      "path": "/api/v1/us/cases/{case_id}/citations"
-    },
     "get_case_parentheticals": {
       "inputSchema": {
         "properties": {
           "case_id": {
-            "examples": [
-              "USCASE_3F9A2B1C4D5E6F708192"
-            ],
-            "pattern": "^USCASE_[0-9A-F]{20}$",
             "type": "string"
           },
           "limit": {
             "default": 20,
-            "examples": [
-              10
-            ],
-            "maximum": 100.0,
-            "minimum": 1.0,
+            "maximum": 100,
             "type": "integer"
           },
           "offset": {
-            "default": 0,
-            "examples": [
-              20
-            ],
-            "maximum": 10000.0,
-            "minimum": 0.0,
             "type": "integer"
           }
         },
@@ -2714,35 +2225,17 @@
       "inputSchema": {
         "properties": {
           "case_id": {
-            "examples": [
-              "USCASE_1C4EE9310C9D69E89F2E"
-            ],
-            "pattern": "^USCASE_[0-9A-F]{20}$",
             "type": "string"
           },
           "limit": {
             "default": 20,
-            "examples": [
-              10
-            ],
-            "maximum": 100.0,
-            "minimum": 1.0,
+            "maximum": 100,
             "type": "integer"
           },
           "offset": {
-            "default": 0,
-            "examples": [
-              20
-            ],
-            "maximum": 10000.0,
-            "minimum": 0.0,
             "type": "integer"
           },
           "resolvedOnly": {
-            "default": false,
-            "examples": [
-              true
-            ],
             "type": "boolean"
           }
         },
@@ -2754,275 +2247,83 @@
       "method": "GET",
       "path": "/api/v1/us/cases/{case_id}/statutes"
     },
-    "get_credit_balance": {
-      "inputSchema": {
-        "properties": {},
-        "required": [],
-        "type": "object"
-      },
-      "method": "GET",
-      "path": "/api/v1/credits/balance"
-    },
-    "get_opinion_citations": {
+    "get_legislative_history_document": {
       "inputSchema": {
         "properties": {
-          "direction": {
-            "default": "cited_by",
+          "doc_id": {
+            "type": "string"
+          },
+          "fields": {
+            "default": "full",
             "enum": [
-              "cites",
-              "cited_by"
-            ],
-            "examples": [
-              "cites"
+              "full",
+              "metadata"
             ],
             "type": "string"
           },
-          "limit": {
-            "default": 20,
-            "examples": [
-              10
-            ],
-            "maximum": 100.0,
-            "minimum": 1.0,
-            "type": "integer"
+          "passageCursor": {
+            "type": "string"
           },
-          "offset": {
-            "default": 0,
-            "examples": [
-              20
-            ],
-            "maximum": 10000.0,
-            "minimum": 0.0,
-            "type": "integer"
-          },
-          "opinion_id": {
-            "examples": [
-              "USOP_3F9A2B1C4D5E6F708192"
-            ],
-            "pattern": "^USOP_[0-9A-F]{20}$",
+          "source": {
             "type": "string"
           }
         },
         "required": [
-          "opinion_id"
+          "source",
+          "doc_id"
         ],
         "type": "object"
       },
       "method": "GET",
-      "path": "/api/v1/us/opinions/{opinion_id}/citations"
+      "path": "/api/v1/us/legislative-history/documents/{source}/{doc_id}"
     },
-    "get_part_rulemaking": {
+    "get_local_law_sections": {
       "inputSchema": {
         "properties": {
-          "part": {
-            "examples": [
-              "314"
+          "fields": {
+            "default": "full",
+            "enum": [
+              "full",
+              "metadata"
             ],
-            "maxLength": 20,
-            "minLength": 1,
-            "pattern": "^[0-9A-Za-z]+$",
             "type": "string"
           },
-          "title": {
-            "examples": [
-              21
-            ],
-            "maximum": 50.0,
-            "minimum": 1.0,
-            "type": "integer"
-          },
-          "years": {
-            "default": 5,
-            "maximum": 12.0,
-            "minimum": 1.0,
-            "type": "integer"
+          "ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           }
         },
         "required": [
-          "title",
-          "part"
+          "ids"
         ],
         "type": "object"
       },
       "method": "GET",
-      "path": "/api/v1/us/statutes/part/{title}/{part}/rulemaking"
-    },
-    "get_pricing": {
-      "inputSchema": {
-        "properties": {
-          "region": {
-            "anyOf": [
-              {
-                "enum": [
-                  "US",
-                  "IN"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          }
-        },
-        "required": [],
-        "type": "object"
-      },
-      "method": "GET",
-      "path": "/api/v1/api-credits/pricing"
-    },
-    "get_rulemaking_committee_record": {
-      "inputSchema": {
-        "properties": {
-          "pageFrom": {
-            "default": 1,
-            "maximum": 100000.0,
-            "minimum": 1.0,
-            "type": "integer"
-          },
-          "pageLimit": {
-            "default": 50,
-            "maximum": 200.0,
-            "minimum": 1.0,
-            "type": "integer"
-          },
-          "record_id": {
-            "examples": [
-              "rcr_0123456789abcdef01234567"
-            ],
-            "maxLength": 28,
-            "minLength": 28,
-            "pattern": "^rcr_[0-9a-f]{24}$",
-            "type": "string"
-          }
-        },
-        "required": [
-          "record_id"
-        ],
-        "type": "object"
-      },
-      "method": "GET",
-      "path": "/api/v1/us/rulemaking/committee-records/{record_id}"
-    },
-    "get_rulemaking_coverage": {
-      "inputSchema": {
-        "properties": {},
-        "required": [],
-        "type": "object"
-      },
-      "method": "GET",
-      "path": "/api/v1/us/rulemaking/coverage"
-    },
-    "get_rulemaking_docket": {
-      "inputSchema": {
-        "properties": {
-          "docket_id": {
-            "examples": [
-              "EPA-HQ-OAR-2021-0208"
-            ],
-            "maxLength": 64,
-            "minLength": 1,
-            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
-            "type": "string"
-          }
-        },
-        "required": [
-          "docket_id"
-        ],
-        "type": "object"
-      },
-      "method": "GET",
-      "path": "/api/v1/us/rulemaking/dockets/{docket_id}"
-    },
-    "get_rulemaking_rin": {
-      "inputSchema": {
-        "properties": {
-          "rin": {
-            "examples": [
-              "2060-AV16"
-            ],
-            "maxLength": 32,
-            "pattern": "^[0-9]{4}[- ][A-Za-z]{2}[0-9]{2}$",
-            "type": "string"
-          }
-        },
-        "required": [
-          "rin"
-        ],
-        "type": "object"
-      },
-      "method": "GET",
-      "path": "/api/v1/us/rulemaking/rins/{rin}"
+      "path": "/api/v1/us/local-law/sections"
     },
     "get_section_changes": {
       "inputSchema": {
         "properties": {
           "act_id": {
-            "examples": [
-              "CFR_T21_P314_S314_50"
-            ],
-            "maxLength": 200,
-            "minLength": 3,
             "type": "string"
           },
-          "beforeId": {
-            "anyOf": [
-              {
-                "maximum": 9.223372036854776e+18,
-                "minimum": 0.0,
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
           "changeKind": {
-            "anyOf": [
-              {
-                "items": {
-                  "enum": [
-                    "added",
-                    "amended",
-                    "removed"
-                  ],
-                  "type": "string"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ]
+            "items": {
+              "enum": [
+                "added",
+                "amended",
+                "removed"
+              ],
+              "type": "string"
+            },
+            "type": "array"
           },
           "limit": {
             "default": 50,
-            "examples": [
-              50
-            ],
-            "maximum": 200.0,
-            "minimum": 1.0,
+            "maximum": 200,
             "type": "integer"
-          },
-          "order": {
-            "default": "desc",
-            "enum": [
-              "asc",
-              "desc"
-            ],
-            "type": "string"
-          },
-          "sinceId": {
-            "anyOf": [
-              {
-                "maximum": 9.223372036854776e+18,
-                "minimum": 0.0,
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ]
           }
         },
         "required": [
@@ -3033,62 +2334,15 @@
       "method": "GET",
       "path": "/api/v1/us/statutes/section/{act_id}/changes"
     },
-    "get_section_cited_by": {
-      "inputSchema": {
-        "properties": {
-          "act_id": {
-            "examples": [
-              "USC_T42_C21_S1983"
-            ],
-            "maxLength": 200,
-            "minLength": 3,
-            "type": "string"
-          },
-          "limit": {
-            "default": 25,
-            "examples": [
-              25
-            ],
-            "maximum": 100.0,
-            "minimum": 1.0,
-            "type": "integer"
-          },
-          "offset": {
-            "default": 0,
-            "examples": [
-              0
-            ],
-            "maximum": 5000.0,
-            "minimum": 0.0,
-            "type": "integer"
-          }
-        },
-        "required": [
-          "act_id"
-        ],
-        "type": "object"
-      },
-      "method": "GET",
-      "path": "/api/v1/us/statutes/section/{act_id}/cited-by"
-    },
     "get_section_cross_state": {
       "inputSchema": {
         "properties": {
           "act_id": {
-            "examples": [
-              "USC_T42_C21_S1983"
-            ],
-            "maxLength": 200,
-            "minLength": 3,
             "type": "string"
           },
           "limit": {
             "default": 5,
-            "examples": [
-              5
-            ],
-            "maximum": 25.0,
-            "minimum": 1.0,
+            "maximum": 25,
             "type": "integer"
           }
         },
@@ -3100,306 +2354,40 @@
       "method": "GET",
       "path": "/api/v1/us/statutes/section/{act_id}/cross-state"
     },
-    "get_section_definitions": {
+    "get_section_dossier": {
       "inputSchema": {
         "properties": {
           "act_id": {
-            "examples": [
-              "USC_T42_C21_S1983"
-            ],
-            "maxLength": 200,
-            "minLength": 3,
-            "type": "string"
-          }
-        },
-        "required": [
-          "act_id"
-        ],
-        "type": "object"
-      },
-      "method": "GET",
-      "path": "/api/v1/us/statutes/section/{act_id}/definitions"
-    },
-    "get_section_enactments": {
-      "inputSchema": {
-        "properties": {
-          "act_id": {
-            "examples": [
-              "STATE_MS_T27_C71_S27-71-5"
-            ],
-            "maxLength": 200,
-            "minLength": 3,
-            "type": "string"
-          }
-        },
-        "required": [
-          "act_id"
-        ],
-        "type": "object"
-      },
-      "method": "GET",
-      "path": "/api/v1/us/statutes/section/{act_id}/enactments"
-    },
-    "get_section_neighbors": {
-      "inputSchema": {
-        "properties": {
-          "act_id": {
-            "examples": [
-              "USC_T42_C21_S1983"
-            ],
-            "maxLength": 200,
-            "minLength": 3,
             "type": "string"
           },
-          "limit": {
-            "default": 3,
-            "examples": [
-              3
-            ],
-            "maximum": 10.0,
-            "minimum": 1.0,
-            "type": "integer"
-          }
-        },
-        "required": [
-          "act_id"
-        ],
-        "type": "object"
-      },
-      "method": "GET",
-      "path": "/api/v1/us/statutes/section/{act_id}/related"
-    },
-    "get_section_rulemaking": {
-      "inputSchema": {
-        "properties": {
-          "act_id": {
-            "examples": [
-              "CFR_T21_P314_S314_50"
-            ],
-            "maxLength": 200,
-            "minLength": 3,
-            "type": "string"
-          }
-        },
-        "required": [
-          "act_id"
-        ],
-        "type": "object"
-      },
-      "method": "GET",
-      "path": "/api/v1/us/statutes/section/{act_id}/rulemaking"
-    },
-    "get_sections_batch": {
-      "inputSchema": {
-        "properties": {
-          "actIds": {
-            "examples": [
-              [
-                "USC_T42_C21_S1983",
-                "CFR_T17_P240_S240_10b5_1"
-              ]
-            ],
+          "include": {
             "items": {
-              "maxLength": 200,
               "type": "string"
             },
-            "maxItems": 50,
-            "minItems": 1,
             "type": "array"
-          },
-          "includeBody": {
-            "default": false,
-            "examples": [
-              true
-            ],
-            "type": "boolean"
-          },
-          "layout": {
-            "default": "reflowed",
-            "enum": [
-              "reflowed",
-              "source"
-            ],
-            "examples": [
-              "source"
-            ],
-            "type": "string"
           }
         },
         "required": [
-          "actIds"
-        ],
-        "type": "object"
-      },
-      "method": "POST",
-      "path": "/api/v1/us/statutes/sections"
-    },
-    "get_session_law": {
-      "inputSchema": {
-        "properties": {
-          "jurisdiction": {
-            "anyOf": [
-              {
-                "enum": [
-                  "al",
-                  "ak",
-                  "as",
-                  "az",
-                  "ar",
-                  "ca",
-                  "co",
-                  "ct",
-                  "de",
-                  "dc",
-                  "fl",
-                  "ga",
-                  "gu",
-                  "hi",
-                  "id",
-                  "il",
-                  "in",
-                  "ia",
-                  "ks",
-                  "ky",
-                  "la",
-                  "me",
-                  "md",
-                  "ma",
-                  "mi",
-                  "mn",
-                  "ms",
-                  "mo",
-                  "mt",
-                  "ne",
-                  "nv",
-                  "nh",
-                  "nj",
-                  "nm",
-                  "ny",
-                  "nc",
-                  "nd",
-                  "mp",
-                  "oh",
-                  "ok",
-                  "or",
-                  "pa",
-                  "pr",
-                  "ri",
-                  "sc",
-                  "sd",
-                  "tn",
-                  "tx",
-                  "ut",
-                  "vt",
-                  "vi",
-                  "va",
-                  "wa",
-                  "wv",
-                  "wi",
-                  "wy"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "mn"
-            ]
-          },
-          "session_law_id": {
-            "examples": [
-              "SSL_MN_2025R_G_Y2025_C1"
-            ],
-            "maxLength": 300,
-            "minLength": 1,
-            "type": "string"
-          }
-        },
-        "required": [
-          "session_law_id"
+          "act_id"
         ],
         "type": "object"
       },
       "method": "GET",
-      "path": "/api/v1/us/session-laws/{session_law_id}"
+      "path": "/api/v1/us/statutes/section/{act_id}/dossier"
     },
     "get_session_law_body": {
       "inputSchema": {
         "properties": {
           "cursor": {
-            "anyOf": [
-              {
-                "maxLength": 600,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "eyJ2IjoyLCJvIjoyOTk4NywiaCI6IjAyNjkzZDViNTVkNDcwOWIifQ.stWHVSgGqJPIElcTLfAGHA"
-            ]
-          },
-          "expectTextSha256": {
-            "anyOf": [
-              {
-                "pattern": "^[0-9a-f]{16,64}$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "02693d5b55d4709bdd36fdccee4a9737d2655a3988a90daeb6b7c486ce50260b"
-            ]
-          },
-          "includeUnverified": {
-            "default": false,
-            "examples": [
-              true
-            ],
-            "type": "boolean"
-          },
-          "session_law_id": {
-            "examples": [
-              "SSL_MN_2025S1_G_Y2025_C1"
-            ],
-            "maxLength": 300,
-            "minLength": 1,
             "type": "string"
           },
-          "startChar": {
-            "anyOf": [
-              {
-                "maximum": 100000000.0,
-                "minimum": 0.0,
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              29987
-            ]
+          "session_law_id": {
+            "type": "string"
           },
           "version": {
-            "anyOf": [
-              {
-                "maximum": 100.0,
-                "minimum": 1.0,
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              1
-            ]
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
           }
         },
         "required": [
@@ -3410,438 +2398,14 @@
       "method": "GET",
       "path": "/api/v1/us/session-laws/{session_law_id}/body"
     },
-    "get_session_law_changes": {
-      "inputSchema": {
-        "properties": {
-          "jurisdiction": {
-            "anyOf": [
-              {
-                "enum": [
-                  "al",
-                  "ak",
-                  "as",
-                  "az",
-                  "ar",
-                  "ca",
-                  "co",
-                  "ct",
-                  "de",
-                  "dc",
-                  "fl",
-                  "ga",
-                  "gu",
-                  "hi",
-                  "id",
-                  "il",
-                  "in",
-                  "ia",
-                  "ks",
-                  "ky",
-                  "la",
-                  "me",
-                  "md",
-                  "ma",
-                  "mi",
-                  "mn",
-                  "ms",
-                  "mo",
-                  "mt",
-                  "ne",
-                  "nv",
-                  "nh",
-                  "nj",
-                  "nm",
-                  "ny",
-                  "nc",
-                  "nd",
-                  "mp",
-                  "oh",
-                  "ok",
-                  "or",
-                  "pa",
-                  "pr",
-                  "ri",
-                  "sc",
-                  "sd",
-                  "tn",
-                  "tx",
-                  "ut",
-                  "vt",
-                  "vi",
-                  "va",
-                  "wa",
-                  "wv",
-                  "wi",
-                  "wy"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "mn"
-            ]
-          },
-          "limit": {
-            "default": 50,
-            "examples": [
-              100
-            ],
-            "maximum": 200.0,
-            "minimum": 1.0,
-            "type": "integer"
-          },
-          "sinceId": {
-            "default": 0,
-            "examples": [
-              1500
-            ],
-            "maximum": 9.223372036854776e+18,
-            "minimum": 0.0,
-            "type": "integer"
-          }
-        },
-        "required": [],
-        "type": "object"
-      },
-      "method": "GET",
-      "path": "/api/v1/us/session-laws/changes"
-    },
-    "get_session_law_versions": {
-      "inputSchema": {
-        "properties": {
-          "session_law_id": {
-            "examples": [
-              "SSL_MN_2025S1_G_Y2025_C1"
-            ],
-            "maxLength": 300,
-            "minLength": 1,
-            "type": "string"
-          }
-        },
-        "required": [
-          "session_law_id"
-        ],
-        "type": "object"
-      },
-      "method": "GET",
-      "path": "/api/v1/us/session-laws/{session_law_id}/versions"
-    },
-    "get_session_laws_batch": {
-      "inputSchema": {
-        "properties": {
-          "ids": {
-            "examples": [
-              [
-                "SSL_MN_2025R_G_Y2025_C1",
-                "S.F.No. 1552",
-                "SSL_MN_1801R_G_Y1801_C9999"
-              ]
-            ],
-            "items": {
-              "type": "string"
-            },
-            "maxDistinctItems": 50,
-            "maxItems": 200,
-            "minItems": 1,
-            "type": "array"
-          },
-          "includeBody": {
-            "default": false,
-            "examples": [
-              true
-            ],
-            "type": "boolean"
-          },
-          "jurisdiction": {
-            "anyOf": [
-              {
-                "enum": [
-                  "al",
-                  "ak",
-                  "as",
-                  "az",
-                  "ar",
-                  "ca",
-                  "co",
-                  "ct",
-                  "de",
-                  "dc",
-                  "fl",
-                  "ga",
-                  "gu",
-                  "hi",
-                  "id",
-                  "il",
-                  "in",
-                  "ia",
-                  "ks",
-                  "ky",
-                  "la",
-                  "me",
-                  "md",
-                  "ma",
-                  "mi",
-                  "mn",
-                  "ms",
-                  "mo",
-                  "mt",
-                  "ne",
-                  "nv",
-                  "nh",
-                  "nj",
-                  "nm",
-                  "ny",
-                  "nc",
-                  "nd",
-                  "mp",
-                  "oh",
-                  "ok",
-                  "or",
-                  "pa",
-                  "pr",
-                  "ri",
-                  "sc",
-                  "sd",
-                  "tn",
-                  "tx",
-                  "ut",
-                  "vt",
-                  "vi",
-                  "va",
-                  "wa",
-                  "wv",
-                  "wi",
-                  "wy"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "mn"
-            ]
-          }
-        },
-        "required": [
-          "ids"
-        ],
-        "type": "object"
-      },
-      "method": "POST",
-      "path": "/api/v1/us/session-laws/batch"
-    },
-    "get_us_case": {
-      "inputSchema": {
-        "properties": {
-          "case_id": {
-            "examples": [
-              "USCASE_3F9A2B1C4D5E6F708192"
-            ],
-            "pattern": "^USCASE_[0-9A-F]{20}$",
-            "type": "string"
-          }
-        },
-        "required": [
-          "case_id"
-        ],
-        "type": "object"
-      },
-      "method": "GET",
-      "path": "/api/v1/us/cases/{case_id}"
-    },
-    "get_us_cases_batch": {
-      "inputSchema": {
-        "properties": {
-          "caseIds": {
-            "examples": [
-              [
-                "USCASE_0123456789ABCDEF0123"
-              ]
-            ],
-            "items": {
-              "pattern": "^USCASE_[0-9A-F]{20}$",
-              "type": "string"
-            },
-            "maxItems": 200,
-            "minItems": 1,
-            "type": "array"
-          }
-        },
-        "required": [
-          "caseIds"
-        ],
-        "type": "object"
-      },
-      "method": "POST",
-      "path": "/api/v1/us/cases/batch"
-    },
-    "get_us_docket": {
-      "inputSchema": {
-        "properties": {
-          "docket_id": {
-            "examples": [
-              "USDKT_3F9A2B1C4D5E6F708192"
-            ],
-            "pattern": "^USDKT_[0-9A-F]{20}$",
-            "type": "string"
-          }
-        },
-        "required": [
-          "docket_id"
-        ],
-        "type": "object"
-      },
-      "method": "GET",
-      "path": "/api/v1/us/dockets/{docket_id}"
-    },
-    "get_us_judge": {
-      "inputSchema": {
-        "properties": {
-          "include": {
-            "anyOf": [
-              {
-                "const": "stats",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "stats"
-            ]
-          },
-          "judge_id": {
-            "examples": [
-              "USJDG_3F9A2B1C4D5E6F708192"
-            ],
-            "pattern": "^USJDG_[0-9A-F]{20}$",
-            "type": "string"
-          }
-        },
-        "required": [
-          "judge_id"
-        ],
-        "type": "object"
-      },
-      "method": "GET",
-      "path": "/api/v1/us/judges/{judge_id}"
-    },
-    "get_us_opinion": {
-      "inputSchema": {
-        "properties": {
-          "format": {
-            "default": "html",
-            "enum": [
-              "html",
-              "text"
-            ],
-            "examples": [
-              "text"
-            ],
-            "type": "string"
-          },
-          "opinion_id": {
-            "examples": [
-              "USOP_3F9A2B1C4D5E6F708192"
-            ],
-            "pattern": "^USOP_[0-9A-F]{20}$",
-            "type": "string"
-          }
-        },
-        "required": [
-          "opinion_id"
-        ],
-        "type": "object"
-      },
-      "method": "GET",
-      "path": "/api/v1/us/opinions/{opinion_id}"
-    },
-    "get_us_opinions_batch": {
-      "inputSchema": {
-        "properties": {
-          "format": {
-            "default": "html",
-            "enum": [
-              "html",
-              "text"
-            ],
-            "type": "string"
-          },
-          "opinionIds": {
-            "examples": [
-              [
-                "USOP_0123456789ABCDEF0123"
-              ]
-            ],
-            "items": {
-              "pattern": "^USOP_[0-9A-F]{20}$",
-              "type": "string"
-            },
-            "maxItems": 100,
-            "minItems": 1,
-            "type": "array"
-          }
-        },
-        "required": [
-          "opinionIds"
-        ],
-        "type": "object"
-      },
-      "method": "POST",
-      "path": "/api/v1/us/opinions/batch"
-    },
-    "get_us_statute_section": {
-      "inputSchema": {
-        "properties": {
-          "act_id": {
-            "examples": [
-              "USC_T42_C21_S1983"
-            ],
-            "maxLength": 200,
-            "minLength": 3,
-            "type": "string"
-          },
-          "full": {
-            "default": false,
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "act_id"
-        ],
-        "type": "object"
-      },
-      "method": "GET",
-      "path": "/api/v1/us/statutes/section/{act_id}"
-    },
     "get_us_statute_section_text": {
       "inputSchema": {
         "properties": {
           "act_id": {
-            "examples": [
-              "CFR_T17_P240_S240_10b5_1"
-            ],
-            "maxLength": 200,
-            "minLength": 3,
             "type": "string"
           },
           "asOf": {
-            "anyOf": [
-              {
-                "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "format": "date"
+            "type": "string"
           },
           "format": {
             "default": "both",
@@ -3854,9 +2418,6 @@
               "content",
               "operative"
             ],
-            "examples": [
-              "operative"
-            ],
             "type": "string"
           },
           "layout": {
@@ -3865,31 +2426,10 @@
               "reflowed",
               "source"
             ],
-            "examples": [
-              "source"
-            ],
             "type": "string"
           },
           "pinpoint": {
-            "anyOf": [
-              {
-                "maxLength": 80,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "(c)(1)"
-            ]
-          },
-          "structured": {
-            "default": false,
-            "examples": [
-              true
-            ],
-            "type": "boolean"
+            "type": "string"
           }
         },
         "required": [
@@ -3900,599 +2440,48 @@
       "method": "GET",
       "path": "/api/v1/us/statutes/section/{act_id}/body"
     },
-    "list_docket_documents": {
+    "list_law_sources": {
       "inputSchema": {
         "properties": {
-          "cursor": {
-            "anyOf": [
-              {
-                "maxLength": 400,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "docket_id": {
-            "examples": [
-              "EPA-HQ-OAR-2021-0208"
-            ],
-            "maxLength": 64,
-            "minLength": 1,
-            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+          "state": {
             "type": "string"
-          },
-          "documentType": {
-            "anyOf": [
-              {
-                "maxLength": 64,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "Proposed Rule"
-            ]
-          },
-          "limit": {
-            "default": 50,
-            "maximum": 100.0,
-            "minimum": 1.0,
-            "type": "integer"
-          },
-          "openForComment": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              true
-            ]
-          },
-          "postedFrom": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "2026-01-01T00:00:00Z"
-            ]
-          },
-          "postedTo": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "2026-07-01T00:00:00Z"
-            ]
           }
         },
-        "required": [
-          "docket_id"
-        ],
         "type": "object"
       },
       "method": "GET",
-      "path": "/api/v1/us/rulemaking/dockets/{docket_id}/documents"
-    },
-    "list_rin_agenda": {
-      "inputSchema": {
-        "properties": {
-          "cursor": {
-            "anyOf": [
-              {
-                "maxLength": 400,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "from": {
-            "anyOf": [
-              {
-                "pattern": "^[0-9]{6}$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "limit": {
-            "default": 25,
-            "maximum": 100.0,
-            "minimum": 1.0,
-            "type": "integer"
-          },
-          "rin": {
-            "examples": [
-              "2060-AV16"
-            ],
-            "maxLength": 32,
-            "pattern": "^[0-9]{4}[- ][A-Za-z]{2}[0-9]{2}$",
-            "type": "string"
-          },
-          "to": {
-            "anyOf": [
-              {
-                "pattern": "^[0-9]{6}$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          }
-        },
-        "required": [
-          "rin"
-        ],
-        "type": "object"
-      },
-      "method": "GET",
-      "path": "/api/v1/us/rulemaking/rins/{rin}/agenda"
-    },
-    "list_rulemaking_committee_records": {
-      "inputSchema": {
-        "properties": {
-          "committee": {
-            "anyOf": [
-              {
-                "pattern": "^(Standing|Appellate|Bankruptcy|Civil|Criminal|Evidence|General)$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "cursor": {
-            "anyOf": [
-              {
-                "maxLength": 400,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "docType": {
-            "anyOf": [
-              {
-                "pattern": "^(meeting_minutes|agenda_books|committee_reports|rules_packages|preliminary_drafts|superseded_pamphlets|rules_comments|rules_suggestions|fjc_studies|past_members|special_projects|style_resources|transcripts_testimony|rules_comments_archive)$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "docketId": {
-            "anyOf": [
-              {
-                "maxLength": 64,
-                "minLength": 1,
-                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "limit": {
-            "default": 50,
-            "maximum": 100.0,
-            "minimum": 1.0,
-            "type": "integer"
-          },
-          "rule": {
-            "anyOf": [
-              {
-                "pattern": "^[0-9]{1,4}(\\.[0-9]{1,2})?$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "ruleSet": {
-            "anyOf": [
-              {
-                "pattern": "^(FRAP|FRBP|FRCP|FRCRP|FRE)$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "year": {
-            "anyOf": [
-              {
-                "maximum": 2100.0,
-                "minimum": 1900.0,
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          }
-        },
-        "required": [],
-        "type": "object"
-      },
-      "method": "GET",
-      "path": "/api/v1/us/rulemaking/committee-records/list"
-    },
-    "list_rulemaking_dockets": {
-      "inputSchema": {
-        "properties": {
-          "agencyId": {
-            "anyOf": [
-              {
-                "maxLength": 32,
-                "minLength": 1,
-                "pattern": "^[A-Za-z0-9_.-]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "EPA"
-            ]
-          },
-          "cursor": {
-            "anyOf": [
-              {
-                "maxLength": 400,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "docketType": {
-            "anyOf": [
-              {
-                "pattern": "^(Rulemaking|Nonrulemaking)$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "Rulemaking"
-            ]
-          },
-          "hasRin": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              true
-            ]
-          },
-          "limit": {
-            "default": 50,
-            "maximum": 100.0,
-            "minimum": 1.0,
-            "type": "integer"
-          },
-          "modifiedSince": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "2026-01-01T00:00:00Z"
-            ]
-          },
-          "modifiedUntil": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "2026-07-01T00:00:00Z"
-            ]
-          },
-          "rin": {
-            "anyOf": [
-              {
-                "maxLength": 32,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "2060-AV35"
-            ],
-            "pattern": "^[0-9]{4}[- ][A-Za-z]{2}[0-9]{2}$"
-          }
-        },
-        "required": [],
-        "type": "object"
-      },
-      "method": "GET",
-      "path": "/api/v1/us/rulemaking/dockets/list"
+      "path": "/api/v1/us/statutes/coverage"
     },
     "list_session_laws": {
       "inputSchema": {
         "properties": {
           "approvedFrom": {
-            "anyOf": [
-              {
-                "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "2025-04-01"
-            ],
-            "format": "date"
+            "type": "string"
           },
           "approvedTo": {
-            "anyOf": [
-              {
-                "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "2025-05-31"
-            ],
-            "format": "date"
+            "type": "string"
+          },
+          "billNumber": {
+            "type": "string"
           },
           "cursor": {
-            "anyOf": [
-              {
-                "maxLength": 600,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "eyJ2IjoyLCJqIjoibW4iLCJzIjoiMjAyNVIiLCJpIjoiU1NMX01OXzIwMjVSX0dfWTIwMjVfQzEwIiwicSI6IjYxMjk2NDEzOTE2OTJmOTYifQ.86d0NXnVAJD7j_3d9zoWPQ"
-            ]
+            "type": "string"
           },
           "effectiveFrom": {
-            "anyOf": [
-              {
-                "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "2025-09-01"
-            ],
-            "format": "date"
+            "type": "string"
           },
           "effectiveTo": {
-            "anyOf": [
-              {
-                "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "2025-09-30"
-            ],
-            "format": "date"
-          },
-          "enactmentOutcome": {
-            "anyOf": [
-              {
-                "items": {
-                  "enum": [
-                    "signed",
-                    "became_law_without_signature",
-                    "veto_overridden",
-                    "line_item_veto",
-                    "vetoed",
-                    "pocket_veto",
-                    "not_presented",
-                    "approved_by_voters",
-                    "unknown"
-                  ],
-                  "type": "string"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              [
-                "vetoed",
-                "pocket_veto"
-              ]
-            ]
+            "type": "string"
           },
           "hasText": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              true
-            ]
-          },
-          "instrumentType": {
-            "anyOf": [
-              {
-                "items": {
-                  "enum": [
-                    "act",
-                    "joint_resolution",
-                    "concurrent_resolution",
-                    "resolution",
-                    "resolve",
-                    "memorial",
-                    "other"
-                  ],
-                  "type": "string"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              [
-                "joint_resolution",
-                "concurrent_resolution"
-              ]
-            ]
-          },
-          "isLaw": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              false
-            ]
+            "type": "boolean"
           },
           "jurisdiction": {
-            "enum": [
-              "al",
-              "ak",
-              "as",
-              "az",
-              "ar",
-              "ca",
-              "co",
-              "ct",
-              "de",
-              "dc",
-              "fl",
-              "ga",
-              "gu",
-              "hi",
-              "id",
-              "il",
-              "in",
-              "ia",
-              "ks",
-              "ky",
-              "la",
-              "me",
-              "md",
-              "ma",
-              "mi",
-              "mn",
-              "ms",
-              "mo",
-              "mt",
-              "ne",
-              "nv",
-              "nh",
-              "nj",
-              "nm",
-              "ny",
-              "nc",
-              "nd",
-              "mp",
-              "oh",
-              "ok",
-              "or",
-              "pa",
-              "pr",
-              "ri",
-              "sc",
-              "sd",
-              "tn",
-              "tx",
-              "ut",
-              "vt",
-              "vi",
-              "va",
-              "wa",
-              "wv",
-              "wi",
-              "wy"
-            ],
-            "examples": [
-              "mn"
-            ],
             "type": "string"
           },
           "limit": {
             "default": 50,
-            "examples": [
-              25
-            ],
-            "maximum": 200.0,
-            "minimum": 1.0,
+            "maximum": 200,
             "type": "integer"
           },
           "order": {
@@ -4501,119 +2490,13 @@
               "asc",
               "desc"
             ],
-            "examples": [
-              "desc"
-            ],
             "type": "string"
           },
           "q": {
-            "anyOf": [
-              {
-                "maxLength": 100,
-                "minLength": 3,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "grain buyers"
-            ]
-          },
-          "series": {
-            "anyOf": [
-              {
-                "items": {
-                  "enum": [
-                    "general",
-                    "public",
-                    "public_act",
-                    "special_act",
-                    "private_and_special",
-                    "act",
-                    "acts",
-                    "law",
-                    "local",
-                    "municipal",
-                    "appropriation",
-                    "resolve",
-                    "resolves",
-                    "resolution",
-                    "resolution_chapter",
-                    "joint_resolution",
-                    "concurrent_resolution",
-                    "memorial",
-                    "initiated_bill",
-                    "constitutional_amendment",
-                    "private",
-                    "constitutional_resolution",
-                    "competing_measure_resolution",
-                    "resolution_act"
-                  ],
-                  "type": "string"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              [
-                "general"
-              ]
-            ]
+            "type": "string"
           },
           "session": {
-            "anyOf": [
-              {
-                "maxLength": 32,
-                "minLength": 1,
-                "pattern": "^[A-Za-z0-9._-]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "2025R"
-            ]
-          },
-          "textStatus": {
-            "anyOf": [
-              {
-                "enum": [
-                  "held",
-                  "withheld",
-                  "not_held",
-                  "pending"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "held"
-            ]
-          },
-          "updatedSince": {
-            "anyOf": [
-              {
-                "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "2026-10-01"
-            ],
-            "format": "date"
+            "type": "string"
           }
         },
         "required": [
@@ -4628,109 +2511,19 @@
       "inputSchema": {
         "properties": {
           "act": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "410"
-            ]
-          },
-          "actStatus": {
-            "anyOf": [
-              {
-                "enum": [
-                  "abolished",
-                  "deleted",
-                  "expired",
-                  "in_force",
-                  "inactive",
-                  "non_precedential",
-                  "not_funded",
-                  "not_yet_effective",
-                  "omitted",
-                  "proposed",
-                  "recodified",
-                  "recompiled",
-                  "rejected",
-                  "relocated",
-                  "removed",
-                  "renumbered",
-                  "repealed",
-                  "rescinded",
-                  "reserved",
-                  "revoked",
-                  "superseded",
-                  "terminated",
-                  "transferred",
-                  "unconstitutional",
-                  "vacant",
-                  "vacated",
-                  "vetoed",
-                  "withdrawn"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
+            "type": "string"
           },
           "agency": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "144"
-            ]
+            "type": "string"
           },
           "article": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "Article III"
-            ]
+            "type": "string"
           },
           "chapter": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "21"
-            ]
+            "type": "string"
           },
           "code": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "tx_pe"
-            ]
+            "type": "string"
           },
           "corpusType": {
             "enum": [
@@ -4743,218 +2536,49 @@
               "STATE_CONSTITUTION",
               "FEDERAL_RULES"
             ],
-            "examples": [
-              "USC"
-            ],
             "type": "string"
           },
           "cursor": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
+            "type": "string"
           },
           "division": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "A"
-            ]
+            "type": "string"
           },
           "excludeRepealed": {
-            "default": false,
             "type": "boolean"
           },
           "part": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "240"
-            ]
+            "type": "string"
           },
           "program": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "0001"
-            ]
+            "type": "string"
           },
           "state": {
-            "anyOf": [
-              {
-                "enum": [
-                  "al",
-                  "ak",
-                  "as",
-                  "az",
-                  "ar",
-                  "ca",
-                  "co",
-                  "ct",
-                  "de",
-                  "dc",
-                  "fl",
-                  "ga",
-                  "gu",
-                  "hi",
-                  "id",
-                  "il",
-                  "in",
-                  "ia",
-                  "ks",
-                  "ky",
-                  "la",
-                  "me",
-                  "md",
-                  "ma",
-                  "mi",
-                  "mn",
-                  "ms",
-                  "mo",
-                  "mt",
-                  "ne",
-                  "nv",
-                  "nh",
-                  "nj",
-                  "nm",
-                  "ny",
-                  "nc",
-                  "nd",
-                  "mp",
-                  "oh",
-                  "ok",
-                  "or",
-                  "pa",
-                  "pr",
-                  "ri",
-                  "sc",
-                  "sd",
-                  "tn",
-                  "tx",
-                  "ut",
-                  "vt",
-                  "vi",
-                  "va",
-                  "wa",
-                  "wv",
-                  "wi",
-                  "wy"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "tx"
-            ]
+            "type": "string"
           },
           "subchapter": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "II"
-            ]
+            "type": "string"
           },
           "subdivision": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "1"
-            ]
+            "type": "string"
           },
           "subjectGroup": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "Rules of General Application"
-            ]
+            "type": "string"
           },
           "subpart": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "A"
-            ]
+            "type": "string"
           },
           "subtitle": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "A"
-            ]
+            "type": "string"
           },
           "title": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "5"
-            ]
+            "type": "string"
           },
           "titleNumber": {
             "anyOf": [
               {
-                "maximum": 9999.0,
-                "minimum": 1.0,
+                "maximum": 9999,
+                "minimum": 1,
                 "type": "integer"
               },
               {
@@ -4963,27 +2587,11 @@
                   "18a"
                 ],
                 "type": "string"
-              },
-              {
-                "type": "null"
               }
-            ],
-            "examples": [
-              42
             ]
           },
           "umbrella": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "10"
-            ]
+            "type": "string"
           }
         },
         "required": [
@@ -4994,1188 +2602,244 @@
       "method": "GET",
       "path": "/api/v1/us/statutes/divisions"
     },
-    "list_statutes_coverage": {
-      "inputSchema": {
-        "properties": {
-          "state": {
-            "anyOf": [
-              {
-                "enum": [
-                  "federal",
-                  "al",
-                  "ak",
-                  "as",
-                  "az",
-                  "ar",
-                  "ca",
-                  "co",
-                  "ct",
-                  "de",
-                  "dc",
-                  "fl",
-                  "ga",
-                  "gu",
-                  "hi",
-                  "id",
-                  "il",
-                  "in",
-                  "ia",
-                  "ks",
-                  "ky",
-                  "la",
-                  "me",
-                  "md",
-                  "ma",
-                  "mi",
-                  "mn",
-                  "ms",
-                  "mo",
-                  "mt",
-                  "ne",
-                  "nv",
-                  "nh",
-                  "nj",
-                  "nm",
-                  "ny",
-                  "nc",
-                  "nd",
-                  "mp",
-                  "oh",
-                  "ok",
-                  "or",
-                  "pa",
-                  "pr",
-                  "ri",
-                  "sc",
-                  "sd",
-                  "tn",
-                  "tx",
-                  "ut",
-                  "vt",
-                  "vi",
-                  "va",
-                  "wa",
-                  "wv",
-                  "wi",
-                  "wy"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "ca"
-            ]
-          }
-        },
-        "required": [],
-        "type": "object"
-      },
-      "method": "GET",
-      "path": "/api/v1/us/statutes/coverage"
-    },
-    "list_us_cases": {
-      "inputSchema": {
-        "properties": {
-          "courtId": {
-            "anyOf": [
-              {
-                "items": {
-                  "pattern": "^US_[A-Z0-9_]{2,40}$",
-                  "type": "string"
-                },
-                "maxItems": 50,
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              [
-                "US_FED_CA9",
-                "US_FED_CA2"
-              ]
-            ]
-          },
-          "cursor": {
-            "anyOf": [
-              {
-                "maxLength": 300,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "MjAyNi0xMS0wMVQwMDowMDowMCswMDowMHxVU0NBU0VfM0Y5QTJCMUM0RDVFNkY3MDgxOTI"
-            ]
-          },
-          "dateFrom": {
-            "anyOf": [
-              {
-                "format": "date",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "2020-01-01"
-            ]
-          },
-          "dateTo": {
-            "anyOf": [
-              {
-                "format": "date",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "2024-12-31"
-            ]
-          },
-          "judgeId": {
-            "anyOf": [
-              {
-                "pattern": "^USJDG_[0-9A-F]{20}$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "USJDG_3F9A2B1C4D5E6F708192"
-            ]
-          },
-          "judgeRole": {
-            "default": "any",
-            "enum": [
-              "any",
-              "authored",
-              "panel"
-            ],
-            "examples": [
-              "authored"
-            ],
-            "type": "string"
-          },
-          "limit": {
-            "default": 20,
-            "examples": [
-              10
-            ],
-            "maximum": 100.0,
-            "minimum": 1.0,
-            "type": "integer"
-          },
-          "publicationStatus": {
-            "anyOf": [
-              {
-                "items": {
-                  "enum": [
-                    "published",
-                    "unpublished",
-                    "unknown",
-                    "errata",
-                    "separate",
-                    "in_chambers",
-                    "relating_to"
-                  ],
-                  "type": "string"
-                },
-                "maxItems": 7,
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              [
-                "published"
-              ]
-            ]
-          },
-          "sort": {
-            "default": "decision_date",
-            "enum": [
-              "decision_date",
-              "decision_date_asc"
-            ],
-            "examples": [
-              "decision_date_asc"
-            ],
-            "type": "string"
-          },
-          "state": {
-            "anyOf": [
-              {
-                "pattern": "^[A-Z]{2}$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "CA"
-            ]
-          }
-        },
-        "required": [],
-        "type": "object"
-      },
-      "method": "GET",
-      "path": "/api/v1/us/cases/list"
-    },
     "list_us_courts": {
       "inputSchema": {
         "properties": {
           "include": {
-            "anyOf": [
-              {
-                "enum": [
-                  "coverage",
-                  "coverage.years"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
+            "enum": [
+              "coverage",
+              "coverage.years"
             ],
-            "examples": [
-              "coverage"
-            ]
-          },
-          "isActive": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              true
-            ]
+            "type": "string"
           },
           "level": {
-            "anyOf": [
-              {
-                "enum": [
-                  "supreme",
-                  "appellate",
-                  "trial",
-                  "bankruptcy",
-                  "bankruptcy_appellate",
-                  "special",
-                  "attorney_general",
-                  "agency",
-                  "other"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
+            "enum": [
+              "supreme",
+              "appellate",
+              "trial",
+              "bankruptcy",
+              "bankruptcy_appellate",
+              "special",
+              "attorney_general",
+              "agency",
+              "other"
             ],
-            "examples": [
-              "appellate"
-            ]
+            "type": "string"
           },
           "limit": {
             "default": 20,
-            "examples": [
-              10
-            ],
-            "maximum": 100.0,
-            "minimum": 1.0,
+            "maximum": 100,
             "type": "integer"
           },
           "offset": {
-            "default": 0,
-            "examples": [
-              20
-            ],
-            "maximum": 10000.0,
-            "minimum": 0.0,
             "type": "integer"
           },
           "q": {
-            "anyOf": [
-              {
-                "maxLength": 100,
-                "minLength": 2,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "ninth"
-            ]
+            "type": "string"
           },
           "state": {
-            "anyOf": [
-              {
-                "pattern": "^[A-Z]{2}$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "CA"
-            ]
-          },
-          "system": {
-            "anyOf": [
-              {
-                "enum": [
-                  "federal",
-                  "state",
-                  "territorial",
-                  "tribal",
-                  "military"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "federal"
-            ]
+            "type": "string"
           }
         },
-        "required": [],
         "type": "object"
       },
       "method": "GET",
       "path": "/api/v1/us/courts"
     },
-    "list_us_dockets": {
+    "search_legislative_history": {
       "inputSchema": {
-        "properties": {
-          "appealFromCourtId": {
-            "anyOf": [
-              {
-                "pattern": "^US_[A-Z0-9_]{2,40}$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "US_FED_CA9"
-            ]
-          },
-          "assignedJudgeId": {
-            "anyOf": [
-              {
-                "pattern": "^USJDG_[0-9A-F]{20}$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "USJDG_3F9A2B1C4D5E6F708192"
-            ]
-          },
-          "cause": {
-            "anyOf": [
-              {
-                "maxLength": 100,
-                "minLength": 3,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "42:1983"
-            ]
-          },
-          "courtId": {
-            "anyOf": [
-              {
-                "pattern": "^US_[A-Z0-9_]{2,40}$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "US_FED_CA9"
-            ]
-          },
-          "dateFrom": {
-            "anyOf": [
-              {
-                "format": "date",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "2020-01-01"
-            ]
-          },
-          "dateTo": {
-            "anyOf": [
-              {
-                "format": "date",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "2024-12-31"
-            ]
-          },
-          "docketNumber": {
-            "anyOf": [
-              {
-                "maxLength": 60,
-                "minLength": 2,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "22-1234"
-            ]
-          },
-          "jurisdictionBasis": {
-            "anyOf": [
-              {
-                "enum": [
-                  "federal_question",
-                  "diversity",
-                  "us_government_plaintiff",
-                  "us_government_defendant",
-                  "other"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "federal_question"
-            ]
-          },
-          "limit": {
-            "default": 20,
-            "examples": [
-              10
-            ],
-            "maximum": 100.0,
-            "minimum": 1.0,
-            "type": "integer"
-          },
-          "name": {
-            "anyOf": [
-              {
-                "maxLength": 200,
-                "minLength": 3,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "Acme"
-            ]
-          },
-          "natureOfSuit": {
-            "anyOf": [
-              {
-                "maxLength": 100,
-                "minLength": 2,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "civil rights"
-            ]
-          },
-          "offset": {
-            "default": 0,
-            "examples": [
-              20
-            ],
-            "maximum": 10000.0,
-            "minimum": 0.0,
-            "type": "integer"
-          },
-          "sort": {
-            "default": "filed_desc",
-            "enum": [
-              "filed_desc",
-              "filed_asc"
-            ],
-            "examples": [
-              "filed_asc"
-            ],
-            "type": "string"
-          },
-          "terminated": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              true
-            ]
-          },
-          "terminatedFrom": {
-            "anyOf": [
-              {
-                "format": "date",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "2020-01-01"
-            ]
-          },
-          "terminatedTo": {
-            "anyOf": [
-              {
-                "format": "date",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "2024-12-31"
-            ]
-          }
-        },
-        "required": [],
-        "type": "object"
-      },
-      "method": "GET",
-      "path": "/api/v1/us/dockets/list"
-    },
-    "list_us_judges": {
-      "inputSchema": {
-        "properties": {
-          "active": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              true
-            ]
-          },
-          "courtId": {
-            "anyOf": [
-              {
-                "pattern": "^US_[A-Z0-9_]{2,40}$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "US_FED_CA9"
-            ]
-          },
-          "limit": {
-            "default": 20,
-            "examples": [
-              10
-            ],
-            "maximum": 100.0,
-            "minimum": 1.0,
-            "type": "integer"
-          },
-          "name": {
-            "anyOf": [
-              {
-                "maxLength": 100,
-                "minLength": 2,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "Sotomayor"
-            ]
-          },
-          "offset": {
-            "default": 0,
-            "examples": [
-              20
-            ],
-            "maximum": 10000.0,
-            "minimum": 0.0,
-            "type": "integer"
-          }
-        },
-        "required": [],
-        "type": "object"
-      },
-      "method": "GET",
-      "path": "/api/v1/us/judges"
-    },
-    "resolve_case_citations": {
-      "inputSchema": {
-        "properties": {
-          "citations": {
-            "anyOf": [
-              {
+        "$defs": {
+          "References": {
+            "additionalProperties": false,
+            "properties": {
+              "bill": {
                 "items": {
-                  "maxLength": 200,
-                  "minLength": 1,
                   "type": "string"
                 },
-                "maxItems": 100,
-                "minItems": 1,
                 "type": "array"
               },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              [
-                "410 U.S. 113"
-              ]
-            ]
-          },
-          "text": {
-            "anyOf": [
-              {
-                "maxLength": 200000,
-                "minLength": 1,
-                "type": "string"
+              "cfr": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
               },
-              {
-                "type": "null"
+              "publicLaw": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "usc": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
               }
-            ],
-            "examples": [
-              "See Roe v. Wade, 410 U.S. 113, 120 (1973). Id. at 125."
-            ]
+            },
+            "type": "object"
           }
         },
-        "required": [],
-        "type": "object"
-      },
-      "method": "POST",
-      "path": "/api/v1/us/cases/resolve"
-    },
-    "resolve_statute_citation": {
-      "inputSchema": {
         "properties": {
-          "cite": {
-            "examples": [
-              "42 U.S.C. 1983"
+          "chamber": {
+            "enum": [
+              "house",
+              "senate",
+              "joint"
             ],
-            "maxLength": 200,
-            "minLength": 2,
             "type": "string"
           },
-          "corpusType": {
-            "anyOf": [
-              {
-                "enum": [
-                  "CONSTITUTION",
-                  "FEDERAL_BILL",
-                  "REGULATION",
-                  "STATE",
-                  "STATE_CONSTITUTION",
-                  "STATE_RULES",
-                  "US_TREATY"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "REGULATION"
-            ]
+          "committee": {
+            "type": "string"
           },
-          "state": {
-            "anyOf": [
-              {
-                "enum": [
-                  "federal",
-                  "al",
-                  "ak",
-                  "as",
-                  "az",
-                  "ar",
-                  "ca",
-                  "co",
-                  "ct",
-                  "de",
-                  "dc",
-                  "fl",
-                  "ga",
-                  "gu",
-                  "hi",
-                  "id",
-                  "il",
-                  "in",
-                  "ia",
-                  "ks",
-                  "ky",
-                  "la",
-                  "me",
-                  "md",
-                  "ma",
-                  "mi",
-                  "mn",
-                  "ms",
-                  "mo",
-                  "mt",
-                  "ne",
-                  "nv",
-                  "nh",
-                  "nj",
-                  "nm",
-                  "ny",
-                  "nc",
-                  "nd",
-                  "mp",
-                  "oh",
-                  "ok",
-                  "or",
-                  "pa",
-                  "pr",
-                  "ri",
-                  "sc",
-                  "sd",
-                  "tn",
-                  "tx",
-                  "ut",
-                  "vt",
-                  "vi",
-                  "va",
-                  "wa",
-                  "wv",
-                  "wi",
-                  "wy"
-                ],
-                "maxLength": 64,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "tx"
-            ]
-          }
-        },
-        "required": [
-          "cite"
-        ],
-        "type": "object"
-      },
-      "method": "GET",
-      "path": "/api/v1/us/statutes/resolve"
-    },
-    "resolve_statute_citations_batch": {
-      "inputSchema": {
-        "properties": {
-          "citations": {
-            "examples": [
-              [
-                "42 U.S.C. 1983",
-                "16 C.F.R. 444.1",
-                "Cal. Civ. Code 1950.5"
-              ]
-            ],
+          "congress": {
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 40,
+            "type": "array"
+          },
+          "cursor": {
+            "type": "string"
+          },
+          "dateFrom": {
+            "type": "string"
+          },
+          "dateTo": {
+            "type": "string"
+          },
+          "docTypes": {
             "items": {
               "type": "string"
             },
-            "maxItems": 50,
-            "minItems": 1,
+            "maxItems": 20,
             "type": "array"
           },
-          "corpusType": {
-            "anyOf": [
-              {
-                "enum": [
-                  "CONSTITUTION",
-                  "FEDERAL_BILL",
-                  "REGULATION",
-                  "STATE",
-                  "STATE_CONSTITUTION",
-                  "STATE_RULES",
-                  "US_TREATY"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "REGULATION"
-            ]
+          "limit": {
+            "default": 20,
+            "maximum": 50,
+            "type": "integer"
+          },
+          "query": {
+            "type": "string"
+          },
+          "references": {
+            "$ref": "#/$defs/References"
+          },
+          "sources": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20,
+            "type": "array"
           },
           "state": {
-            "anyOf": [
-              {
-                "enum": [
-                  "federal",
-                  "al",
-                  "ak",
-                  "as",
-                  "az",
-                  "ar",
-                  "ca",
-                  "co",
-                  "ct",
-                  "de",
-                  "dc",
-                  "fl",
-                  "ga",
-                  "gu",
-                  "hi",
-                  "id",
-                  "il",
-                  "in",
-                  "ia",
-                  "ks",
-                  "ky",
-                  "la",
-                  "me",
-                  "md",
-                  "ma",
-                  "mi",
-                  "mn",
-                  "ms",
-                  "mo",
-                  "mt",
-                  "ne",
-                  "nv",
-                  "nh",
-                  "nj",
-                  "nm",
-                  "ny",
-                  "nc",
-                  "nd",
-                  "mp",
-                  "oh",
-                  "ok",
-                  "or",
-                  "pa",
-                  "pr",
-                  "ri",
-                  "sc",
-                  "sd",
-                  "tn",
-                  "tx",
-                  "ut",
-                  "vt",
-                  "vi",
-                  "va",
-                  "wa",
-                  "wv",
-                  "wi",
-                  "wy"
-                ],
-                "maxLength": 64,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "ca"
-            ]
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 60,
+            "type": "array"
           }
         },
-        "required": [
-          "citations"
-        ],
         "type": "object"
       },
       "method": "POST",
-      "path": "/api/v1/us/statutes/resolve"
+      "path": "/api/v1/us/legislative-history/search"
+    },
+    "search_local_law": {
+      "inputSchema": {
+        "properties": {
+          "citesStatute": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "code": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "cursor": {
+            "type": "string"
+          },
+          "kind": {
+            "items": {
+              "enum": [
+                "code",
+                "charter",
+                "local_law",
+                "zoning",
+                "rules",
+                "private_act",
+                "other"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "limit": {
+            "default": 10,
+            "maximum": 50,
+            "type": "integer"
+          },
+          "matchType": {
+            "default": "all",
+            "enum": [
+              "any",
+              "all",
+              "phrase",
+              "boolean"
+            ],
+            "type": "string"
+          },
+          "place": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "query": {
+            "type": "string"
+          },
+          "state": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "method": "POST",
+      "path": "/api/v1/us/local-law/search"
     },
     "search_session_laws": {
       "inputSchema": {
         "properties": {
           "approvedFrom": {
-            "anyOf": [
-              {
-                "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "2025-03-01"
-            ],
-            "format": "date"
+            "type": "string"
           },
           "approvedTo": {
-            "anyOf": [
-              {
-                "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "2025-06-30"
-            ],
-            "format": "date"
+            "type": "string"
           },
-          "includeUnverified": {
-            "default": false,
-            "examples": [
-              true
-            ],
-            "type": "boolean"
-          },
-          "instrumentType": {
-            "anyOf": [
-              {
-                "items": {
-                  "enum": [
-                    "act",
-                    "joint_resolution",
-                    "concurrent_resolution",
-                    "resolution",
-                    "resolve",
-                    "memorial",
-                    "other"
-                  ],
-                  "type": "string"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              [
-                "act",
-                "joint_resolution"
-              ]
-            ]
+          "cursor": {
+            "type": "string"
           },
           "jurisdiction": {
-            "anyOf": [
-              {
-                "enum": [
-                  "al",
-                  "ak",
-                  "as",
-                  "az",
-                  "ar",
-                  "ca",
-                  "co",
-                  "ct",
-                  "de",
-                  "dc",
-                  "fl",
-                  "ga",
-                  "gu",
-                  "hi",
-                  "id",
-                  "il",
-                  "in",
-                  "ia",
-                  "ks",
-                  "ky",
-                  "la",
-                  "me",
-                  "md",
-                  "ma",
-                  "mi",
-                  "mn",
-                  "ms",
-                  "mo",
-                  "mt",
-                  "ne",
-                  "nv",
-                  "nh",
-                  "nj",
-                  "nm",
-                  "ny",
-                  "nc",
-                  "nd",
-                  "mp",
-                  "oh",
-                  "ok",
-                  "or",
-                  "pa",
-                  "pr",
-                  "ri",
-                  "sc",
-                  "sd",
-                  "tn",
-                  "tx",
-                  "ut",
-                  "vt",
-                  "vi",
-                  "va",
-                  "wa",
-                  "wv",
-                  "wi",
-                  "wy"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "al"
-            ]
+            "type": "string"
           },
           "limit": {
             "default": 10,
-            "examples": [
-              5
-            ],
-            "maximum": 25.0,
-            "minimum": 1.0,
-            "type": "integer"
-          },
-          "offset": {
-            "default": 0,
-            "examples": [
-              5
-            ],
-            "maximum": 59.0,
-            "minimum": 0.0,
+            "maximum": 25,
             "type": "integer"
           },
           "query": {
-            "examples": [
-              "can the sheriff pay with a debit card"
-            ],
-            "maxLength": 300,
-            "minLength": 2,
             "type": "string"
           },
-          "series": {
-            "anyOf": [
-              {
-                "items": {
-                  "enum": [
-                    "general",
-                    "public",
-                    "public_act",
-                    "special_act",
-                    "private_and_special",
-                    "act",
-                    "acts",
-                    "law",
-                    "local",
-                    "municipal",
-                    "appropriation",
-                    "resolve",
-                    "resolves",
-                    "resolution",
-                    "resolution_chapter",
-                    "joint_resolution",
-                    "concurrent_resolution",
-                    "memorial",
-                    "initiated_bill",
-                    "constitutional_amendment",
-                    "private",
-                    "constitutional_resolution",
-                    "competing_measure_resolution",
-                    "resolution_act"
-                  ],
-                  "type": "string"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              [
-                "general"
-              ]
-            ]
-          },
           "session": {
-            "anyOf": [
-              {
-                "maxLength": 32,
-                "minLength": 1,
-                "pattern": "^[A-Za-z0-9._-]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "2025R"
-            ]
+            "type": "string"
           }
         },
         "required": [
@@ -6186,221 +2850,217 @@
       "method": "POST",
       "path": "/api/v1/us/session-laws/search"
     },
+    "search_state_registers": {
+      "inputSchema": {
+        "properties": {
+          "affectedRule": {
+            "type": "string"
+          },
+          "agency": {
+            "type": "string"
+          },
+          "commentDeadlineFrom": {
+            "type": "string"
+          },
+          "commentDeadlineTo": {
+            "type": "string"
+          },
+          "cursor": {
+            "type": "string"
+          },
+          "issueDateFrom": {
+            "type": "string"
+          },
+          "issueDateTo": {
+            "type": "string"
+          },
+          "limit": {
+            "default": 20,
+            "maximum": 100,
+            "type": "integer"
+          },
+          "noticeType": {
+            "type": "string"
+          },
+          "query": {
+            "type": "string"
+          },
+          "ruleAction": {
+            "enum": [
+              "proposed",
+              "adopted",
+              "emergency",
+              "withdrawn",
+              "notice",
+              "executive_order",
+              "other"
+            ],
+            "type": "string"
+          },
+          "state": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "method": "POST",
+      "path": "/api/v1/us/registers/search"
+    },
+    "search_us_bills": {
+      "inputSchema": {
+        "properties": {
+          "actionFrom": {
+            "type": "string"
+          },
+          "actionTo": {
+            "type": "string"
+          },
+          "billType": {
+            "type": "string"
+          },
+          "chamber": {
+            "enum": [
+              "upper",
+              "lower",
+              "joint",
+              "council",
+              "people",
+              "unknown"
+            ],
+            "type": "string"
+          },
+          "codeCite": {
+            "type": "string"
+          },
+          "cursor": {
+            "type": "string"
+          },
+          "limit": {
+            "default": 10,
+            "maximum": 50,
+            "type": "integer"
+          },
+          "query": {
+            "type": "string"
+          },
+          "session": {
+            "type": "string"
+          },
+          "sponsor": {
+            "type": "string"
+          },
+          "state": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "status": {
+            "items": {
+              "enum": [
+                "prefiled",
+                "introduced",
+                "in_committee",
+                "reported",
+                "passed_one_chamber",
+                "passed_both_chambers",
+                "enrolled",
+                "presented",
+                "vetoed",
+                "veto_overridden",
+                "enacted",
+                "adopted",
+                "failed",
+                "withdrawn",
+                "died",
+                "unknown"
+              ],
+              "type": "string"
+            },
+            "maxItems": 16,
+            "type": "array"
+          },
+          "subject": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "type": "object"
+      },
+      "method": "POST",
+      "path": "/api/v1/us/bills/search"
+    },
     "search_us_cases": {
       "inputSchema": {
         "properties": {
           "caseName": {
-            "anyOf": [
-              {
-                "maxLength": 200,
-                "minLength": 3,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "Miranda"
-            ]
+            "type": "string"
           },
           "courtIds": {
-            "anyOf": [
-              {
-                "items": {
-                  "pattern": "^US_[A-Z0-9_]{2,40}$",
-                  "type": "string"
-                },
-                "maxItems": 50,
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              [
-                "US_FED_SCOTUS"
-              ]
-            ]
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50,
+            "type": "array"
           },
           "courtLevel": {
-            "anyOf": [
-              {
-                "enum": [
-                  "supreme",
-                  "appellate",
-                  "trial",
-                  "bankruptcy",
-                  "bankruptcy_appellate",
-                  "special",
-                  "attorney_general",
-                  "agency",
-                  "other"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
+            "enum": [
+              "supreme",
+              "appellate",
+              "trial",
+              "bankruptcy",
+              "bankruptcy_appellate",
+              "special",
+              "attorney_general",
+              "agency",
+              "other"
             ],
-            "examples": [
-              "appellate"
-            ]
+            "type": "string"
           },
-          "courtSystem": {
-            "anyOf": [
-              {
-                "enum": [
-                  "federal",
-                  "state",
-                  "territorial",
-                  "tribal",
-                  "military"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "federal"
-            ]
+          "cursor": {
+            "type": "string"
           },
           "dateFrom": {
-            "anyOf": [
-              {
-                "format": "date",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "1990-01-01"
-            ]
+            "type": "string"
           },
           "dateTo": {
-            "anyOf": [
-              {
-                "format": "date",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "2020-12-31"
-            ]
-          },
-          "docketNumber": {
-            "anyOf": [
-              {
-                "maxLength": 200,
-                "minLength": 3,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "70-18"
-            ]
+            "type": "string"
           },
           "judgeId": {
-            "anyOf": [
-              {
-                "pattern": "^USJDG_[0-9A-F]{20}$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "USJDG_0123456789ABCDEF0123"
-            ]
+            "type": "string"
           },
           "limit": {
             "default": 20,
-            "examples": [
-              10
-            ],
-            "maximum": 100.0,
-            "minimum": 1.0,
+            "maximum": 100,
             "type": "integer"
           },
           "minCitedBy": {
-            "anyOf": [
-              {
-                "maximum": 1000000.0,
-                "minimum": 1.0,
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              10
-            ]
-          },
-          "offset": {
-            "default": 0,
-            "examples": [
-              20
-            ],
-            "maximum": 10000.0,
-            "minimum": 0.0,
-            "type": "integer"
-          },
-          "passages": {
-            "default": 1,
-            "examples": [
-              3
-            ],
-            "maximum": 3.0,
-            "minimum": 1.0,
+            "maximum": 1000000,
+            "minimum": 1,
             "type": "integer"
           },
           "publicationStatus": {
-            "anyOf": [
-              {
-                "items": {
-                  "enum": [
-                    "published",
-                    "unpublished",
-                    "unknown",
-                    "errata",
-                    "separate",
-                    "in_chambers",
-                    "relating_to"
-                  ],
-                  "type": "string"
-                },
-                "maxItems": 7,
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              [
-                "published"
-              ]
-            ]
+            "items": {
+              "enum": [
+                "published",
+                "unpublished",
+                "unknown",
+                "errata",
+                "separate",
+                "in_chambers",
+                "relating_to"
+              ],
+              "type": "string"
+            },
+            "maxItems": 7,
+            "type": "array"
           },
           "query": {
-            "examples": [
-              "qualified immunity excessive force"
-            ],
-            "maxLength": 1000,
-            "minLength": 1,
             "type": "string"
           },
           "sort": {
@@ -6411,24 +3071,10 @@
               "decision_date_asc",
               "cited_by"
             ],
-            "examples": [
-              "decision_date"
-            ],
             "type": "string"
           },
           "state": {
-            "anyOf": [
-              {
-                "pattern": "^[A-Z]{2}$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "CA"
-            ]
+            "type": "string"
           }
         },
         "required": [
@@ -6441,661 +3087,78 @@
     },
     "search_us_statutes": {
       "inputSchema": {
-        "$defs": {
-          "CorpusType": {
-            "enum": [
-              "USC",
-              "CFR",
-              "STATE",
-              "CONSTITUTION",
-              "FEDERAL_RULES",
-              "FEDERAL_LOCAL_RULES",
-              "STATE_CONSTITUTION",
-              "STATE_RULES",
-              "EXECUTIVE_ACTION",
-              "REGULATION",
-              "FEDERAL_REGISTER",
-              "FEDERAL_REGISTER_NOTICE",
-              "AGENCY_GUIDANCE",
-              "SENTENCING_GUIDELINES",
-              "US_TAX_TREATY",
-              "US_TREATY",
-              "STATE_AGENCY_GUIDANCE",
-              "STATE_AG_OPINION",
-              "STATE_REGISTER",
-              "SESSION_LAW",
-              "STATUTE_COMPILATION",
-              "AGENCY_ADJUDICATION",
-              "CFR_ANNUAL",
-              "USC_ANNUAL",
-              "FEDERAL_BILL",
-              "FEDERAL_RULES_ANNUAL",
-              "FEDERAL_RULES_PROPOSED",
-              "JURY_INSTRUCTION",
-              "ETHICS_OPINION",
-              "STATE_EXECUTIVE_ORDER",
-              "MUNICIPAL_CODE"
-            ],
-            "type": "string"
-          }
-        },
         "properties": {
           "actStatus": {
-            "anyOf": [
-              {
-                "enum": [
-                  "abolished",
-                  "deleted",
-                  "expired",
-                  "in_force",
-                  "inactive",
-                  "non_precedential",
-                  "not_funded",
-                  "not_yet_effective",
-                  "omitted",
-                  "proposed",
-                  "recodified",
-                  "recompiled",
-                  "rejected",
-                  "relocated",
-                  "removed",
-                  "renumbered",
-                  "repealed",
-                  "rescinded",
-                  "reserved",
-                  "revoked",
-                  "superseded",
-                  "terminated",
-                  "transferred",
-                  "unconstitutional",
-                  "vacant",
-                  "vacated",
-                  "vetoed",
-                  "withdrawn"
-                ],
-                "type": "string"
-              },
-              {
-                "items": {
-                  "enum": [
-                    "abolished",
-                    "deleted",
-                    "expired",
-                    "in_force",
-                    "inactive",
-                    "non_precedential",
-                    "not_funded",
-                    "not_yet_effective",
-                    "omitted",
-                    "proposed",
-                    "recodified",
-                    "recompiled",
-                    "rejected",
-                    "relocated",
-                    "removed",
-                    "renumbered",
-                    "repealed",
-                    "rescinded",
-                    "reserved",
-                    "revoked",
-                    "superseded",
-                    "terminated",
-                    "transferred",
-                    "unconstitutional",
-                    "vacant",
-                    "vacated",
-                    "vetoed",
-                    "withdrawn"
-                  ],
-                  "type": "string"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "repealed"
-            ]
-          },
-          "agency": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "environmental-protection-agency"
-            ]
-          },
-          "article": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "Amendment XIV"
-            ]
-          },
-          "changedSince": {
-            "anyOf": [
-              {
-                "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "2026-08-01"
-            ],
-            "format": "date"
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           },
           "chapter": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "21"
-            ]
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           },
           "code": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "tx_pe"
-            ]
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           },
           "corpusType": {
-            "anyOf": [
-              {
-                "$ref": "#/$defs/CorpusType"
-              },
-              {
-                "items": {
-                  "$ref": "#/$defs/CorpusType"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "CFR"
-            ]
-          },
-          "documentType": {
-            "anyOf": [
-              {
-                "enum": [
-                  "final",
-                  "proposed",
-                  "presidential"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "final"
-            ]
-          },
-          "excerptChars": {
-            "default": 500,
-            "maximum": 600.0,
-            "minimum": 100.0,
-            "type": "integer"
+            "items": {
+              "enum": [
+                "USC",
+                "CFR",
+                "STATE",
+                "CONSTITUTION",
+                "FEDERAL_RULES",
+                "FEDERAL_LOCAL_RULES",
+                "STATE_CONSTITUTION",
+                "STATE_RULES",
+                "EXECUTIVE_ACTION",
+                "REGULATION",
+                "FEDERAL_REGISTER",
+                "FEDERAL_REGISTER_NOTICE",
+                "AGENCY_GUIDANCE",
+                "SENTENCING_GUIDELINES",
+                "US_TAX_TREATY",
+                "US_TREATY",
+                "STATE_AGENCY_GUIDANCE",
+                "STATE_AG_OPINION",
+                "STATE_REGISTER",
+                "SESSION_LAW",
+                "STATUTE_COMPILATION",
+                "AGENCY_ADJUDICATION",
+                "CFR_ANNUAL",
+                "USC_ANNUAL",
+                "FEDERAL_BILL",
+                "FEDERAL_RULES_ANNUAL",
+                "FEDERAL_RULES_PROPOSED",
+                "JURY_INSTRUCTION",
+                "ETHICS_OPINION",
+                "STATE_EXECUTIVE_ORDER",
+                "MUNICIPAL_CODE",
+                "STATE_ETHICS_DISCIPLINE",
+                "STATE_PUC_ORDER",
+                "STATE_LICENSING_ACTION",
+                "MILITARY_JUSTICE",
+                "COURT_FORM",
+                "UNIFORM_ACT",
+                "TRIBAL_CODE",
+                "JUDGE_PROCEDURES"
+              ],
+              "type": "string"
+            },
+            "type": "array"
           },
           "excludeRepealed": {
-            "default": false,
-            "examples": [
-              true
-            ],
             "type": "boolean"
-          },
-          "fields": {
-            "anyOf": [
-              {
-                "items": {
-                  "enum": [
-                    "abstract",
-                    "actId",
-                    "actStatus",
-                    "action",
-                    "adoptedAfterCurrentThrough",
-                    "adoptingCitations",
-                    "agencies",
-                    "agencySlugs",
-                    "alternateCitations",
-                    "amendmentHistory",
-                    "amendmentHistoryNote",
-                    "amendmentNote",
-                    "amendmentYears",
-                    "amendmentsCount",
-                    "articleName",
-                    "articleNumber",
-                    "audience",
-                    "body",
-                    "bodyLayout",
-                    "bodyNote",
-                    "bodyServedNote",
-                    "bodyUnavailable",
-                    "bodyUnavailableReason",
-                    "breadcrumb",
-                    "caseName",
-                    "chapter",
-                    "chapterName",
-                    "citation",
-                    "citationNote",
-                    "citationShort",
-                    "committeeNote",
-                    "corpusType",
-                    "court",
-                    "crossReferencesCfr",
-                    "crossReferencesCfrChecked",
-                    "crossReferencesUsc",
-                    "currencyNote",
-                    "currencyYear",
-                    "currentThrough",
-                    "datesText",
-                    "displayLabel",
-                    "displayPath",
-                    "documentNumber",
-                    "documentSubtype",
-                    "documentTypeLabel",
-                    "docxUrl",
-                    "edition",
-                    "effectiveDate",
-                    "effectiveDateRaw",
-                    "excerpt",
-                    "executiveOrderNumber",
-                    "expirationDate",
-                    "expirationDateRaw",
-                    "externalUrl",
-                    "federalRegisterCitations",
-                    "fieldAbsenceNote",
-                    "forum",
-                    "frCommentsCloseOn",
-                    "frCorrectionOf",
-                    "frCorrections",
-                    "frDocketIds",
-                    "frEffectiveOn",
-                    "frEndPage",
-                    "frRegulationIdNumbers",
-                    "frRegulationsDotGovUrl",
-                    "frRelatedDocuments",
-                    "frRelatedDocumentsNote",
-                    "frSignificant",
-                    "frStartPage",
-                    "frVolume",
-                    "goodLawBasis",
-                    "goodLawStatus",
-                    "govInfoHtmlUrl",
-                    "govInfoPdfUrl",
-                    "granuleId",
-                    "history",
-                    "historyEffectiveDate",
-                    "htmlUrl",
-                    "implementingRegulations",
-                    "instrumentNumberSource",
-                    "issueDate",
-                    "issueDateRaw",
-                    "issuingAgency",
-                    "languageCode",
-                    "lastAmendedDate",
-                    "lastAmendedDateRaw",
-                    "lastAmendedYear",
-                    "lawImplemented",
-                    "matchContexts",
-                    "matchNoteYear",
-                    "matchSegment",
-                    "originalEnactmentDate",
-                    "originalEnactmentDateRaw",
-                    "packageId",
-                    "parent",
-                    "part",
-                    "partName",
-                    "pdfUrl",
-                    "pendingAdoptions",
-                    "pendingAmendments",
-                    "popularName",
-                    "president",
-                    "priorEffectiveDates",
-                    "priorEffectiveDatesRaw",
-                    "proclamationNumber",
-                    "program",
-                    "publicLawCites",
-                    "publicLaws",
-                    "publicationDate",
-                    "publicationDateRaw",
-                    "publisherKey",
-                    "referencedShortTitles",
-                    "relatedCitations",
-                    "relatedDocuments",
-                    "releaseDate",
-                    "releaseDateRaw",
-                    "relevanceScore",
-                    "renumberedTo",
-                    "renumberedToLabel",
-                    "requesters",
-                    "rescindedOn",
-                    "rescindedOnRaw",
-                    "responseBounds",
-                    "reviewDate",
-                    "reviewDateRaw",
-                    "ruleSet",
-                    "ruleSetCode",
-                    "sectionNumber",
-                    "sectionTitle",
-                    "settlementAmount",
-                    "signingDate",
-                    "signingDateRaw",
-                    "source",
-                    "sourceCharEnd",
-                    "sourceCharStart",
-                    "sourceCredit",
-                    "sourceNote",
-                    "sourcePageEnd",
-                    "sourcePageStart",
-                    "sourceUrl",
-                    "sourceUrlNote",
-                    "state",
-                    "stateHtmlUrl",
-                    "statutoryAuthority",
-                    "subchapter",
-                    "subchapterName",
-                    "subject",
-                    "subjectNumber",
-                    "subpart",
-                    "subpartName",
-                    "subtitle",
-                    "subtitleName",
-                    "supersededBy",
-                    "supersedes",
-                    "supersessionActions",
-                    "textUrl",
-                    "title",
-                    "titleName",
-                    "titleNumber",
-                    "topLevelTitle",
-                    "topics",
-                    "transferredTo",
-                    "transferredToLabel",
-                    "versionId",
-                    "volume",
-                    "wordCount",
-                    "xmlUrl",
-                    "year"
-                  ],
-                  "type": "string"
-                },
-                "type": "array",
-                "uniqueItems": true
-              },
-              {
-                "items": {
-                  "enum": [
-                    "abstract",
-                    "actId",
-                    "actStatus",
-                    "action",
-                    "adoptedAfterCurrentThrough",
-                    "adoptingCitations",
-                    "agencies",
-                    "agencySlugs",
-                    "alternateCitations",
-                    "amendmentHistory",
-                    "amendmentHistoryNote",
-                    "amendmentNote",
-                    "amendmentYears",
-                    "amendmentsCount",
-                    "articleName",
-                    "articleNumber",
-                    "audience",
-                    "body",
-                    "bodyLayout",
-                    "bodyNote",
-                    "bodyServedNote",
-                    "bodyUnavailable",
-                    "bodyUnavailableReason",
-                    "breadcrumb",
-                    "caseName",
-                    "chapter",
-                    "chapterName",
-                    "citation",
-                    "citationNote",
-                    "citationShort",
-                    "committeeNote",
-                    "corpusType",
-                    "court",
-                    "crossReferencesCfr",
-                    "crossReferencesCfrChecked",
-                    "crossReferencesUsc",
-                    "currencyNote",
-                    "currencyYear",
-                    "currentThrough",
-                    "datesText",
-                    "displayLabel",
-                    "displayPath",
-                    "documentNumber",
-                    "documentSubtype",
-                    "documentTypeLabel",
-                    "docxUrl",
-                    "edition",
-                    "effectiveDate",
-                    "effectiveDateRaw",
-                    "excerpt",
-                    "executiveOrderNumber",
-                    "expirationDate",
-                    "expirationDateRaw",
-                    "externalUrl",
-                    "federalRegisterCitations",
-                    "fieldAbsenceNote",
-                    "forum",
-                    "frCommentsCloseOn",
-                    "frCorrectionOf",
-                    "frCorrections",
-                    "frDocketIds",
-                    "frEffectiveOn",
-                    "frEndPage",
-                    "frRegulationIdNumbers",
-                    "frRegulationsDotGovUrl",
-                    "frRelatedDocuments",
-                    "frRelatedDocumentsNote",
-                    "frSignificant",
-                    "frStartPage",
-                    "frVolume",
-                    "goodLawBasis",
-                    "goodLawStatus",
-                    "govInfoHtmlUrl",
-                    "govInfoPdfUrl",
-                    "granuleId",
-                    "history",
-                    "historyEffectiveDate",
-                    "htmlUrl",
-                    "implementingRegulations",
-                    "instrumentNumberSource",
-                    "issueDate",
-                    "issueDateRaw",
-                    "issuingAgency",
-                    "languageCode",
-                    "lastAmendedDate",
-                    "lastAmendedDateRaw",
-                    "lastAmendedYear",
-                    "lawImplemented",
-                    "matchContexts",
-                    "matchNoteYear",
-                    "matchSegment",
-                    "originalEnactmentDate",
-                    "originalEnactmentDateRaw",
-                    "packageId",
-                    "parent",
-                    "part",
-                    "partName",
-                    "pdfUrl",
-                    "pendingAdoptions",
-                    "pendingAmendments",
-                    "popularName",
-                    "president",
-                    "priorEffectiveDates",
-                    "priorEffectiveDatesRaw",
-                    "proclamationNumber",
-                    "program",
-                    "publicLawCites",
-                    "publicLaws",
-                    "publicationDate",
-                    "publicationDateRaw",
-                    "publisherKey",
-                    "referencedShortTitles",
-                    "relatedCitations",
-                    "relatedDocuments",
-                    "releaseDate",
-                    "releaseDateRaw",
-                    "relevanceScore",
-                    "renumberedTo",
-                    "renumberedToLabel",
-                    "requesters",
-                    "rescindedOn",
-                    "rescindedOnRaw",
-                    "responseBounds",
-                    "reviewDate",
-                    "reviewDateRaw",
-                    "ruleSet",
-                    "ruleSetCode",
-                    "sectionNumber",
-                    "sectionTitle",
-                    "settlementAmount",
-                    "signingDate",
-                    "signingDateRaw",
-                    "source",
-                    "sourceCharEnd",
-                    "sourceCharStart",
-                    "sourceCredit",
-                    "sourceNote",
-                    "sourcePageEnd",
-                    "sourcePageStart",
-                    "sourceUrl",
-                    "sourceUrlNote",
-                    "state",
-                    "stateHtmlUrl",
-                    "statutoryAuthority",
-                    "subchapter",
-                    "subchapterName",
-                    "subject",
-                    "subjectNumber",
-                    "subpart",
-                    "subpartName",
-                    "subtitle",
-                    "subtitleName",
-                    "supersededBy",
-                    "supersedes",
-                    "supersessionActions",
-                    "textUrl",
-                    "title",
-                    "titleName",
-                    "titleNumber",
-                    "topLevelTitle",
-                    "topics",
-                    "transferredTo",
-                    "transferredToLabel",
-                    "versionId",
-                    "volume",
-                    "wordCount",
-                    "xmlUrl",
-                    "year"
-                  ],
-                  "type": "string"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              [
-                "title",
-                "excerpt",
-                "state"
-              ]
-            ]
-          },
-          "includeBody": {
-            "default": false,
-            "examples": [
-              true
-            ],
-            "type": "boolean"
-          },
-          "includePinpoint": {
-            "default": false,
-            "examples": [
-              true
-            ],
-            "type": "boolean"
-          },
-          "layout": {
-            "default": "reflowed",
-            "enum": [
-              "reflowed",
-              "source"
-            ],
-            "examples": [
-              "source"
-            ],
-            "type": "string"
           },
           "limit": {
             "default": 10,
-            "maximum": 50.0,
-            "minimum": 1.0,
+            "maximum": 50,
             "type": "integer"
           },
           "matchType": {
@@ -7106,439 +3169,41 @@
               "phrase",
               "boolean"
             ],
-            "examples": [
-              "phrase"
-            ],
             "type": "string"
           },
           "offset": {
-            "default": 0,
             "maximum": 10000.0,
             "minimum": 0.0,
             "type": "integer"
           },
           "part": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "240"
-            ]
-          },
-          "publishedFrom": {
-            "anyOf": [
-              {
-                "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "2024-01-01"
-            ],
-            "format": "date"
-          },
-          "publishedTo": {
-            "anyOf": [
-              {
-                "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "2024-12-31"
-            ],
-            "format": "date"
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           },
           "query": {
-            "examples": [
-              "insider trading penalties"
-            ],
-            "maxLength": 500,
-            "minLength": 2,
             "type": "string"
           },
-          "source": {
-            "anyOf": [
-              {
-                "enum": [
-                  "administrative_guidance",
-                  "ag_precedent",
-                  "agency_guidance",
-                  "bia_precedent",
-                  "bis_advisory_opinion",
-                  "cfpb_circular",
-                  "cfpb_enforcement_action",
-                  "cfpb_supervisory_guidance",
-                  "cftc_staff_letter",
-                  "cms_iom",
-                  "copyright_circular",
-                  "copyright_compendium",
-                  "cpsc_advisory_opinion",
-                  "cpsc_secg",
-                  "ddtc_commodity_jurisdiction",
-                  "ddtc_guidance",
-                  "dfars",
-                  "dfars_pgi",
-                  "doe_appliance_guidance",
-                  "doj_business_review",
-                  "doj_justice_manual",
-                  "doj_leniency",
-                  "eeoc_guidance",
-                  "far",
-                  "fcc_declaratory_ruling",
-                  "fdic_fil",
-                  "ferc_policy_statement",
-                  "fincen_amla_material",
-                  "fincen_boi_compliance_guide",
-                  "fincen_boi_faq",
-                  "fincen_boi_rule_qa",
-                  "fincen_guidance",
-                  "fincen_ruling",
-                  "frap",
-                  "frb_sr_letter",
-                  "frbp",
-                  "frcp",
-                  "frcrp",
-                  "fre",
-                  "ftc_administrative_decision",
-                  "ftc_advisory_opinion",
-                  "ftc_advocacy_filing",
-                  "ftc_hsr_interpretation",
-                  "ftc_policy_statement",
-                  "hhs_ocr_hipaa_faq",
-                  "hhs_ocr_hipaa_guidance",
-                  "hhs_ocr_resolution_agreement",
-                  "immigration_admin_precedent",
-                  "irs_announcement",
-                  "irs_irm",
-                  "irs_notice",
-                  "irs_rev_proc",
-                  "irs_rev_rul",
-                  "irs_written_determination",
-                  "merger_guidelines",
-                  "mpep",
-                  "mspb_nonprecedential",
-                  "mspb_precedential",
-                  "nlrb_advice_memo",
-                  "nlrb_board_decision",
-                  "nlrb_gc_memo",
-                  "occ_bulletin",
-                  "occ_interpretive_letter",
-                  "ofac_faq",
-                  "olc_opinion",
-                  "sct",
-                  "sec_commission_opinion",
-                  "senate_executive_report",
-                  "senate_treaty",
-                  "senate_treaty_document",
-                  "senate_treaty_resolution",
-                  "ssa_ruling",
-                  "state_financial_bulletin",
-                  "state_insurance_bulletin",
-                  "tmep",
-                  "us_tax_treaty",
-                  "us_tax_treaty_technical_explanation",
-                  "us_treaty",
-                  "uscis_policy_manual",
-                  "whd_foh",
-                  "whd_opinion_letter"
-                ],
-                "type": "string"
-              },
-              {
-                "items": {
-                  "enum": [
-                    "administrative_guidance",
-                    "ag_precedent",
-                    "agency_guidance",
-                    "bia_precedent",
-                    "bis_advisory_opinion",
-                    "cfpb_circular",
-                    "cfpb_enforcement_action",
-                    "cfpb_supervisory_guidance",
-                    "cftc_staff_letter",
-                    "cms_iom",
-                    "copyright_circular",
-                    "copyright_compendium",
-                    "cpsc_advisory_opinion",
-                    "cpsc_secg",
-                    "ddtc_commodity_jurisdiction",
-                    "ddtc_guidance",
-                    "dfars",
-                    "dfars_pgi",
-                    "doe_appliance_guidance",
-                    "doj_business_review",
-                    "doj_justice_manual",
-                    "doj_leniency",
-                    "eeoc_guidance",
-                    "far",
-                    "fcc_declaratory_ruling",
-                    "fdic_fil",
-                    "ferc_policy_statement",
-                    "fincen_amla_material",
-                    "fincen_boi_compliance_guide",
-                    "fincen_boi_faq",
-                    "fincen_boi_rule_qa",
-                    "fincen_guidance",
-                    "fincen_ruling",
-                    "frap",
-                    "frb_sr_letter",
-                    "frbp",
-                    "frcp",
-                    "frcrp",
-                    "fre",
-                    "ftc_administrative_decision",
-                    "ftc_advisory_opinion",
-                    "ftc_advocacy_filing",
-                    "ftc_hsr_interpretation",
-                    "ftc_policy_statement",
-                    "hhs_ocr_hipaa_faq",
-                    "hhs_ocr_hipaa_guidance",
-                    "hhs_ocr_resolution_agreement",
-                    "immigration_admin_precedent",
-                    "irs_announcement",
-                    "irs_irm",
-                    "irs_notice",
-                    "irs_rev_proc",
-                    "irs_rev_rul",
-                    "irs_written_determination",
-                    "merger_guidelines",
-                    "mpep",
-                    "mspb_nonprecedential",
-                    "mspb_precedential",
-                    "nlrb_advice_memo",
-                    "nlrb_board_decision",
-                    "nlrb_gc_memo",
-                    "occ_bulletin",
-                    "occ_interpretive_letter",
-                    "ofac_faq",
-                    "olc_opinion",
-                    "sct",
-                    "sec_commission_opinion",
-                    "senate_executive_report",
-                    "senate_treaty",
-                    "senate_treaty_document",
-                    "senate_treaty_resolution",
-                    "ssa_ruling",
-                    "state_financial_bulletin",
-                    "state_insurance_bulletin",
-                    "tmep",
-                    "us_tax_treaty",
-                    "us_tax_treaty_technical_explanation",
-                    "us_treaty",
-                    "uscis_policy_manual",
-                    "whd_foh",
-                    "whd_opinion_letter"
-                  ],
-                  "type": "string"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "sct"
-            ]
-          },
           "state": {
-            "anyOf": [
-              {
-                "enum": [
-                  "federal",
-                  "al",
-                  "ak",
-                  "as",
-                  "az",
-                  "ar",
-                  "ca",
-                  "co",
-                  "ct",
-                  "de",
-                  "dc",
-                  "fl",
-                  "ga",
-                  "gu",
-                  "hi",
-                  "id",
-                  "il",
-                  "in",
-                  "ia",
-                  "ks",
-                  "ky",
-                  "la",
-                  "me",
-                  "md",
-                  "ma",
-                  "mi",
-                  "mn",
-                  "ms",
-                  "mo",
-                  "mt",
-                  "ne",
-                  "nv",
-                  "nh",
-                  "nj",
-                  "nm",
-                  "ny",
-                  "nc",
-                  "nd",
-                  "mp",
-                  "oh",
-                  "ok",
-                  "or",
-                  "pa",
-                  "pr",
-                  "ri",
-                  "sc",
-                  "sd",
-                  "tn",
-                  "tx",
-                  "ut",
-                  "vt",
-                  "vi",
-                  "va",
-                  "wa",
-                  "wv",
-                  "wi",
-                  "wy"
-                ],
-                "type": "string"
-              },
-              {
-                "items": {
-                  "enum": [
-                    "federal",
-                    "al",
-                    "ak",
-                    "as",
-                    "az",
-                    "ar",
-                    "ca",
-                    "co",
-                    "ct",
-                    "de",
-                    "dc",
-                    "fl",
-                    "ga",
-                    "gu",
-                    "hi",
-                    "id",
-                    "il",
-                    "in",
-                    "ia",
-                    "ks",
-                    "ky",
-                    "la",
-                    "me",
-                    "md",
-                    "ma",
-                    "mi",
-                    "mn",
-                    "ms",
-                    "mo",
-                    "mt",
-                    "ne",
-                    "nv",
-                    "nh",
-                    "nj",
-                    "nm",
-                    "ny",
-                    "nc",
-                    "nd",
-                    "mp",
-                    "oh",
-                    "ok",
-                    "or",
-                    "pa",
-                    "pr",
-                    "ri",
-                    "sc",
-                    "sd",
-                    "tn",
-                    "tx",
-                    "ut",
-                    "vt",
-                    "vi",
-                    "va",
-                    "wa",
-                    "wv",
-                    "wi",
-                    "wy"
-                  ],
-                  "type": "string"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "ca"
-            ]
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           },
           "titleNumber": {
-            "anyOf": [
-              {
-                "minimum": 1.0,
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              17
-            ]
+            "minimum": 1,
+            "type": "integer"
           },
           "yearFrom": {
-            "anyOf": [
-              {
-                "maximum": 2100.0,
-                "minimum": 1700.0,
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              2020
-            ]
+            "maximum": 2100,
+            "minimum": 1700,
+            "type": "integer"
           },
           "yearTo": {
-            "anyOf": [
-              {
-                "maximum": 2100.0,
-                "minimum": 1700.0,
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              2026
-            ]
+            "maximum": 2100,
+            "minimum": 1700,
+            "type": "integer"
           }
         },
         "required": [

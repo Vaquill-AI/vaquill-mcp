@@ -98,13 +98,6 @@ TOOL_DESCRIPTIONS: dict[str, str] = {
         "for data.filters, the category, state and department values "
         "search_acts and list_acts accept. "
     ),
-    "get_credit_balance": (
-        "The credits this API key can spend now, calculated from live credit "
-        "buckets under the same expiry rules used for billing. Use for "
-        "pre-flight checks or low-balance alerts. creditsRemaining is a "
-        "spendable balance, not a cached estimate. Any valid API key works "
-        "without a particular scope, and normal rate limits still apply. "
-    ),
     "get_india_credit_balance": (
         "The account-wide spendable credit balance shared by the India and "
         "United States APIs. Use for pre-flight checks or low-balance alerts "
@@ -178,42 +171,12 @@ TOOL_DESCRIPTIONS: dict[str, str] = {
         "exists outside your filters. 422: change the request, never resend it "
         "unchanged. 503: retry with backoff."
     ),
-    "get_us_statute_section": (
-        "Metadata for one US statute, regulation or rule section by act_id: citation, title "
-        "hierarchy, breadcrumb, amendment history, and links to HTML, PDF and XML. Does NOT "
-        "include the section text -- use get_us_statute_section_text for that. Good for "
-        "confirming you have the right section before paying for its full body."
-    ),
     "get_us_statute_section_text": (
         "The full text of a US statute, regulation or rule section by act_id. Returns styled "
         "HTML (with cross-references and paragraph numbering as officially published) and "
         "plain text. Use when you need the actual statutory language to quote, draft against, "
         "or analyze rather than just cite. A section the publisher prints as images answers "
         "`bodyUnavailable: true` with `image_only_source` and no text, and is not charged."
-    ),
-    "get_sections_batch": (
-        "Metadata for up to 50 sections in one call, by a list of act_ids. Same fields as "
-        "get_us_statute_section. Use instead of looping that tool when you already hold "
-        "several act_ids, for example every result of one search. Sections that are not found "
-        "are skipped and not charged."
-    ),
-    "get_section_neighbors": (
-        "The sections immediately before and after a given section within its own chapter or "
-        "code, in statutory order. Use to read a provision in context, to find a definitions "
-        "or penalties sibling, or to check whether the operative language continues into the "
-        "next section."
-    ),
-    "get_section_cited_by": (
-        "The USC and CFR sections whose text cross-references a given section: the inverse of "
-        "the crossReferences already returned on a section lookup. Use to find where a "
-        "definition or requirement is actually invoked, or to gauge how load-bearing a "
-        "provision is across the code."
-    ),
-    "get_section_definitions": (
-        "The term definitions that govern a section, parsed from its chapter's definitions "
-        "section. Use whenever a provision turns on a term of art ('covered entity', "
-        "'security', 'employer') and you need the statute's own definition rather than the "
-        "ordinary meaning."
     ),
     "get_section_cross_state": (
         "Provisions in OTHER states that address the same subject as a given state statute "
@@ -227,15 +190,6 @@ TOOL_DESCRIPTIONS: dict[str, str] = {
         "publisher's -- an empty list means we recorded no change, never that the section was "
         "never amended. For the publisher's own history, read amendmentHistory on the section."
     ),
-    "resolve_statute_citation": (
-        "Resolve a Bluebook citation string ('42 U.S.C. 1983', '16 C.F.R. 444.1', "
-        "'Cal. Code Regs. tit. 22, 76227') to the exact section, confirmed, with an official "
-        "source link and the act_id. Use this whenever the user gives you a citation rather "
-        "than a question -- it is far more reliable than searching for the citation text. "
-        "Case cites: resolve_case_citations. "
-        "`matchLevel` means `section` is NOT the exact unit cited. A shared acronym "
-        "(`G.S. 52-577`) is resolved: false until you pass `state`."
-    ),
     "list_statute_divisions": (
         "Walk the statutory hierarchy: list the level directly below what you pass, in "
         "statutory order. Which level that is depends on the code, so read `level` and each "
@@ -244,15 +198,6 @@ TOOL_DESCRIPTIONS: dict[str, str] = {
         "the publisher prints no heading. A filter that does not fit the corpus is a 422 "
         "before any charge; an empty level is refunded; `nextCursor` means page on."
     ),
-    "list_statutes_coverage": (
-        "Coverage matrix: every corpusType we hold and its per-jurisdiction section "
-        "counts, split by recorded status in `statusBreakdown`. Use before answering a "
-        "jurisdiction question. A corpusType missing from `corpora` means no documents "
-        "of that type are held for it yet; counts show what is held, not completeness. "
-        "Pass state (a two-letter code, or federal) to read one jurisdiction; the full "
-        "matrix is about a megabyte."
-    ),
-
     # ------------------------------------------------------------------
     # US state session laws (acts as enacted), added 2026-10-05. v1 is STATE
     # acts only: a federal `SAL_` id is a 404 pointing at the statutes tools.
@@ -264,15 +209,6 @@ TOOL_DESCRIPTIONS: dict[str, str] = {
         "taking effect on a date. Rows include laws whose text is not served "
         "(textStatus not_held or withheld); pass hasText=true for readable "
         "ones. Page with cursor = nextCursor. An empty page is still charged."
-    ),
-    "get_session_law": (
-        "One US state session law's record: citation, session, approval and "
-        "effective dates, code sections it affects, official sources and "
-        "textStatus. v1 covers state acts; federal session laws are on the "
-        "statute tools. Accepts a sessionLawId or a citation (adds the resolve "
-        "price, kept even if it does not resolve). A withheld law is still "
-        "returned, textStatus withheld with withheldReason: we hold its text "
-        "but a measured defect keeps it from being served."
     ),
     "get_session_law_body": (
         "The text of one US state session law exactly as printed, about 30,000 "
@@ -290,128 +226,6 @@ TOOL_DESCRIPTIONS: dict[str, str] = {
         "vocabulary: `teeth cleaning` will not find `dental hygienist`. Struck "
         "language is never searched. There is no 'no good match' flag, so read "
         "the snippet. An empty result is still charged."
-    ),
-    "get_session_laws_batch": (
-        "Read up to 50 US state session laws in one call, by sessionLawId or "
-        "citation: the record get_session_law returns, for each. Every entry is "
-        "answered: served laws in `laws`, each carrying the `input` it answers, "
-        "and the rest in `notFound` with a status. Duplicates collapse first. "
-        "includeBody adds the first page of each law's text at the body price. "
-        "To identify citations use resolve_statute_citations_batch; use this to "
-        "read the records."
-    ),
-    "get_session_law_changes": (
-        "A sync feed of the US state session-law registry: every law that began "
-        "to be served, gained text, was corrected, unserved, withdrawn or merged, "
-        "oldest first. Start with sinceId=0, then pass the returned cursor while "
-        "hasMore is true. detectedAt is when we recorded the change, never an "
-        "effective date. State laws only. An empty page is still charged. Read a "
-        "law from the feed with get_session_law or get_session_laws_batch."
-    ),
-    "get_session_law_versions": (
-        "Every version of one STATE session law that we served or adopted, newest "
-        "first, and which is current. A law's text can be corrected after it is "
-        "first served, so the version read yesterday may not be the one a plain "
-        "body call returns today. Lists when each was recorded, its length, hash "
-        "and how the text was taken; carries no text. Read one version with "
-        "get_session_law_body and its `version`. Takes an id, not a citation. "
-        "Charged once per call; a law with a single version still answers."
-    ),
-    "get_section_rulemaking": (
-        "The Federal Register documents behind one CFR section, from the section's "
-        "printed source note and from eCFR amendment dates. `matchBasis` says which "
-        "signal matched and `quality` is `verified` only when both agree; a "
-        "`candidate` is a lead, not a finding. `noteIsStale` means eCFR records an "
-        "amendment newer than the note prints. Read `coverage` before treating a "
-        "missing document as absent. A document with one valid RIN carries "
-        "`rulemakingUrl`, a pointer to get_rulemaking_rin. CFR sections only."
-    ),
-    "get_part_rulemaking": (
-        "Every Federal Register rule, proposed rule and notice whose CFR references "
-        "include one title and part, newest first. The window is bounded to the "
-        "`years` most recent publication years (default 5, max 12), and `coverage` "
-        "says when a year was truncated. Use get_section_rulemaking for one "
-        "section, and get_rulemaking_rin for the whole rulemaking behind a RIN."
-    ),
-    "get_rulemaking_docket": (
-        "One Regulations.gov docket, rulemaking or non-rulemaking: agency, type, "
-        "title, abstract, the RIN when the agency entered one, when it was last "
-        "modified, how many documents we hold and of which types, and the comment "
-        "count when we measured it (null means not measured, never zero). Current "
-        "state only; no comment text. Takes a docket_id such as EPA-HQ-OAR-2021-0208. "
-        "An unknown docket is a 404 and is refunded. Read the "
-        "documents with list_docket_documents."
-    ),
-    "list_rulemaking_dockets": (
-        "List and filter Regulations.gov dockets, most recently modified first, by "
-        "agencyId, docketType (Rulemaking or Nonrulemaking), rin, hasRin and a "
-        "modifiedSince/modifiedUntil window. Charged per page; an empty page "
-        "is still charged. nextCursor is bound to the filters that produced it, so "
-        "pass it back with the same filters. Read one with get_rulemaking_docket."
-    ),
-    "list_docket_documents": (
-        "The documents of one Regulations.gov docket, oldest first: the proposal, "
-        "notices, final rule and supporting material, with comment periods and "
-        "Federal Register document numbers. Metadata only, no document text and no "
-        "comments. Filter by documentType, openForComment and a postedFrom/postedTo "
-        "window. Charged per page; an unknown docket is a 404 and is refunded."
-    ),
-    "get_rulemaking_rin": (
-        "Everything we hold for one Regulation Identifier Number (NNNN-AANN, such "
-        "as 2060-AV16): the latest Unified Agenda entry, OIRA reviews, "
-        "Regulations.gov dockets, Federal Register documents by role (proposed, "
-        "final, correction), CFR parts, public laws and related RINs, each link "
-        "with its basis and quality. An ambiguous link carries no pick. `coverage` "
-        "lists what we do not hold. An unknown RIN is a 404 and is refunded. For "
-        "edition history use list_rin_agenda."
-    ),
-    "list_rin_agenda": (
-        "The Unified Agenda history of one RIN: one entry per edition that carried "
-        "it (Fall 1995 onward), newest first, each with the stage, priority and "
-        "timetable the agency printed in that edition. Narrow with from and to "
-        "(edition ids YYYYMM, such as 202510). Charged per page; a RIN no "
-        "edition carries is a 404 and is refunded. Use get_rulemaking_rin for the "
-        "linked dockets and Federal Register documents."
-    ),
-    "list_rulemaking_committee_records": (
-        "List Judicial Conference Rules Committee records (minutes, agenda books, "
-        "reports, rules packages, comments), newest first. Filter by committee, "
-        "docType, year, ruleSet, rule (needs ruleSet) and docketId. Drafting "
-        "history, not law. Public comments and suggestions (textWithheld: true) "
-        "withhold title, filename, sourceUrl, itemUrl and text: they name private "
-        "people. Charged per page; an empty page is refunded. "
-        "Read one with get_rulemaking_committee_record."
-    ),
-    "get_rulemaking_committee_record": (
-        "One Rules Committee record by recordId (rcr_ plus 24 hex): its comment "
-        "dockets, linked Federal Rules (method, confidence) and a window of page "
-        "text (pageFrom, pageLimit; nextPage continues). Drafting history, not law. "
-        "quality needs_ocr: no text yet; quality blank: really empty. Comments and "
-        "suggestions (textWithheld: true) withhold title, filename, URLs and text. "
-        "An unknown record is a refunded 404."
-    ),
-    "get_rulemaking_coverage": (
-        "What the rulemaking store holds, per source: row counts, newest change, "
-        "last successful refresh and a freshness verdict (ok, stale or unmeasured), "
-        "the Unified Agenda editions held, and what is not included and why. "
-        "Read it before treating a missing docket or RIN as absent."
-    ),
-    "get_section_enactments": (
-        "The state session laws that a publisher's own 'sections affected' "
-        "tables list against one code section: which act added, amended or "
-        "repealed it, the act's effective dates, and a sessionLawId to read with "
-        "get_session_law. Never a complete amendment history: only acts and "
-        "sessions we hold. Only some states are supported; any other section "
-        "answers supported: false and is not charged. Empty with supported: true "
-        "means no held table lists it."
-    ),
-    # ------------------------------------------------------------------
-    # Meta
-    # ------------------------------------------------------------------
-    "get_pricing": (
-        "Current API credit pricing: per-endpoint credit costs and the credit-to-currency "
-        "conversion rate (1 credit = $0.01 USD). Free, and no authentication required. Use to "
-        "check what a call will cost before making it."
     ),
     # --- India: Acts & Legislation (VAQUILL_JURISDICTION=IN) -----------------
     # Published only by the India OpenAPI document, so a US deployment never
@@ -587,23 +401,6 @@ TOOL_DESCRIPTIONS: dict[str, str] = {
         "not_applicable, or unjoinable (the key to find orders is missing, so "
         "whether orders exist is unknown, never none). "
     ),
-    # --- US: batch citation resolution ---------------------------------------
-    "resolve_statute_citations_batch": (
-        "Resolve up to 50 Bluebook citations in one call, returning the same confirmed "
-        "section, official source link and act_id as the single-citation tool. Use when "
-        "a document or answer cites several provisions: one call instead of a loop. "
-        "Priced per citation, the same as one at a time, so it buys latency, not a "
-        "discount."
-    ),
-    "extract_statute_citations": (
-        "Paste text (a brief, memo or answer) and get each distinct US statute, "
-        "regulation, court rule and constitution citation, resolved to its "
-        "section. Not case citations (resolve_case_citations); extraction can miss one. Extraction is "
-        "free (resolve=false); each distinct citation resolved is charged. Rows "
-        "carry charStart/charEnd, rangeRole/rangePartner (range ends are two "
-        "charged rows; `interior` rows are never charged) and counts."
-        "distinctSections. Up to 200,000 characters, never stored."
-    ),
     # ------------------------------------------------------------------
     # US case law (court opinions), added 2026-11-21. Federal and state courts.
     # An entry is inert until the live document carries its route. `get_us_court` has no
@@ -622,79 +419,12 @@ TOOL_DESCRIPTIONS: dict[str, str] = {
         "resolve_case_citations; for statutes use search_us_statutes. Page with "
         "limit and offset while hasMore; an empty page is charged."
     ),
-    "get_us_case": (
-        "One US court decision by caseId (from a search or a citation resolve): "
-        "court, dates, parties, publication status, reporter citations, "
-        "citedByCount, the judges who sat and its opinions with their opinionIds. "
-        "No opinion text: get_us_opinion. Several ids: get_us_cases_batch. "
-        "An unknown id is a 404, not charged."
-    ),
-    "get_us_opinion": (
-        "The text of one opinion by opinionId (listed on the case record), as "
-        "`html` (default; a citation to a case we hold carries data-case-id, "
-        "which get_us_case accepts) or plain `text`. A decision can have several "
-        "opinions (majority, concurrence, dissent): read each by its own id. "
-        "textFromOcr true means the text was recognised from a scan, so check a "
-        "quotation before relying on it. An unknown id is a 404, not charged."
-    ),
-    "resolve_case_citations": (
-        "Resolve reporter citations such as `410 U.S. 113` or `347 F.3d 1000, "
-        "1004` to cases, up to 100 per call, one result per entry in the order "
-        "sent (`index`). `status`: `resolved` (one case), `ambiguous` (every "
-        "candidate listed, none picked), `not_found`, or `unparsed` (not a volume "
-        "reporter page citation, not charged). Use first when given a case "
-        "citation, then get_us_case. Statute citations such as `42 U.S.C. 1983` "
-        "go to resolve_statute_citation."
-    ),
-    "get_us_cases_batch": (
-        "Read up to 50 distinct US cases by caseIds in one call: the record "
-        "get_us_case returns, for each, in the order sent. Use instead of a loop "
-        "when you hold several ids, for example every hit of one search. "
-        "Duplicates collapse (duplicatesCollapsed); an id that matches no case "
-        "is listed in notFound and not charged. No opinion text: use "
-        "get_us_opinion."
-    ),
-    "get_case_citations": (
-        "The cases a decision cites (direction=cites) or the cases that cite it "
-        "(direction=cited_by, the default), most-mentioned first, each with "
-        "mentionCount. Use to follow the authority a court relied on or find later "
-        "decisions applying it. Lists citations only. Page with limit and offset "
-        "while hasMore; an empty page is charged. For a landmark case cited_by is "
-        "heavy and may answer 503 (not charged): use a small limit or "
-        "direction=cites, and wait before a retry. An unknown id is a 404."
-    ),
-    "get_opinion_citations": (
-        "The opinions one opinion cites (direction=cites) or that cite it "
-        "(direction=cited_by, the default), most-mentioned first, each with "
-        "mentionCount. Use when one opinion of a decision matters, such as a "
-        "dissent; for the whole decision use get_case_citations. Lists citations "
-        "only. Page with limit and offset while hasMore; an empty page is charged. "
-        "An unknown id is a 404, not charged."
-    ),
     "get_case_parentheticals": (
         "How later decisions describe a case in a parenthetical, such as (holding "
         "that ...): the text and the decision and opinion that wrote it, best "
         "scored first. Use for a short account of what a case is cited for, then "
         "read the opinion before relying on it. Page with limit and offset while "
         "hasMore; an empty page is charged. An unknown id is a 404, not charged."
-    ),
-    "list_us_cases": (
-        "Decisions by filter, with no text query, newest first: courtId, state, "
-        "judgeId with judgeRole, dateFrom/dateTo and publicationStatus. Use to "
-        "browse a court's or a judge's decisions. For words or a topic use "
-        "search_us_cases. Page by passing nextCursor as cursor with the same "
-        "filters until it is null; an empty page is charged."
-    ),
-    "get_us_opinions_batch": (
-        "Read up to 20 opinions by opinionIds in one call, as html or text, in the "
-        "order sent. An id that matches none is in notFound and one with no text "
-        "is in bodyUnavailable; neither is charged. Opinions past the 2,000,000 "
-        "character limit are listed in deferred, not charged: ask for those again."
-    ),
-    "list_us_judges": (
-        "Judges by last name, narrowed by name words, courtId and active. Use to "
-        "find the judgeId that get_us_judge, list_us_cases and search_us_cases "
-        "take. Page with limit and offset while hasMore; an empty page is charged."
     ),
     "list_us_courts": (
         "List US courts by courtId, with level, system, state and dates; narrow by "
@@ -704,13 +434,6 @@ TOOL_DESCRIPTIONS: dict[str, str] = {
         "decisions: a thin court is not proof no decisions exist. "
         "include=coverage.years adds counts per year. Page with limit and offset "
         "while hasMore."
-    ),
-    "get_us_judge": (
-        "One judge's profile by judgeId (from the panel on a case record): name, "
-        "birth and death, positions held with court and dates, education and "
-        "political affiliations. Use to learn who a judge is. To find a judge's "
-        "decisions pass the id as judgeId to search_us_cases. An unknown id is a "
-        "404, not charged."
     ),
     # Unpublished while the route is off. Restore when it is served.
     # "get_case_treatment": (
@@ -729,31 +452,6 @@ TOOL_DESCRIPTIONS: dict[str, str] = {
         "only those. Use to go from a decision to the law it applies. The sentence "
         "around a citation is not included: read the opinion for context. Page with "
         "limit and offset while hasMore."
-    ),
-    # Unpublished while the route is off. Restore when it is served.
-    # "get_statute_cases": (
-    #     "The cases that cite one statute section, newest decision first, with "
-    #     "pinpoints and mentionCount. Takes the act_id a statute tool returned "
-    #     "(resolve_statute_citation, search_us_statutes), never one you built. "
-    #     "Narrow by courtId and dateFrom/dateTo. Use to see how courts have "
-    #     "applied a provision. Page with limit and offset while hasMore; an "
-    #     "empty page is charged."
-    # ),
-    "list_us_dockets": (
-        "Court dockets, newest filing first, narrowed by courtId, an exact "
-        "docketNumber, words of the case caption (name, 3 characters or more) "
-        "and a dateFrom/dateTo filing window. Use to find a docket from a docket "
-        "number or party names. Party names and docket text are served with "
-        "personal identifiers masked. Read one with get_us_docket. Page with "
-        "limit and offset while hasMore; an empty page is charged."
-    ),
-    "get_us_docket": (
-        "One docket by docketId: court, docket number, caption, filing and "
-        "termination dates, assigned judge, nature of suit, the decisions issued "
-        "in it (caseIds, for get_us_case) and its oral argument ids. The docket "
-        "sheet's entries and filed documents are not held, so never read this "
-        "record as a complete account of what was filed. Personal identifiers "
-        "are masked. An unknown id is a 404, not charged."
     ),
 }
 
@@ -823,13 +521,8 @@ _IN_ACT_ID = (
 )
 US_ACT_ID_TOOLS: tuple[str, ...] = (
     "get_section_changes",
-    "get_section_cited_by",
     "get_section_cross_state",
-    "get_section_definitions",
-    "get_section_enactments",
-    "get_section_neighbors",
-    "get_section_rulemaking",
-    "get_us_statute_section",
+    "get_section_dossier",
     "get_us_statute_section_text",
 )
 IN_ACT_ID_TOOLS: tuple[str, ...] = (
@@ -945,55 +638,11 @@ PARAM_DESCRIPTIONS_BY_TOOL: dict[tuple[str, str], str] = {
         "Only decisions with one of these publication statuses; omit for all. A "
         "result's `publicationStatus` says which one it has."
     ),
-    # Inputs the document publishes ahead of what is served (checked 2026-11-22). They are
-    # HIDDEN from the published schema (`_HIDDEN_PARAMS` in server.py); these entries keep the
-    # right text ready for the day the citator is switched on and the entry there is deleted.
-    ("resolve_case_citations", "includeStatus"): (
-        "Not served yet: leave false. `true` is refused with a 422, not charged."
-    ),
-    ("get_case_citations", "category"): (
-        "Not served yet: leave it out. A value is refused with a 422, not charged."
-    ),
-    ("get_case_citations", "treatment"): (
-        "Not served yet: leave it out. A value is refused with a 422, not charged."
-    ),
-    ("get_opinion_citations", "category"): (
-        "Not served yet: leave it out. A value is refused with a 422, not charged."
-    ),
-    ("get_opinion_citations", "treatment"): (
-        "Not served yet: leave it out. A value is refused with a 422, not charged."
-    ),
-    # --- Added 2026-09-19 -------------------------------------------------
-    # Twelve parameters the API had been publishing with descriptions of 262
-    # to 513 characters and no curated entry, riding in every agent's context on
-    # every turn. Each keeps the one fact a CALLER cannot guess and drops the
-    # background; the API reference is the right place for the long version.
-    # Added 2026-11-03 when the fixtures were refreshed and the backend's `full`
-    # switch (response bounds) appeared on the section metadata route.
-    ("get_us_statute_section", "full"): (
-        "Return every list entry and the whole `history` credit line. By default "
-        "lists are capped at 50 items and `history` at 4,000 characters, and "
-        "`responseBounds` reports each cut with its total. No extra charge."
-    ),
     ("count_statute_sections", "excludeRepealed"): (
         "Only sections with an affirmatively dead status are excluded. "
         "Sections with no recorded status are kept. US Code uses a stored "
         "annual edition, so sections repealed after that edition closed are "
         "still counted."
-    ),
-    # Added 2026-10-16 with the backend's `state` filter: the full matrix is about a
-    # megabyte, which a chat client cannot read, so a model asked about one place
-    # must know to pass it.
-    ("list_statutes_coverage", "state"): (
-        "One jurisdiction: a two-letter state code or `federal`. Omit for every "
-        "jurisdiction (about a megabyte)."
-    ),
-    # Added 2026-11-07 when the fixtures were refreshed: five backend descriptions
-    # grew past the budget (pagination, refund and session-matching rules).
-    ("extract_statute_citations", "includeUnresolved"): (
-        "`false` drops rows that were sent to the resolver and did not resolve; rows "
-        "with `skipped` set are always kept. `counts` and the charge are unchanged. "
-        "Ignored when `resolve` is false."
     ),
     ("get_section_changes", "sinceId"): (
         "Return only changes with an `id` greater than this, to poll forward. Implies "
@@ -1025,19 +674,9 @@ PARAM_DESCRIPTIONS_BY_TOOL: dict[tuple[str, str], str] = {
         "Case-insensitive. `iea` and `bsa` are accepted but return 404 "
         "until their mapping is available."
     ),
-    ("get_pricing", "region"): (
-        "Optional. This tool prices only the US surface's endpoints, so the "
-        "only value it accepts is `US`. Leave it out."
-    ),
     ("get_pricing_in", "region"): (
         "Optional. This tool prices only the India surface's endpoints, so "
         "the only value it accepts is `IN`. Leave it out."
-    ),
-    ("get_sections_batch", "includeBody"): (
-        "Adds the ordinary body price for each row that returns text. "
-        "Unresolved text returns `body: null` with no body charge. Use "
-        "`creditsConsumed` for the total rather than calculating from the "
-        "number of IDs."
     ),
     ("list_acts", "department"): (
         "Accepts both regulator slugs such as `sebi` and `rbi` and "
@@ -1050,13 +689,6 @@ PARAM_DESCRIPTIONS_BY_TOOL: dict[tuple[str, str], str] = {
         "Only sections with an affirmatively dead status, including "
         "repealed, superseded or renumbered, are excluded. Sections with no "
         "recorded status are kept, not treated as repealed."
-    ),
-    ("resolve_statute_citations_batch", "corpusType"): (
-        "Restricts every citation to one corpus: `STATE`, `REGULATION`, "
-        "`STATE_RULES`, `CONSTITUTION`, `STATE_CONSTITUTION`, `US_TREATY`, "
-        "or `FEDERAL_BILL` (119th Congress, a proposal and not law). `STATE` "
-        "covers federal and state statutes, and the two constitution values "
-        "are synonyms here, with `state` distinguishing the jurisdiction."
     ),
     ("search_acts", "department"): (
         "Accepts both regulator slugs such as `sebi` and `rbi` and "
@@ -1167,21 +799,6 @@ PARAM_DESCRIPTIONS_BY_TOOL: dict[tuple[str, str], str] = {
         "(default) joins hard-wrapped lines, `source` keeps the publisher's. Same "
         "cost. `bodyLayout` on each row says which was served."
     ),
-    ("get_sections_batch", "layout"): (
-        "Line breaks in each inline `body`, read only with includeBody. `reflowed` "
-        "(default) joins hard-wrapped lines, `source` keeps the publisher's. Same "
-        "cost. `bodyLayout` on each row says which was served."
-    ),
-    ("get_part_rulemaking", "years"): (
-        "Calendar years of Federal Register publications to read, counting the "
-        "current year (default 5). Not a trailing window: in January, 1 covers only "
-        "the days so far. Echoed in `years`."
-    ),
-    ("get_us_judge", "include"): (
-        "`stats` adds case counts by year, court, role and outcome, at extra cost. "
-        "That extra is refunded if the count times out and `stats` is null. Omit for "
-        "the profile alone."
-    ),
     ("list_us_courts", "include"): (
         "`coverage` adds what we hold for each court: dated decisions, first and "
         "last year, newest decision and last addition. `coverage.years` also counts "
@@ -1252,11 +869,6 @@ PARAM_DESCRIPTIONS_BY_TOOL: dict[tuple[str, str], str] = {
         "or acronym (`EPA`); a list matches any. An ambiguous acronym (`FS`) or an "
         "unknown agency is a 422, never a charge. Only `FEDERAL_REGISTER` and "
         "`EXECUTIVE_ACTION` carry an agency."
-    ),
-    ("resolve_statute_citations_batch", "state"): (
-        "Optional jurisdiction to resolve every citation WITHIN: a 2-letter state code, "
-        "or `federal` for USC, CFR, federal rules and the U.S. Constitution. A "
-        "constraint, not a hint. Omit it for a batch that spans jurisdictions."
     ),
     ("get_act_section", "section_number"): _IN_SECTION_NUMBER,
     ("get_act_section_body", "section_number"): _IN_SECTION_NUMBER,
@@ -1430,55 +1042,8 @@ PARAM_DESCRIPTIONS_BY_TOOL: dict[tuple[str, str], str] = {
         "match across pages: exact when `totalMatchesExact` is true, an upper bound "
         "when false."
     ),
-    # --- batch inputs --------------------------------------------------------
-    ("get_sections_batch", "actIds"): (
-        "Section identifiers from a prior search, up to 50 per call. Duplicates are "
-        "collapsed and order is preserved. DO NOT BUILD THESE FROM A CITATION: the "
-        "chapter/article segments exist only in the data, so assembled ids miss. To "
-        "start from a citation, use resolve_statute_citation."
-    ),
-    ("resolve_statute_citations_batch", "citations"): (
-        "Bluebook citation strings, up to 50 per call. Duplicates are collapsed and "
-        "order preserved, so `results` lines up with the de-duplicated input. Priced "
-        "PER CITATION at the single-resolve rate: batching is a round-trip and "
-        "latency win, not a discount."
-    ),
-    # --- resolve: constraints, not hints -------------------------------------
-    ("resolve_statute_citation", "state"): (
-        "Optional jurisdiction to resolve WITHIN: a 2-letter state code, e.g. `tx`, or "
-        "`federal` for USC, CFR, federal rules and the U.S. Constitution. Some citation "
-        "forms are shared: `8 CCR 1206-2` is Colorado and `22 CCR 76227` is "
-        "California. A constraint, not a hint: a citation naming a different "
-        "jurisdiction returns `resolved: false` rather than being forced into this one, "
-        "so a federal citation (`42 U.S.C.`, `C.F.R.`, `Fed. R. Civ. P.`, `U.S. Const.`) "
-        "under a state returns `resolved: false`. Leave it unset when the citation "
-        "already names its jurisdiction, and never carry a state over from an earlier "
-        "question. When the scope is why it missed, `citationOutsideFilters` names the "
-        "section and the scope that excluded it."
-    ),
-    ("resolve_statute_citation", "corpusType"): (
-        "Optional corpus to resolve WITHIN: `STATE`, `REGULATION`, `STATE_RULES`, "
-        "`CONSTITUTION`, `STATE_CONSTITUTION`, `US_TREATY`, or `FEDERAL_BILL` (119th "
-        "Congress, a proposal and not law). Narrows a citation whose form several "
-        "corpora share; like `state`, a citation belonging to another corpus resolves "
-        "to nothing instead."
-    ),
-    # --- US state session laws, added 2026-10-05 ----------------------------
-    # The published description (746 chars) is shared by both routes, but only
-    # the record route resolves a citation; the body route takes an id.
-    ("get_session_law", "session_law_id"): (
-        "A state session law id from list_session_laws, e.g. "
-        "`SSL_MN_2025R_G_Y2025_C1`, or a citation such as `S.F.No. 1552` "
-        "(resolved, at the extra resolve price). A citation naming several laws "
-        "is a 404 listing candidates in `didYouMean`. Federal `SAL_` ids 404."
-    ),
     ("get_session_law_body", "session_law_id"): (
         "A state session law id, e.g. `SSL_MN_2025R_G_Y2025_C1`, from "
-        "list_session_laws or get_session_law. Pass the id, not a citation: "
-        "resolve a citation with get_session_law first. Federal `SAL_` ids 404."
-    ),
-    ("get_session_law_versions", "session_law_id"): (
-        "A state session law id, e.g. `SSL_MN_2025S1_G_Y2025_C1`, from "
         "list_session_laws or get_session_law. Pass the id, not a citation: "
         "resolve a citation with get_session_law first. Federal `SAL_` ids 404."
     ),
@@ -1526,12 +1091,6 @@ PARAM_DESCRIPTIONS_BY_TOOL: dict[tuple[str, str], str] = {
         "returned it, e.g. Maine `144`. A chapter number repeats under different "
         "agencies, so name the agency to open the right chapter. Needs `code`."
     ),
-    ("get_session_law", "jurisdiction"): (
-        "Optional two-letter state code, `dc` or `pr`, used only when a citation "
-        "is sent in place of the id: it supplies a state the citation omits and "
-        "rejects one that conflicts (a 404, resolve fee kept). Ignored for an "
-        "id. `federal` or an unknown code is a 422, never charged."
-    ),
     ("get_session_law_body", "cursor"): (
         "The previous page's nextCursor, unchanged; omit for the first page. "
         "Tied to the exact text: an unknown or expired cursor is a 422, one from "
@@ -1548,34 +1107,6 @@ PARAM_DESCRIPTIONS_BY_TOOL: dict[tuple[str, str], str] = {
         "The textSha256 you read under, lowercase hex, 16 to 64 characters. If "
         "the text has since been re-collected the answer is a 409 and nothing is "
         "charged. Use with startChar, which has no version binding of its own."
-    ),
-    ("get_session_law_changes", "jurisdiction"): (
-        "Limit the feed to one two-letter state code, `dc` or `pr`; omit for all. "
-        "`federal` or an unknown code is a 422, never charged. The cursor is a "
-        "position in the whole feed, so a filtered page can skip ids."
-    ),
-    ("get_session_law_changes", "sinceId"): (
-        "Return entries with an id greater than this. Send 0 (the default) to "
-        "start, then the cursor of your last page; exact and immune to clock "
-        "skew. A value past the newest id returns an empty page, which is charged."
-    ),
-    ("get_session_laws_batch", "ids"): (
-        "Session law ids or citations (`Minn. Laws 2025, ch. 1`, `S.F.No. 1552`), "
-        "at most 50 distinct entries after duplicates collapse (200 raw, 300 "
-        "characters each). A citation also pays the resolve price. Federal `SAL_` "
-        "ids are misses and are never charged."
-    ),
-    ("get_session_laws_batch", "includeBody"): (
-        "true adds the first page (about 30,000 characters) of each served law's "
-        "text as `body`, at the body price per law served. A withheld or not-held "
-        "law gets body: null and is not charged for it. Continue a long act with "
-        "get_session_law_body from bodyNextCursor."
-    ),
-    ("get_session_laws_batch", "jurisdiction"): (
-        "Optional two-letter state code, `dc` or `pr`, applied to every citation "
-        "in ids: it supplies a state a citation omits and rejects one that "
-        "conflicts. Ignored for ids. `federal` or an unknown code is a 422, "
-        "nothing charged."
     ),
     ("list_session_laws", "jurisdiction"): (
         "REQUIRED. The two-letter code of the state to list, `dc` or `pr`, "
@@ -1658,12 +1189,6 @@ PARAM_DESCRIPTIONS_BY_TOOL: dict[tuple[str, str], str] = {
         "Limit to these numbering series (OR), as a result's series reports it; "
         "`general` is most states' ordinary chapter sequence. An unknown value is "
         "a 422, never charged."
-    ),
-    ("extract_statute_citations", "state"): (
-        "The document's jurisdiction as a two-letter state code (the forum of a "
-        "filing). It scopes a citation that names no jurisdiction, such as "
-        "`Civil Rule 56.1`; a citation naming its own is always checked against "
-        "that one."
     ),
 }
 
@@ -1810,3 +1335,127 @@ TOOL_TITLES: dict[str, str] = {
     "list_regulatory_changes": "Regulatory Change Feed",
     "get_regulatory_coverage": "Regulatory Coverage",
 }
+
+
+# ---------------------------------------------------------------------------
+# The 35-tool US catalogue (2026-12-07): curated text for every tool generated from the US
+# allow-list (`server.US_TOOL_ROUTES`). One purpose sentence, when to use it against its
+# siblings, and the arguments that matter; never API documentation. These entries win over
+# any older entry of the same name above.
+# ---------------------------------------------------------------------------
+
+US_CATALOGUE_DESCRIPTIONS: dict[str, str] = {
+    "count_statute_sections": (
+        "Exact section count for a scope (jurisdiction, corpus, code, title, chapter, "
+        "part) or for a Boolean expression (matchType `boolean`). isExact false means "
+        "an upper bound."
+    ),
+    "list_statute_divisions": (
+        "Walk a code's hierarchy one level at a time. Pass each node's identifier back"
+        " as the parameter named by its kind until isLeaf is true and actId is set."
+    ),
+    "list_session_laws": (
+        "List one state's session laws (acts as enacted) by session, approval date or effective "
+        "date. jurisdiction is required. hasText=true keeps laws whose text we serve."
+    ),
+    "search_session_laws": (
+        "Keyword search (not semantic) over the enacted text of state session laws, with the "
+        "matching passage. Use the act's own words, a quoted phrase, a citation or a bill number."
+    ),
+    "get_session_law_body": (
+        "The text of one session law as printed, about 30,000 characters a page; follow "
+        "nextCursor while hasMore. available: false (with a reason) is not charged."
+    ),
+    "get_section_changes": (
+        "Changes our refreshes observed on one section (added, amended, removed), newest first. "
+        "Our capture history: an empty list does not mean the section was never amended."
+    ),
+    "get_case_parentheticals": (
+        "How later decisions describe a case in parentheticals ('holding that ...'), best first, "
+        "with the citing decision. Page with limit and offset while hasMore."
+    ),
+    "get_case_statutes": (
+        "The statutes, regulations and rules a case cites, with mention counts, pinpoints and an "
+        "actId where it resolved to one section. Page with limit and offset while hasMore."
+    ),
+    "list_us_courts": (
+        "US courts with their courtId (for search_us_cases), level, system and state; q matches "
+        "the name. include=coverage adds what we hold per court, include=coverage.years per year."
+    ),
+    "search_us_statutes": (
+        "Search US statutes, regulations, constitutions, court rules and agency "
+        "guidance. Ranks by meaning; matchType 'boolean' takes terms and connectors. "
+        "For a known citation use resolve_citations. 422: change the request, never "
+        "resend it unchanged; 503: retry with backoff."
+    ),
+    "get_us_statute_section_text": (
+        "The text of one US law section by actId. format 'markdown' gives one copy "
+        "with tables and image links. A section printed only as images answers "
+        "bodyUnavailable: true, not charged."
+    ),
+    "search_us_cases": (
+        "Full-text search over US court opinions, one result per case with a snippet. "
+        "Common words alone match too much (a 422): add courtIds, state, courtLevel or "
+        "dateFrom with dateTo. Run case searches one at a time, never in parallel. Court ids: "
+        "list_us_courts; a known citation: resolve_citations."
+    ),
+    "extract_citations": (
+        "Find and resolve every statute, regulation, rule and constitution citation in"
+        " a passage of text. The text is not stored. For a list of citations use "
+        "resolve_citations."
+    ),
+    "list_law_sources": (
+        "What this server holds: each corpusType and its document count per "
+        "jurisdiction. Read before saying a source is missing."
+    ),
+    "get_section_dossier": (
+        "Everything about one law section in one call: text, defined terms, changes, "
+        "citing sections and cases, rulemaking, enactments and register notices."
+    ),
+    "search_state_registers": (
+        "Search state administrative register notices (proposed, adopted, emergency "
+        "rules, hearings, comment periods). Open one with get_rulemaking_record."
+    ),
+    "search_us_bills": (
+        "Keyword search over federal and state bills, one result per bill. Read with "
+        "get_us_bills. A bill is not law: for enacted acts use search_session_laws."
+    ),
+    "search_local_law": (
+        "Keyword or Boolean search over municipal and county codes, charters and "
+        "zoning ordinances, by state and place. Read sections with "
+        "get_local_law_sections."
+    ),
+    "get_local_law_sections": (
+        "Up to 20 local law sections by id, with text (capped per section, the response says "
+        "when it is cut), outline, change dates, the state and federal law each cites and the "
+        "terms it defines."
+    ),
+    "search_legislative_history": (
+        "Search hearings, committee reports, floor debate, CRS reports and state bill "
+        "analyses, or list documents citing a bill, public law, USC section or CFR "
+        "part (references)."
+    ),
+    "get_legislative_history_document": (
+        "One legislative history document by source and id: metadata, links and its passages in "
+        "order, paged by passageCursor. fields 'metadata' skips the text and costs less."
+    ),
+    "get_section_cross_state": (
+        "Provisions in other states on the same subject as one state statute section, "
+        "ranked by similarity. For fifty-state surveys."
+    ),
+}
+
+US_CATALOGUE_TITLES: dict[str, str] = {
+    "extract_citations": "Extract Citations from Text",
+    "list_law_sources": "Law Sources and Coverage",
+    "get_section_dossier": "Section Dossier",
+    "search_state_registers": "Search State Registers",
+    "search_us_bills": "Search US Bills",
+    "search_local_law": "Search Local Law",
+    "get_local_law_sections": "Local Law Sections",
+    "search_legislative_history": "Search Legislative History",
+    "get_legislative_history_document": "Legislative History Document",
+}
+
+TOOL_DESCRIPTIONS.update(US_CATALOGUE_DESCRIPTIONS)
+TOOL_TITLES.update(US_CATALOGUE_TITLES)

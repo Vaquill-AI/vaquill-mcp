@@ -237,6 +237,13 @@ _READ_ONLY = {
 }
 
 
+def _package_version() -> str:
+    """The package version for `serverInfo.version`, never the FastMCP library's own."""
+    from vaquill_mcp import __version__
+
+    return __version__
+
+
 def _annotations(name: str) -> dict[str, object]:
     return {**_READ_ONLY, "title": TOOL_TITLES[name]}
 
@@ -592,6 +599,7 @@ def create_tribunals_server(
 
     mcp = FastMCP(
         name="Vaquill Indian Tribunals",
+        version=_package_version(),
         instructions=instructions_for(CORPUS),
         lifespan=lifespan,
         auth=auth,

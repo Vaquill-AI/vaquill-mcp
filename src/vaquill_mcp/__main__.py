@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 
 from vaquill_mcp.config import _SPEC_PATHS
+from vaquill_mcp.observability import init_sentry
 from vaquill_mcp.server import create_server
 
 
@@ -37,6 +38,8 @@ def main() -> None:
     )
     args = parser.parse_args()
 
+    # A no-op unless SENTRY_DSN is set (and sentry-sdk installed).
+    init_sentry("stdio")
     server = create_server(args.jurisdiction)
     server.run(transport="stdio")
 

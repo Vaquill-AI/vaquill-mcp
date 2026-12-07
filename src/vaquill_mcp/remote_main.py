@@ -84,6 +84,7 @@ from starlette.responses import JSONResponse, PlainTextResponse
 from starlette.routing import Mount, Route
 
 from vaquill_mcp.log_redaction import install_key_redaction
+from vaquill_mcp.observability import init_sentry
 
 logger = logging.getLogger(__name__)
 
@@ -357,6 +358,9 @@ def main() -> None:
     # both in place; `test_query_text_redaction.py` proves it on the installed
     # uvicorn.
     install_key_redaction()
+    # A no-op unless SENTRY_DSN is set. After the redaction, so its log breadcrumbs see
+    # records the filters have already rewritten; its own before_send scrubs again.
+    init_sentry("remote")
 
     import uvicorn
 

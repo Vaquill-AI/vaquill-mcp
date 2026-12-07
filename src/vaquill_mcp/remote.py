@@ -86,7 +86,10 @@ from mcp.types import Icon
 
 from vaquill_mcp import __version__
 from vaquill_mcp.aliases import register_aliases
+from vaquill_mcp.us_tools import register_us_tools
 from vaquill_mcp.brand_assets import square_icon
+from vaquill_mcp.case_search_lock import CaseSearchSerializingTransport
+from vaquill_mcp.observability import ToolCallLog
 from vaquill_mcp.citation_links import CitationReadyResults
 from vaquill_mcp.client_identity import make_client_stamp
 from vaquill_mcp import ops_alerts
@@ -100,6 +103,7 @@ from vaquill_mcp.resources import register_resources
 from vaquill_mcp.server import (
     _ROUTE_MAPS,
     _build_tool_costs,
+    hand_written_costs,
     _derive_mcp_names,
     _fetch_openapi_spec,
     _fetch_public_costs,
@@ -334,7 +338,10 @@ class _RetryTransport(httpx2.AsyncBaseTransport):
 
 
 def _build_transport() -> httpx2.AsyncBaseTransport:
-    return _RetryTransport(httpx2.AsyncHTTPTransport(limits=_POOL_LIMITS))
+    # Outermost, so a retried 429 still holds the per-key case-search lock.
+    return CaseSearchSerializingTransport(
+        _RetryTransport(httpx2.AsyncHTTPTransport(limits=_POOL_LIMITS))
+    )
 
 
 class _PerRequestBearerAuth(httpx2.Auth):
@@ -424,7 +431,8 @@ def create_remote_server(
     # No API key at startup, so the public matrix is used. See
     # `_fetch_public_costs` for why that is complete rather than a compromise,
     # and why the jurisdiction has to be passed through to it explicitly.
-    tool_costs = _build_tool_costs(openapi_spec, _fetch_public_costs(base_url, jurisdiction))
+    cost_entries = _fetch_public_costs(base_url, jurisdiction)
+    tool_costs = _build_tool_costs(openapi_spec, cost_entries)
 
     # ONE client, built here because the provider needs it at construction
     # time, and closed by the lifespan below. An earlier draft built a second
@@ -460,7 +468,7 @@ def create_remote_server(
             logger.info("Remote MCP server stopped")
 
     name = (
-        "Vaquill Legal Research"
+        "Vaquill AI US Law"
         if jurisdiction == "US"
         else f"Vaquill Legal Research ({jurisdiction})"
     )
@@ -477,6 +485,7 @@ def create_remote_server(
     # see brand_assets.py for why it is served from this host.
     server = FastMCP(
         name,
+        version=__version__,
         instructions=instructions_for(jurisdiction),
         lifespan=_lifespan,
         auth=auth,
@@ -527,9 +536,19 @@ def create_remote_server(
     # structured content, which would drop a line StaleNotice appends to `content`.
     if jurisdiction == "US":
         server.add_middleware(CitationReadyResults())
+    # Innermost of all: one log line per call, and it sees upstream errors unrewritten. It
+    # leaves the result alone, so CitationReadyResults' rebuild is unaffected.
+    server.add_middleware(ToolCallLog(server.name))
     register_aliases(
         server, client, jurisdiction, base_url, published_tool_names(openapi_spec)
     )
+    if jurisdiction == "US":
+        register_us_tools(
+            server,
+            client,
+            published_tool_names(openapi_spec),
+            hand_written_costs(cost_entries),
+        )
     register_resources(server, client, jurisdiction)
     register_prompts(server, jurisdiction)
     return server

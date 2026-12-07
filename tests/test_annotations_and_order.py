@@ -127,8 +127,9 @@ def test_the_three_post_reads_are_read_only() -> None:
     """
     for path in (
         "/api/v1/us/statutes/search",
-        "/api/v1/us/statutes/sections",
-        "/api/v1/us/statutes/resolve",
+        "/api/v1/us/statutes/count",
+        "/api/v1/us/bills/search",
+        "/api/v1/us/registers/search",
         "/api/v1/in/acts/search",
     ):
         assert _is_read_only(_route("POST", path, {"200"})), path

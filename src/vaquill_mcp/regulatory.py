@@ -305,6 +305,13 @@ _DO_NOT_ANSWER = (
 )
 
 
+def _package_version() -> str:
+    """The package version for `serverInfo.version`, never the FastMCP library's own."""
+    from vaquill_mcp import __version__
+
+    return __version__
+
+
 def _safe_message(response: httpx2.Response, message: object) -> str | None:
     """An upstream 400's message, or None when it should not be shown.
 
@@ -1262,6 +1269,7 @@ def create_regulatory_server(
 
     mcp = FastMCP(
         name="Vaquill Indian Regulatory",
+        version=_package_version(),
         instructions=instructions_for(CORPUS),
         lifespan=lifespan,
         auth=auth,

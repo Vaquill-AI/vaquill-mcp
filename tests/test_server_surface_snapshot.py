@@ -151,9 +151,13 @@ def test_the_snapshot_is_not_empty() -> None:
     """A truncated golden would make the parametrized test vacuous."""
     golden = json.loads(_GOLDEN.read_text())
     assert set(golden) == {"US", "IN"}
-    for jurisdiction, minimum in (("US", 50), ("IN", 20)):
+    # US: the 35-tool catalogue, named "Vaquill AI US Law" (owner, 2026-12-07).
+    for jurisdiction, minimum, name in (
+        ("US", 35, "Vaquill AI US Law"),
+        ("IN", 20, "Vaquill Legal Research"),
+    ):
         surface = golden[jurisdiction]
-        assert surface["serverName"].startswith("Vaquill Legal Research")
+        assert surface["serverName"].startswith(name)
         assert len(surface["tools"]) >= minimum
         assert set(surface["aliasInputSchemas"]) == set(_ALIASES)
         # The code-registered aliases carry no tags; the derived tools do.

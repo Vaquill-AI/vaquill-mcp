@@ -33,6 +33,8 @@ from mcp.types import ToolAnnotations
 
 from vaquill_mcp import __version__
 from vaquill_mcp.aliases import register_aliases
+from vaquill_mcp.case_search_lock import CaseSearchSerializingTransport
+from vaquill_mcp.observability import ToolCallLog
 from vaquill_mcp.citation_links import CitationReadyResults
 from vaquill_mcp.client_identity import make_client_stamp
 from vaquill_mcp.case_law_errors import CaseLawErrorGuidance, StaleNotice
@@ -48,7 +50,9 @@ from vaquill_mcp.instructions import instructions_for
 from vaquill_mcp.ordering import DeterministicToolOrder
 from vaquill_mcp.prompts import register_prompts
 from vaquill_mcp.resources import register_resources
+from vaquill_mcp.schema_compact import compact_us_schema
 from vaquill_mcp.schema_slim import slim_input_schema
+from vaquill_mcp.us_tools import US_TOOL_PRICED_ROUTES, register_us_tools
 
 logger = logging.getLogger(__name__)
 
@@ -122,7 +126,13 @@ def _derive_mcp_names(spec: dict) -> dict[str, str]:
     must not take part in collision disambiguation either.
     """
     entries: list[tuple[str, str, str]] = []  # (operation_id, resource, base_name)
-    for path, _method, op in _published_operations(spec):
+    names: dict[str, str] = {}
+    for path, method, op in _published_operations(spec):
+        # The US catalogue is an allow-list: its names are stated there, never derived.
+        us_name = US_TOOL_ROUTES.get((method.upper(), path))
+        if us_name and op.get("operationId"):
+            names[op["operationId"]] = us_name
+            continue
         segs = [
             s
             for s in path.strip("/").split("/")
@@ -142,7 +152,6 @@ def _derive_mcp_names(spec: dict) -> dict[str, str]:
         func = op_id.split("_api_v1_", 1)[0]
         entries.append((op_id, resource, _FUNC_OVERRIDES.get(func, func)))
     counts = Counter(base for _, _, base in entries)
-    names: dict[str, str] = {}
     for op_id, resource, base in entries:
         if counts[base] > 1 and resource and not base.startswith(f"{resource}_"):
             base = f"{resource}_{base}"
@@ -192,84 +201,74 @@ def published_tool_names(spec: dict) -> set[str]:
 # exactly the nine alert operations in the committed US document and nothing
 # in either document besides them.
 
+# ---------------------------------------------------------------------------
+# US catalogue: an ALLOW-list (2026-12-07)
+# ---------------------------------------------------------------------------
+# Every US tool generated from the OpenAPI document is named here, by method and path. Anything
+# else in the US document is excluded, so a new backend route NEVER becomes a tool by itself: it
+# needs a curated name, description and a line here. Before this the US side was a deny-list, and
+# each new backend route went live in the MCP with its raw API text on the next restart (bills,
+# registers, local law and the dossier all did, 2026-12-07).
+#
+# The other 13 US tools are hand-written in `us_tools.py` (one-or-many reads, merged rulemaking,
+# citations of either kind, credit usage) and in `aliases.py` (`search`, `fetch`).
+US_TOOL_ROUTES: dict[tuple[str, str], str] = {
+    ("POST", "/api/v1/us/statutes/search"): "search_us_statutes",
+    ("POST", "/api/v1/us/statutes/count"): "count_statute_sections",
+    ("GET", "/api/v1/us/statutes/divisions"): "list_statute_divisions",
+    ("GET", "/api/v1/us/statutes/coverage"): "list_law_sources",
+    ("POST", "/api/v1/us/statutes/extract-citations"): "extract_citations",
+    ("GET", "/api/v1/us/statutes/section/{act_id}/body"): "get_us_statute_section_text",
+    ("GET", "/api/v1/us/statutes/section/{act_id}/dossier"): "get_section_dossier",
+    (
+        "GET",
+        "/api/v1/us/statutes/section/{act_id}/cross-state",
+    ): "get_section_cross_state",
+    ("GET", "/api/v1/us/statutes/section/{act_id}/changes"): "get_section_changes",
+    ("POST", "/api/v1/us/cases/search"): "search_us_cases",
+    ("GET", "/api/v1/us/cases/{case_id}/parentheticals"): "get_case_parentheticals",
+    ("GET", "/api/v1/us/cases/{case_id}/statutes"): "get_case_statutes",
+    ("GET", "/api/v1/us/courts"): "list_us_courts",
+    ("GET", "/api/v1/us/session-laws/list"): "list_session_laws",
+    ("POST", "/api/v1/us/session-laws/search"): "search_session_laws",
+    ("GET", "/api/v1/us/session-laws/{session_law_id}/body"): "get_session_law_body",
+    ("POST", "/api/v1/us/registers/search"): "search_state_registers",
+    ("POST", "/api/v1/us/bills/search"): "search_us_bills",
+    ("POST", "/api/v1/us/local-law/search"): "search_local_law",
+    ("GET", "/api/v1/us/local-law/sections"): "get_local_law_sections",
+    ("POST", "/api/v1/us/legislative-history/search"): "search_legislative_history",
+    (
+        "GET",
+        "/api/v1/us/legislative-history/documents/{source}/{doc_id}",
+    ): "get_legislative_history_document",
+}
+
+_US_TOOL_NAMES: frozenset[str] = frozenset(US_TOOL_ROUTES.values())
+
+
+def _route_pattern(path: str) -> str:
+    """An anchored regex for one OpenAPI path, each `{param}` one path segment."""
+    return "^" + re.sub(r"\\\{[^}]+\\\}", "[^/]+", re.escape(path)) + "$"
+
+
+def is_us_path(path: str) -> bool:
+    """Whether a path belongs to the US document (everything that is not `/api/v1/in/...`)."""
+    return not path.startswith("/api/v1/in/")
+
+
 _ROUTE_MAPS: list[RouteMap] = [
+    *(
+        RouteMap(methods=[method], pattern=_route_pattern(path), mcp_type=MCPType.TOOL)
+        for (method, path) in US_TOOL_ROUTES
+    ),
+    # Everything else in the US document. The negative lookahead keeps the India document's
+    # routes out of this rule; they follow the deny-list below.
+    RouteMap(pattern=r"^/api/v1/(?!in/)", mcp_type=MCPType.EXCLUDE),
     RouteMap(pattern=r".*/ask/stream$", mcp_type=MCPType.EXCLUDE),
-    RouteMap(pattern=r"^/api/v1/boards/?$", mcp_type=MCPType.EXCLUDE),
-    RouteMap(pattern=r"^/api/v1/watches(?:/.*)?$", mcp_type=MCPType.EXCLUDE),
-    # US local law (2026-12-07): HELD until its curated tools ship (descriptions, read-only
-    # search, hidden offset/includeBody). The backend publishes the routes; without this a restart
-    # would publish them with the raw API text. Delete this entry in the same change as the curation.
-    RouteMap(pattern=r"^/api/v1/us/local-law/.*$", mcp_type=MCPType.EXCLUDE),
-    # Bills, state registers, the section dossier and the statutes source list (2026-12-07): HELD
-    # until curated. The 7f86dd3 redeploy re-read the live document and published them with the
-    # raw API text (prices, REST paths). Delete an entry in the same change that curates it.
-    RouteMap(pattern=r"^/api/v1/us/bills(?:/.*)?$", mcp_type=MCPType.EXCLUDE),
-    RouteMap(pattern=r"^/api/v1/us/registers(?:/.*)?$", mcp_type=MCPType.EXCLUDE),
-    RouteMap(
-        pattern=r"^/api/v1/us/statutes/(?:section/[^/]+/(?:register-notices|dossier)|sources)$",
-        mcp_type=MCPType.EXCLUDE,
-    ),
-    # US legislative history: HELD until curated. The backend mounts these only when its flag is
-    # on, and the next restart would then publish them with the raw API text.
-    RouteMap(pattern=r"^/api/v1/us/legislative-history(?:/.*)?$", mcp_type=MCPType.EXCLUDE),
-    # One court by id is not a tool: `list_us_courts` already returns every court
-    # record and narrows by state, level and system, and a case carries its own
-    # court name, so a second tool would only widen the catalogue a model chooses
-    # from. The REST route stays live. Anchored at both ends so it cannot swallow
-    # `/us/courts` (the list, which also answers coverage through `include=coverage`)
-    # or a future `/us/courts/{id}/...` route.
-    RouteMap(pattern=r"^/api/v1/us/courts/[^/]+$", mcp_type=MCPType.EXCLUDE),
-    # The rest of the case-law surface that is NOT a tool, a product decision of 2026-11-21 like
-    # the alerts. The REST API keeps every route; the catalogue a model chooses from does not.
-    #   cases/changes            a sync feed for programs that mirror the data, not research
-    #   dockets/{id}/entries, docket-entries/{id}/documents
-    #                            no docket sheet entries or filings are held (0 rows in
-    #                            production), so the tool returned an empty page for every
-    #                            docket and still cost a credit. Excluded here, which is
-    #                            correct whether or not the live document still carries the
-    #                            route: an exclusion for an absent route matches nothing.
-    #   files/{id}, oral-arguments/*
-    #                            file and audio links are short-lived signed URLs a model cannot
-    #                            open, and the oral argument record is metadata that is of no use
-    #                            without its recording
-    #   judges/{id}/disclosures, disclosures/{id}
-    #                            report records whose substance is a file behind a signed link
-    # Anchored at both ends, one alternative per route.
-    RouteMap(
-        pattern=(
-            r"^/api/v1/us/(?:cases/changes"
-            r"|dockets/[^/]+/entries"
-            r"|docket-entries/[^/]+/documents"
-            r"|files/[^/]+"
-            r"|oral-arguments(?:/.+)?"
-            r"|judges/[^/]+/disclosures"
-            r"|disclosures/[^/]+)$"
-        ),
-        mcp_type=MCPType.EXCLUDE,
-    ),
-    # Agent signup (keyless, published in the US document since 2026-11-12) is how an
-    # agent GETS a key; an MCP session already has one, so it is never a tool.
-    RouteMap(
-        pattern=r"^/api/v1/agent/(?:signup|verify|token|x402/credits)$",
-        mcp_type=MCPType.EXCLUDE,
-    ),
-    # Translation is a REST product, not a tool, a product decision of 2026-11-26.
-    # It is a different product sharing a context window with legal research: billed
-    # in PAGES in INR rather than credits, with no bearing on what the law says. Its
-    # eight tools were MEASURED at ~3,848 tokens of definition, 33% of the India
-    # catalogue's ~11,720, because their descriptions are really API documentation
-    # (status tables, page arithmetic, auth scopes). `create_document` alone cost
-    # ~872, more than the whole acts-citation group.
-    #
-    # Anthropic's tool guidance is the test applied here, not a tool count: "make
-    # sure each tool you build has a clear, distinct purpose", and overlapping or
-    # off-purpose tools "distract agents from pursuing efficient strategies". The
-    # same one-corpus-per-connection argument is in `tribunals_main`'s docstring.
-    #
-    # The REST routes stay live and documented; only the catalogue a model chooses
-    # from shrinks. One prefix covers all eight (balance, documents, documents/{id},
-    # documents/{id}/content, files, languages, packs, translations), so a new
-    # translation route is excluded by default rather than silently published.
+    # India translation, file and regulatory routes: see each entry.
+    # Translation is a REST product, not a tool, a product decision of 2026-11-26 (billed in
+    # pages in INR, ~3,848 tokens of definitions that were really API documentation). One prefix
+    # covers all eight routes, so a new translation route is excluded by default.
     RouteMap(
         pattern=r"^/api/v1/in/translation(?:/.*)?$",
         mcp_type=MCPType.EXCLUDE,
@@ -549,6 +548,21 @@ def _build_tool_costs(spec: dict, cost_entries: list[dict]) -> dict[str, str]:
     return tool_costs
 
 
+def hand_written_costs(cost_entries: list[dict]) -> dict[str, str]:
+    """Cost lines for the hand-written US tools, from the pricing row of their route."""
+    by_endpoint: dict[str, list[dict]] = {}
+    for entry in cost_entries:
+        if entry.get("endpoint"):
+            by_endpoint.setdefault(entry["endpoint"], []).append(entry)
+    out: dict[str, str] = {}
+    for name, path in US_TOOL_PRICED_ROUTES.items():
+        matches = by_endpoint.get(_pricing_endpoint_for_route(path))
+        line = _format_cost(matches) if matches else ""
+        if line:
+            out[name] = line
+    return out
+
+
 def _pricing_url(base_url: str, jurisdiction: str, *, full: bool) -> str:
     """The pricing route that belongs to ONE jurisdiction, and only that one.
 
@@ -685,8 +699,6 @@ def _fetch_full_costs(base_url: str, api_key: str, jurisdiction: str) -> list[di
 _READ_ONLY_POSTS: frozenset[str] = frozenset(
     {
         "/us/statutes/search",
-        "/us/statutes/sections",
-        "/us/statutes/resolve",
         # Returns a COUNT for a scope and changes nothing. POST only because the
         # filter set is too large for a query string, the same reason /search is.
         # Absent here it fell to the write default, so a client that gates writes
@@ -695,18 +707,20 @@ _READ_ONLY_POSTS: frozenset[str] = frozenset(
         # The text-in counterpart of /resolve: extracts and resolves the
         # citations in a pasted document. The text is never stored.
         "/us/statutes/extract-citations",
-        # Session laws, added 2026-10-05. Both are POST-as-query: a keyword
-        # search and a read of up to 50 records. Missing here, they shipped
+        # Session laws, added 2026-10-05. POST-as-query keyword search (the batch
+        # read moved to us_tools.py on 2026-12-07). Missing here, they shipped
         # with readOnlyHint false, because the fixture the classification
         # guard reads predated them.
         "/us/session-laws/search",
-        "/us/session-laws/batch",
-        # US case law, added 2026-11-21: all four are POST-as-query (a search, a
-        # citation resolve and two batch reads by id) and write nothing.
+        # US case law, added 2026-11-21: POST-as-query, writes nothing. The resolve and
+        # batch reads moved to hand-written tools (us_tools.py) on 2026-12-07.
         "/us/cases/search",
-        "/us/cases/resolve",
-        "/us/cases/batch",
-        "/us/opinions/batch",
+        # The 35-tool catalogue (2026-12-07) publishes four more POST-as-query searches.
+        # They read and write nothing; absent here they shipped readOnlyHint false.
+        "/us/bills/search",
+        "/us/legislative-history/search",
+        "/us/local-law/search",
+        "/us/registers/search",
         "/in/acts/search",
         # POST-as-query: resolves a batch of citations and writes nothing.
         "/in/acts/resolve",
@@ -865,7 +879,7 @@ def _make_customize_component(tool_costs: dict[str, str]):
         if component.name in TOOL_DESCRIPTIONS:
             description = TOOL_DESCRIPTIONS[component.name]
             cost_line = tool_costs.get(component.name)
-            if cost_line:
+            if cost_line and cost_line not in description:
                 description = f"{description} {cost_line}"
             component.description = description
 
@@ -888,6 +902,10 @@ def _make_customize_component(tool_costs: dict[str, str]):
                 component.name,
                 slim_input_schema(component.name, component.parameters),
             )
+            if component.name in _US_TOOL_NAMES:
+                component.parameters = compact_us_schema(
+                    component.name, component.parameters
+                )
             component.annotations = _annotations_for(route, component.name)
 
         # Tag all components for discoverability
@@ -986,9 +1004,8 @@ def create_server(jurisdiction: str | None = None) -> FastMCP:
 
     # Fetch the live credit-cost matrix so each tool description carries an
     # accurate, never-drifting cost line (best-effort; empty on failure).
-    tool_costs = _build_tool_costs(
-        openapi_spec, _fetch_full_costs(base_url, api_key, jurisdiction)
-    )
+    cost_entries = _fetch_full_costs(base_url, api_key, jurisdiction)
+    tool_costs = _build_tool_costs(openapi_spec, cost_entries)
 
     # Create authenticated HTTP client.
     # The auth header is set on the client so ALL requests carry it.
@@ -1006,6 +1023,8 @@ def create_server(jurisdiction: str | None = None) -> FastMCP:
         # from whichever client they launched it in. See client_identity.py.
         event_hooks={"request": [make_client_stamp(user_agent)]},
         timeout=httpx2.Timeout(timeout, connect=10.0),
+        # Parallel case-law searches on one key 429 at the backend; queue them here.
+        transport=CaseSearchSerializingTransport(httpx2.AsyncHTTPTransport()),
     )
 
     # Lifespan context manager to cleanly close the httpx client on shutdown.
@@ -1021,11 +1040,16 @@ def create_server(jurisdiction: str | None = None) -> FastMCP:
     # The name carries the jurisdiction so a user running both servers can
     # tell them apart in a client that lists them side by side.
     name = (
-        "Vaquill Legal Research"
+        "Vaquill AI US Law"
         if jurisdiction == "US"
         else f"Vaquill Legal Research ({jurisdiction})"
     )
-    mcp = FastMCP(name=name, instructions=instructions_for(jurisdiction), lifespan=_lifespan)
+    mcp = FastMCP(
+        name=name,
+        version=__version__,
+        instructions=instructions_for(jurisdiction),
+        lifespan=_lifespan,
+    )
 
     provider = OpenAPIProvider(
         openapi_spec=openapi_spec,
@@ -1049,6 +1073,9 @@ def create_server(jurisdiction: str | None = None) -> FastMCP:
     # structured content, which would drop a line StaleNotice appends to `content`.
     if jurisdiction == "US":
         mcp.add_middleware(CitationReadyResults())
+    # Innermost of all: one log line per call, and it sees upstream errors unrewritten. It
+    # leaves the result alone, so CitationReadyResults' rebuild is unaffected.
+    mcp.add_middleware(ToolCallLog(mcp.name))
 
     # The generic search/fetch pair that research-style clients match on.
     # Additive: every typed tool above is untouched, and the aliases stand down
@@ -1061,6 +1088,15 @@ def create_server(jurisdiction: str | None = None) -> FastMCP:
         base_url,
         published_tool_names(openapi_spec),
     )
+    # The US tools that are not one route each (one-or-many reads, merged rulemaking,
+    # citations of either kind, credit usage). See us_tools.py.
+    if jurisdiction == "US":
+        register_us_tools(
+            mcp,
+            client,
+            published_tool_names(openapi_spec),
+            hand_written_costs(cost_entries),
+        )
 
     # The other two MCP primitives. `OpenAPIProvider` only ever emits tools, so
     # a server built purely from it publishes tools, 0 resources and 0

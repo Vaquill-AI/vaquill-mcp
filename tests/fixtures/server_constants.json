@@ -48,94 +48,227 @@
     "/in/acts/resolve",
     "/in/acts/search",
     "/in/cases/resolve",
-    "/us/cases/batch",
-    "/us/cases/resolve",
+    "/us/bills/search",
     "/us/cases/search",
-    "/us/opinions/batch",
-    "/us/session-laws/batch",
+    "/us/legislative-history/search",
+    "/us/local-law/search",
+    "/us/registers/search",
     "/us/session-laws/search",
     "/us/statutes/count",
     "/us/statutes/extract-citations",
-    "/us/statutes/resolve",
-    "/us/statutes/search",
-    "/us/statutes/sections"
+    "/us/statutes/search"
   ],
   "_ROUTE_MAPS": [
+    {
+      "mcpTags": [],
+      "mcpType": "TOOL",
+      "methods": [
+        "POST"
+      ],
+      "pattern": "^/api/v1/us/statutes/search$",
+      "tags": []
+    },
+    {
+      "mcpTags": [],
+      "mcpType": "TOOL",
+      "methods": [
+        "POST"
+      ],
+      "pattern": "^/api/v1/us/statutes/count$",
+      "tags": []
+    },
+    {
+      "mcpTags": [],
+      "mcpType": "TOOL",
+      "methods": [
+        "GET"
+      ],
+      "pattern": "^/api/v1/us/statutes/divisions$",
+      "tags": []
+    },
+    {
+      "mcpTags": [],
+      "mcpType": "TOOL",
+      "methods": [
+        "GET"
+      ],
+      "pattern": "^/api/v1/us/statutes/coverage$",
+      "tags": []
+    },
+    {
+      "mcpTags": [],
+      "mcpType": "TOOL",
+      "methods": [
+        "POST"
+      ],
+      "pattern": "^/api/v1/us/statutes/extract\\-citations$",
+      "tags": []
+    },
+    {
+      "mcpTags": [],
+      "mcpType": "TOOL",
+      "methods": [
+        "GET"
+      ],
+      "pattern": "^/api/v1/us/statutes/section/[^/]+/body$",
+      "tags": []
+    },
+    {
+      "mcpTags": [],
+      "mcpType": "TOOL",
+      "methods": [
+        "GET"
+      ],
+      "pattern": "^/api/v1/us/statutes/section/[^/]+/dossier$",
+      "tags": []
+    },
+    {
+      "mcpTags": [],
+      "mcpType": "TOOL",
+      "methods": [
+        "GET"
+      ],
+      "pattern": "^/api/v1/us/statutes/section/[^/]+/cross\\-state$",
+      "tags": []
+    },
+    {
+      "mcpTags": [],
+      "mcpType": "TOOL",
+      "methods": [
+        "GET"
+      ],
+      "pattern": "^/api/v1/us/statutes/section/[^/]+/changes$",
+      "tags": []
+    },
+    {
+      "mcpTags": [],
+      "mcpType": "TOOL",
+      "methods": [
+        "POST"
+      ],
+      "pattern": "^/api/v1/us/cases/search$",
+      "tags": []
+    },
+    {
+      "mcpTags": [],
+      "mcpType": "TOOL",
+      "methods": [
+        "GET"
+      ],
+      "pattern": "^/api/v1/us/cases/[^/]+/parentheticals$",
+      "tags": []
+    },
+    {
+      "mcpTags": [],
+      "mcpType": "TOOL",
+      "methods": [
+        "GET"
+      ],
+      "pattern": "^/api/v1/us/cases/[^/]+/statutes$",
+      "tags": []
+    },
+    {
+      "mcpTags": [],
+      "mcpType": "TOOL",
+      "methods": [
+        "GET"
+      ],
+      "pattern": "^/api/v1/us/courts$",
+      "tags": []
+    },
+    {
+      "mcpTags": [],
+      "mcpType": "TOOL",
+      "methods": [
+        "GET"
+      ],
+      "pattern": "^/api/v1/us/session\\-laws/list$",
+      "tags": []
+    },
+    {
+      "mcpTags": [],
+      "mcpType": "TOOL",
+      "methods": [
+        "POST"
+      ],
+      "pattern": "^/api/v1/us/session\\-laws/search$",
+      "tags": []
+    },
+    {
+      "mcpTags": [],
+      "mcpType": "TOOL",
+      "methods": [
+        "GET"
+      ],
+      "pattern": "^/api/v1/us/session\\-laws/[^/]+/body$",
+      "tags": []
+    },
+    {
+      "mcpTags": [],
+      "mcpType": "TOOL",
+      "methods": [
+        "POST"
+      ],
+      "pattern": "^/api/v1/us/registers/search$",
+      "tags": []
+    },
+    {
+      "mcpTags": [],
+      "mcpType": "TOOL",
+      "methods": [
+        "POST"
+      ],
+      "pattern": "^/api/v1/us/bills/search$",
+      "tags": []
+    },
+    {
+      "mcpTags": [],
+      "mcpType": "TOOL",
+      "methods": [
+        "POST"
+      ],
+      "pattern": "^/api/v1/us/local\\-law/search$",
+      "tags": []
+    },
+    {
+      "mcpTags": [],
+      "mcpType": "TOOL",
+      "methods": [
+        "GET"
+      ],
+      "pattern": "^/api/v1/us/local\\-law/sections$",
+      "tags": []
+    },
+    {
+      "mcpTags": [],
+      "mcpType": "TOOL",
+      "methods": [
+        "POST"
+      ],
+      "pattern": "^/api/v1/us/legislative\\-history/search$",
+      "tags": []
+    },
+    {
+      "mcpTags": [],
+      "mcpType": "TOOL",
+      "methods": [
+        "GET"
+      ],
+      "pattern": "^/api/v1/us/legislative\\-history/documents/[^/]+/[^/]+$",
+      "tags": []
+    },
+    {
+      "mcpTags": [],
+      "mcpType": "EXCLUDE",
+      "methods": "*",
+      "pattern": "^/api/v1/(?!in/)",
+      "tags": []
+    },
     {
       "mcpTags": [],
       "mcpType": "EXCLUDE",
       "methods": "*",
       "pattern": ".*/ask/stream$",
-      "tags": []
-    },
-    {
-      "mcpTags": [],
-      "mcpType": "EXCLUDE",
-      "methods": "*",
-      "pattern": "^/api/v1/boards/?$",
-      "tags": []
-    },
-    {
-      "mcpTags": [],
-      "mcpType": "EXCLUDE",
-      "methods": "*",
-      "pattern": "^/api/v1/watches(?:/.*)?$",
-      "tags": []
-    },
-    {
-      "mcpTags": [],
-      "mcpType": "EXCLUDE",
-      "methods": "*",
-      "pattern": "^/api/v1/us/local-law/.*$",
-      "tags": []
-    },
-    {
-      "mcpTags": [],
-      "mcpType": "EXCLUDE",
-      "methods": "*",
-      "pattern": "^/api/v1/us/bills(?:/.*)?$",
-      "tags": []
-    },
-    {
-      "mcpTags": [],
-      "mcpType": "EXCLUDE",
-      "methods": "*",
-      "pattern": "^/api/v1/us/registers(?:/.*)?$",
-      "tags": []
-    },
-    {
-      "mcpTags": [],
-      "mcpType": "EXCLUDE",
-      "methods": "*",
-      "pattern": "^/api/v1/us/statutes/(?:section/[^/]+/(?:register-notices|dossier)|sources)$",
-      "tags": []
-    },
-    {
-      "mcpTags": [],
-      "mcpType": "EXCLUDE",
-      "methods": "*",
-      "pattern": "^/api/v1/us/legislative-history(?:/.*)?$",
-      "tags": []
-    },
-    {
-      "mcpTags": [],
-      "mcpType": "EXCLUDE",
-      "methods": "*",
-      "pattern": "^/api/v1/us/courts/[^/]+$",
-      "tags": []
-    },
-    {
-      "mcpTags": [],
-      "mcpType": "EXCLUDE",
-      "methods": "*",
-      "pattern": "^/api/v1/us/(?:cases/changes|dockets/[^/]+/entries|docket-entries/[^/]+/documents|files/[^/]+|oral-arguments(?:/.+)?|judges/[^/]+/disclosures|disclosures/[^/]+)$",
-      "tags": []
-    },
-    {
-      "mcpTags": [],
-      "mcpType": "EXCLUDE",
-      "methods": "*",
-      "pattern": "^/api/v1/agent/(?:signup|verify|token|x402/credits)$",
       "tags": []
     },
     {

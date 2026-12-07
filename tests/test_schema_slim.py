@@ -167,6 +167,22 @@ def test_no_uncurated_parameter_exceeds_the_budget(jurisdiction: str, tool: str)
     prose the API reference needed. Without this it ships straight into every
     caller's context on every turn and nothing says so.
     """
+    if jurisdiction == "US":
+        # The US catalogue is compacted after slimming (schema_compact.py), which cuts every
+        # parameter description to one short sentence, so the budget is measured there.
+        from vaquill_mcp.schema_compact import compact_us_schema
+
+        compacted = compact_us_schema(
+            tool, slim_input_schema(tool, _CATALOGUES["US"][tool])
+        )
+        long = [
+            (name, len(p.get("description", "")))
+            for name, p in (compacted.get("properties") or {}).items()
+            if isinstance(p, dict)
+            and len(p.get("description", "")) > _DESCRIPTION_BUDGET
+        ]
+        assert not long, f"US {tool}: compacted descriptions over budget: {long}"
+        return
     overruns = uncurated_overruns(tool, _CATALOGUES[jurisdiction][tool])
     assert not overruns, (
         f"{jurisdiction} {tool}: parameters inherit descriptions over "

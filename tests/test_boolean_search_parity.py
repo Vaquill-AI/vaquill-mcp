@@ -89,7 +89,8 @@ async def test_count_accepts_a_boolean_query(
     props = tool.parameters["properties"]
     assert "query" in props
     match_type = props["matchType"]
-    consts = [branch.get("const") for branch in match_type.get("anyOf", [])]
+    # The US compaction folds `anyOf: [{const}, null]` into the const itself.
+    consts = [branch.get("const") for branch in match_type.get("anyOf", [match_type])]
     assert "boolean" in consts, "count takes only the Boolean matchType"
     # Neither is required: omitting both still counts a bare scope.
     assert "query" not in (tool.parameters.get("required") or [])
