@@ -86,6 +86,13 @@
       "mcpTags": [],
       "mcpType": "EXCLUDE",
       "methods": "*",
+      "pattern": "^/api/v1/us/local-law/.*$",
+      "tags": []
+    },
+    {
+      "mcpTags": [],
+      "mcpType": "EXCLUDE",
+      "methods": "*",
       "pattern": "^/api/v1/us/courts/[^/]+$",
       "tags": []
     },
