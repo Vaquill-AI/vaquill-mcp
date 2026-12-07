@@ -28,7 +28,7 @@
         },
         {
           "name": "VAQUILL_JURISDICTION",
-          "description": "Which corpus this local server serves: US (the default) or IN for Indian primary law. Indian regulatory publications are hosted only, at https://reg-mcp.vaquill.ai/mcp.",
+          "description": "Which corpus this local server serves: US (the default) or IN for Indian law. Indian regulatory publications are hosted only, at https://reg-mcp.vaquill.ai/mcp.",
           "isRequired": false,
           "format": "string",
           "default": "US",

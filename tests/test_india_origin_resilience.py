@@ -109,7 +109,7 @@ def test_the_india_origin_app_rate_limits_registration_at_600(
     assert registration_guard.RegistrationRateLimit(None).limit == 600
 
 
-@pytest.mark.parametrize("slug", ["regulatory", "tribunals"])
+@pytest.mark.parametrize("slug", ["regulatory"])
 def test_the_hand_declared_origins_rate_limit_registration_at_600(
     slug: str, monkeypatch: pytest.MonkeyPatch, respx_mock: Any
 ) -> None:
@@ -128,14 +128,14 @@ def test_the_hand_declared_origins_rate_limit_registration_at_600(
     assert registration_guard.RegistrationRateLimit(None).limit == 600
 
 
-@pytest.mark.parametrize("slug", ["regulatory", "tribunals"])
+@pytest.mark.parametrize("slug", ["regulatory"])
 def test_the_hosted_origin_client_retries_and_alerts(
     slug: str,
     monkeypatch: pytest.MonkeyPatch,
     respx_mock: Any,
     clients: list[httpx2.AsyncClient],
 ) -> None:
-    """reg-mcp and tribunals-mcp serve through the client `build_app` makes.
+    """reg-mcp serves through the client `build_app` makes.
 
     The factories build their own client only when handed none (local stdio),
     so the hosted servers get the retry transport only if this one has it.

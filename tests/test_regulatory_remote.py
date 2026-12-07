@@ -466,7 +466,7 @@ def _hosted_console_scripts() -> set[str]:
 def test_the_dockerfile_names_every_hosted_server_it_can_build() -> None:
     """The comment above `ARG SERVER` is the only place an operator learns which
     value builds which origin, and it is a hand-kept list beside the real one
-    (`[project.scripts]`). It went stale once already: `vaquill-mcp-tribunals`
+    (`[project.scripts]`). It went stale once already: a hosted script
     existed and was not listed, so nobody setting up that Dokploy application
     could tell what to pass. The expected set is parsed, never retyped."""
     hosted = _hosted_console_scripts()

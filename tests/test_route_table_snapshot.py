@@ -3,7 +3,7 @@
 The order of a Starlette route list is behaviour, not layout: `Mount("/")`
 matches everything and hands a request to the first matching Mount without
 falling through, so a route moved below it stops existing. This pins, for
-`remote_main`, `regulatory_main` and `tribunals_main`:
+`remote_main` and `regulatory_main`:
 
 * each top-level route's index, path, kind (`Route` or `Mount`) and methods;
 * the routes INSIDE each Mount, with OAuth off and with OAuth on, because OAuth
@@ -41,9 +41,6 @@ _TOKEN = "challenge-token-for-tests"  # fake, set only for the duration of one t
 _APPS = [
     pytest.param("vaquill_mcp.remote_main", "https://mcp.vaquill.ai", id="remote_main"),
     pytest.param("vaquill_mcp.regulatory_main", "https://reg-mcp.vaquill.ai", id="regulatory_main"),
-    pytest.param(
-        "vaquill_mcp.tribunals_main", "https://tribunals-mcp.vaquill.ai", id="tribunals_main"
-    ),
 ]
 _OAUTH_GROUP = (
     "VAQUILL_OAUTH_UPSTREAM_JWKS_URI",

@@ -1,9 +1,9 @@
 """Entry point for the remote Vaquill MCP server.
 
-Serves US primary law over Streamable HTTP, at TWO URL shapes:
+Serves US legal data over Streamable HTTP, at TWO URL shapes:
 
-    https://mcp.vaquill.ai/mcp                US primary law
-    https://mcp.vaquill.ai/s/{api_key}        US primary law, key in the path
+    https://mcp.vaquill.ai/mcp                US legal data
+    https://mcp.vaquill.ai/s/{api_key}        US legal data, key in the path
 
 The `/mcp` form takes the key as `Authorization: Bearer`. The `/s/{api_key}`
 form takes it in the path, for the Claude.ai authless integration that cannot

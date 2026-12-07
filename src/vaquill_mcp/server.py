@@ -1,4 +1,4 @@
-"""Vaquill MCP Server - US primary law as MCP tools, plus Indian legislation.
+"""Vaquill MCP Server - US legal data as MCP tools, plus Indian legislation.
 
 Uses FastMCP with an OpenAPIProvider to auto-generate tools from the Vaquill
 OpenAPI spec, with custom tool names and descriptions optimized for LLM agents.
@@ -278,7 +278,7 @@ _ROUTE_MAPS: list[RouteMap] = [
     # `json.JSONDecodeError`, so a PDF body raises UnicodeDecodeError (a tool error, after the
     # route has already charged) or, if it happened to decode, puts bytes into the model's
     # context as text. The US catalogue excludes `files/*` for the same reason. The tribunal
-    # matter file is a tool on `tribunals-mcp`, which hand-writes it and returns a resource.
+    # matter file has no tool since the standalone tribunals origin was removed (2026-12-08).
     # `hasFile` stays on the record tools; the REST routes stay live. One alternative per route,
     # anchored at both ends, so a new sibling is published by default rather than swallowed.
     RouteMap(

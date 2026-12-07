@@ -119,9 +119,8 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
 #   mcp.vaquill.ai (US only)       SERVER=vaquill-mcp-remote       (the default)
 #   in-mcp.vaquill.ai (India)      SERVER=vaquill-mcp-origin, VAQUILL_ORIGIN=india
 #   the regulatory origin          SERVER=vaquill-mcp-regulatory
-#   the tribunals origin           SERVER=vaquill-mcp-tribunals
 #   any origin in origin.ORIGINS   SERVER=vaquill-mcp-origin, plus VAQUILL_ORIGIN=<slug>
-#                                  (india, regulatory, tribunals, and each new
+#                                  (india, regulatory, and each new
 #                                  jurisdiction as its registry row is added)
 #
 # The default is the previous hard-coded command, so an image built with no

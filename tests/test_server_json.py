@@ -180,7 +180,7 @@ def test_every_remote_host_is_one_label_above_the_zone() -> None:
     add-on nobody has bought.
 
     So do not "fix" a name by nesting it under `mcp.`. Use a single label with a
-    hyphen, as `reg-mcp`, `canlii-mcp` and `courtlistener-mcp` do.
+    hyphen, as `reg-mcp` and `canlii-mcp` do.
     """
     for remote in json.loads(_SERVER_JSON.read_text())["remotes"]:
         host = urlsplit(remote["url"]).hostname or ""

@@ -99,22 +99,21 @@ def test_the_named_entry_points_survive_beside_the_generic_one() -> None:
     scripts = tomllib.loads((_ROOT / "pyproject.toml").read_text())["project"]["scripts"]
     assert scripts["vaquill-mcp-remote"] == "vaquill_mcp.remote_main:main"
     assert scripts["vaquill-mcp-regulatory"] == "vaquill_mcp.regulatory_main:main"
-    assert scripts["vaquill-mcp-tribunals"] == "vaquill_mcp.tribunals_main:main"
     assert scripts["vaquill-mcp-origin"] == "vaquill_mcp.origin:main"
 
 
 def test_the_delegates_build_the_app_for_their_own_origin() -> None:
-    for slug in ("regulatory", "tribunals"):
+    for slug in ("regulatory",):
         module = importlib.import_module(f"vaquill_mcp.{slug}_main")
         assert module.ORIGIN is ORIGINS[slug]
 
 
 def test_a_delegate_refuses_a_contradicting_environment(monkeypatch) -> None:
-    """`VAQUILL_ORIGIN=tribunals` with the regulatory script is a deployment
+    """`VAQUILL_ORIGIN=india` with the regulatory script is a deployment
     that would serve one corpus while every log line named the other."""
     from vaquill_mcp import regulatory_main
 
-    monkeypatch.setenv("VAQUILL_ORIGIN", "tribunals")
+    monkeypatch.setenv("VAQUILL_ORIGIN", "india")
     monkeypatch.setattr(regulatory_main, "build_app", lambda: object())
     with pytest.raises(ValueError, match="but VAQUILL_ORIGIN is"):
         regulatory_main.main()

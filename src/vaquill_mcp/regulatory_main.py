@@ -57,7 +57,7 @@ logger = logging.getLogger(__name__)
 
 #: This origin's registry row. The app's shape, its mount ORDER and its OAuth
 #: wiring live in `vaquill_mcp.origin`, shared by every single-corpus origin,
-#: because this module and `tribunals_main` were the same 180 lines twice and
+#: because this module and a second per-corpus module were the same 180 lines twice and
 #: Australia, Canada and further jurisdictions are each another copy. This
 #: module stays so the console script `vaquill-mcp-regulatory`, the import path and
 #: the golden-file tests keep naming what the deployments already name.

@@ -51,9 +51,6 @@ _HEADERS = {
 _ORIGINS = [
     pytest.param("https://mcp.vaquill.ai", _PRM, "vaquill_mcp.remote_main", id="mcp"),
     pytest.param("https://reg-mcp.vaquill.ai", _PRM, "vaquill_mcp.regulatory_main", id="reg-mcp"),
-    pytest.param(
-        "https://tribunals-mcp.vaquill.ai", _PRM, "vaquill_mcp.tribunals_main", id="tribunals-mcp"
-    ),
 ]
 
 

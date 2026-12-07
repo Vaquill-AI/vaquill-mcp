@@ -35,11 +35,10 @@ def _fastmcp_calls() -> list[tuple[str, ast.Call]]:
 
 def test_every_fastmcp_mount_passes_a_version() -> None:
     calls = _fastmcp_calls()
-    # server, remote, tribunals and regulatory: a vacuous pass would find none.
+    # server, remote and regulatory: a vacuous pass would find none.
     assert {name for name, _ in calls} >= {
         "server.py",
         "remote.py",
-        "tribunals.py",
         "regulatory.py",
     }
     missing = [

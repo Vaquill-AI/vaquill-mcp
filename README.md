@@ -4,7 +4,7 @@
 
 Vaquill AI US Law: the MCP server for [Vaquill](https://www.vaquill.ai), a legal data lab for AI. Covers US federal and 50-state statutes and regulations (USC, CFR, state codes and administrative codes, constitutions, court rules, agency guidance), then case law, session laws, rulemaking, bills, local law and legislative history. Search, resolve citations, browse the hierarchy, and ground answers in official sources, all from your AI tools.
 
-Vaquill also publishes hosted MCP servers for Indian primary law and for Indian regulatory publications. See [Three hosted servers](#three-hosted-servers).
+Vaquill also publishes hosted MCP servers for Indian law and for Indian regulatory publications. See [Three hosted servers](#three-hosted-servers).
 
 [![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/GQtnwxf8nQ)
 
@@ -23,7 +23,7 @@ server. The same API key and the same credit balance work on all three.
 | Server | Covers | URL |
 |--------|--------|-----|
 | Vaquill AI US Law | US federal and state statutes, regulations and case law | `https://mcp.vaquill.ai/mcp` |
-| India primary law | Central and State Acts, judgments, tribunal records | `https://in-mcp.vaquill.ai/mcp` |
+| India law | Central and State Acts, judgments, tribunal records | `https://in-mcp.vaquill.ai/mcp` |
 | India regulatory | Circulars, notifications and orders from SEBI, RBI and other regulators | `https://reg-mcp.vaquill.ai/mcp` |
 
 Each accepts sign-in with a Vaquill account, or a bearer key sent as
@@ -31,7 +31,7 @@ Each accepts sign-in with a Vaquill account, or a bearer key sent as
 key in the path, which is deprecated. The steps below use the US URL: swap in
 the host you want.
 
-To run India primary law locally instead, see `--jurisdiction IN` under Claude
+To run India law locally instead, see `--jurisdiction IN` under Claude
 Desktop. Regulatory publications are hosted only.
 
 ### Claude.ai (Web)
@@ -88,7 +88,7 @@ Open the config file from **Settings > Developer > Edit Config**:
 }
 ```
 
-For **Indian primary law**, add `--jurisdiction IN`. One process serves one
+For **Indian law**, add `--jurisdiction IN`. One process serves one
 corpus, so run two entries if you want both. There is no local mode for Indian
 regulatory publications: use the hosted server for those.
 
@@ -349,7 +349,7 @@ per-turn tool budget.
 | `old_code_citation(citation)` | India: map IPC/CrPC to the BNS/BNSS provision in force since 1 July 2024 before answering. |
 | `indian_provision_check(question)` | India: read the filter vocabulary first, and state the amendment caveat correctly. |
 
-### Indian primary law
+### Indian law
 
 A **separate server on its own host**, not a path on `mcp.vaquill.ai`. It serves
 three corpora: Central and State Acts (with the instruments of the principal
@@ -385,7 +385,7 @@ regulatory server below. Translation is REST only, not MCP.
 | `search_india_tribunal_matters` | Matters whose title, petitioner or respondent contains your term. |
 | `get_india_tribunal_matter` | Everything held about one tribunal matter. |
 | `get_pricing_in` / `get_india_credit_balance` | Per-endpoint credit costs and your remaining credits. Free. |
-| `search` / `fetch` | The same generic pair described above, over Indian primary law. |
+| `search` / `fetch` | The same generic pair described above, over Indian law. |
 
 The tribunal tools search **metadata**, not judgment text: no extracted text
 exists in that corpus, so a matter whose title or parties do not contain your
@@ -408,7 +408,7 @@ key (see "Why a subdomain" below).
 Circulars, notifications, orders, notices and press releases from named Indian
 regulators (SEBI, RBI and others), captured from the publishers themselves. This
 is administrative material rather than binding authority, which is why it is a
-separate server from Indian primary law. A **separate server on its own
+separate server from Indian law. A **separate server on its own
 origin**, not a path on `mcp.vaquill.ai` or `in-mcp.vaquill.ai`:
 
 ```

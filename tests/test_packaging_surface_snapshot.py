@@ -80,6 +80,6 @@ def test_the_golden_console_scripts_are_the_declared_ones() -> None:
     """
     golden = json.loads(_GOLDEN.read_text())
     declared = tomllib.loads(_PYPROJECT.read_text(encoding="utf-8"))["project"]["scripts"]
-    assert len(declared) >= 5, "pyproject.toml lost its scripts table"  # not vacuous
+    assert len(declared) >= 4, "pyproject.toml lost its scripts table"  # not vacuous
     assert golden["consoleScripts"] == declared
     assert golden["help"]["exitCode"] == 0 and "--jurisdiction {IN,US}" in golden["help"]["stdout"]

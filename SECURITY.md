@@ -10,7 +10,7 @@ Critical issues are patched within 7 days, high severity within 30 days, and med
 
 ## What this package is
 
-`vaquill-mcp` is an MCP server (and a hosted one at `https://mcp.vaquill.ai/mcp`) that gives AI assistants read-only access to US primary law through the Vaquill Data API.
+`vaquill-mcp` is an MCP server (and a hosted one at `https://mcp.vaquill.ai/mcp`) that gives AI assistants read-only access to US legal data through the Vaquill Data API.
 It authenticates with OAuth 2.1 (authorization code with PKCE) or a Vaquill API key.
 Calls are metered in credits against the signed-in account.
 

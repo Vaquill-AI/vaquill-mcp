@@ -3,7 +3,7 @@
 WHY THIS MODULE EXISTS
 ======================
 
-`regulatory_main` and `tribunals_main` were the same 180 lines twice. Measured
+`regulatory_main` and the since-removed `tribunals_main` were the same 180 lines twice. Measured
 on 2026-11-26, with corpus names normalised away, they differed by 67 lines and
 almost all of that was docstring: the three things that actually varied were the
 server factory, the cost fetcher and one health string. Vaquill is adding
@@ -259,13 +259,6 @@ ORIGINS: dict[str, Origin] = {
         costs="fetch_regulatory_costs",
         description="Indian regulatory publications",
     ),
-    "tribunals": Origin(
-        slug="tribunals",
-        module="vaquill_mcp.tribunals",
-        factory="create_tribunals_server",
-        costs="fetch_tribunals_costs",
-        description="Indian tribunal matters",
-    ),
 }
 
 
@@ -332,8 +325,8 @@ def build_app(origin: Origin | None = None) -> Starlette:
     # The transport is the one `remote` gives the US and India servers: a
     # large pool, retries on a dropped connection or a 503, and a Slack line
     # (`ops_alerts`) when the backend cannot be reached at all. This client,
-    # not the factory's own, is the one the hosted reg-mcp and tribunals-mcp
-    # use, because the factory builds a client only when handed none.
+    # not the factory's own, is the one the hosted reg-mcp
+    # uses, because the factory builds a client only when handed none.
     user_agent = f"vaquill-mcp-remote/{__version__}"
     client = httpx2.AsyncClient(
         base_url=base_url,
