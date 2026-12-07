@@ -33,6 +33,10 @@ TOOLS_FIXTURE = REPO / "tests" / "fixtures" / "model_facing_text.json"
 _TOOL_NAME = re.compile(r"\b((?:get|list|search|resolve|extract|count)_[a-z_]+|fetch)\b")
 # Words matching the pattern that are not tool names.
 _NOT_TOOLS = {"fetch"}  # "fetch the body" in prose; `fetch` the tool is listed anyway
+_PROMO = re.compile(
+    r"\b(?:credits?|pric(?:e|es|ing)|free|trial|discount|subscriptions?|promo\w*|offer|plans?)\b|\$\d",
+    re.IGNORECASE,
+)
 
 
 def live_tools() -> set[str]:
@@ -62,6 +66,20 @@ def problems() -> list[str]:
         c["user_prompt"] for c in submission["negative_test_cases"]
     ]:
         found.append("negative test prompts differ from chatgpt-app-submission.json")
+    for i, prompt in enumerate(manifest["interface"]["defaultPrompt"], 1):
+        if len(prompt) > 128:  # portal: "Prompt must be 128 characters or fewer"
+            found.append(f"conversation starter {i} is {len(prompt)} characters (limit 128)")
+    # portal: no pricing, subscription offers or temporary promotions in the description
+    described = {
+        "plugin description": manifest["description"],
+        "plugin longDescription": manifest["interface"]["longDescription"],
+        "plugin shortDescription": manifest["interface"]["shortDescription"],
+        "submission description": submission["app_info"]["description"],
+    }
+    for where, text in described.items():
+        hit = _PROMO.search(text)
+        if hit:
+            found.append(f"{where} mentions pricing or a promotion ({hit.group(0)!r})")
     if manifest["interface"]["displayName"] != submission["app_info"]["display_name"]:
         found.append("displayName differs from chatgpt-app-submission.json")
     for path in PLUGIN.rglob("*"):
