@@ -200,6 +200,15 @@ _ROUTE_MAPS: list[RouteMap] = [
     # search, hidden offset/includeBody). The backend publishes the routes; without this a restart
     # would publish them with the raw API text. Delete this entry in the same change as the curation.
     RouteMap(pattern=r"^/api/v1/us/local-law/.*$", mcp_type=MCPType.EXCLUDE),
+    # Bills, state registers, the section dossier and the statutes source list (2026-12-07): HELD
+    # until curated. The 7f86dd3 redeploy re-read the live document and published them with the
+    # raw API text (prices, REST paths). Delete an entry in the same change that curates it.
+    RouteMap(pattern=r"^/api/v1/us/bills(?:/.*)?$", mcp_type=MCPType.EXCLUDE),
+    RouteMap(pattern=r"^/api/v1/us/registers(?:/.*)?$", mcp_type=MCPType.EXCLUDE),
+    RouteMap(
+        pattern=r"^/api/v1/us/statutes/(?:section/[^/]+/(?:register-notices|dossier)|sources)$",
+        mcp_type=MCPType.EXCLUDE,
+    ),
     # One court by id is not a tool: `list_us_courts` already returns every court
     # record and narrows by state, level and system, and a case carries its own
     # court name, so a second tool would only widen the catalogue a model chooses

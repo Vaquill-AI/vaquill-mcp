@@ -93,6 +93,27 @@
       "mcpTags": [],
       "mcpType": "EXCLUDE",
       "methods": "*",
+      "pattern": "^/api/v1/us/bills(?:/.*)?$",
+      "tags": []
+    },
+    {
+      "mcpTags": [],
+      "mcpType": "EXCLUDE",
+      "methods": "*",
+      "pattern": "^/api/v1/us/registers(?:/.*)?$",
+      "tags": []
+    },
+    {
+      "mcpTags": [],
+      "mcpType": "EXCLUDE",
+      "methods": "*",
+      "pattern": "^/api/v1/us/statutes/(?:section/[^/]+/(?:register-notices|dossier)|sources)$",
+      "tags": []
+    },
+    {
+      "mcpTags": [],
+      "mcpType": "EXCLUDE",
+      "methods": "*",
       "pattern": "^/api/v1/us/courts/[^/]+$",
       "tags": []
     },
