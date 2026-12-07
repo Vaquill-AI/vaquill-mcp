@@ -35,10 +35,11 @@ from typing import Any
 
 import httpx2
 import mcp.types as mt
-from fastmcp.exceptions import ToolError, ValidationError
+from fastmcp.exceptions import NotFoundError, ToolError, ValidationError
 from fastmcp.server.middleware import CallNext, Middleware, MiddlewareContext
 
 from vaquill_mcp.client_identity import calling_client
+from vaquill_mcp.retired_tools import moved_message
 
 logger = logging.getLogger(__name__)
 
@@ -152,6 +153,12 @@ class FailureAlerts(Middleware):
     `get_section_changes` and `get_section_neighbors` with no `act_id` posted
     "MCP tool crashed ... (ValidationError)" twice. It is still reported, as a
     warning, because the backend never sees such a call either.
+
+    FastMCP's `NotFoundError` for an unknown tool name is not a crash either: it
+    is a client calling from a tool list it cached before a rename (2026-12-08,
+    `resolve_statute_citation` after the 0.8.0 redesign). A retired name is
+    answered with a `ToolError` naming its replacement (see retired_tools.py),
+    the MCP stand-in for a redirect; any unknown name is reported as a warning.
     """
 
     async def on_call_tool(
@@ -161,6 +168,19 @@ class FailureAlerts(Middleware):
     ) -> Any:
         try:
             return await call_next(context)
+        except NotFoundError as exc:
+            raw_name = str(getattr(context.message, "name", ""))
+            tool = _inert(raw_name or "unknown tool")
+            moved = moved_message(raw_name)
+            report(
+                "stale_tool_name",
+                tool,
+                f":warning: *MCP call to {'a retired' if moved else 'an unknown'} tool*"
+                f" `{tool}` (the client's tool list is out of date; not a server fault)",
+            )
+            if moved:
+                raise ToolError(moved) from exc
+            raise
         except Exception as exc:
             tool = _inert(getattr(context.message, "name", "unknown tool"))
             if type(exc).__name__ == "MissingApiKey":

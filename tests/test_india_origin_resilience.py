@@ -74,9 +74,9 @@ def test_the_india_backend_client_uses_the_retry_transport_and_big_pool(
     _live_india: None, clients: list[httpx2.AsyncClient]
 ) -> None:
     remote.create_remote_server("IN")
-    backend = [c for c in clients if isinstance(c._transport, _RetryTransport)]
+    backend = [c for c in clients if isinstance(getattr(c._transport, "_inner", c._transport), _RetryTransport)]
     assert backend, "no client with a _RetryTransport was built for IN"
-    pool = backend[-1]._transport._inner._pool
+    pool = getattr(backend[-1]._transport, "_inner", backend[-1]._transport)._inner._pool
     assert pool._max_connections == 1000
     assert pool._max_keepalive_connections == 200
     assert pool._keepalive_expiry == 30.0
@@ -151,5 +151,5 @@ def test_the_hosted_origin_client_retries_and_alerts(
     origin.build_app(origin.ORIGINS[slug])
     shared = [c for c in clients if isinstance(c.auth, remote._PerRequestBearerAuth)]
     assert len(shared) == 1, "build_app should make exactly one shared backend client"
-    assert isinstance(shared[0]._transport, _RetryTransport)
-    assert shared[0]._transport._inner._pool._max_connections == 1000
+    assert isinstance(getattr(shared[0]._transport, "_inner", shared[0]._transport), _RetryTransport)
+    assert getattr(shared[0]._transport, "_inner", shared[0]._transport)._inner._pool._max_connections == 1000

@@ -16,7 +16,7 @@ import httpx
 import pytest
 from fastmcp import FastMCP
 
-from vaquill_mcp.descriptions import PARAM_DESCRIPTIONS_BY_TOOL
+from vaquill_mcp.schema_compact import _US_PARAM_TEXT
 from vaquill_mcp.server import create_server
 
 _FIXTURES = pathlib.Path(__file__).resolve().parent / "fixtures"
@@ -47,10 +47,12 @@ async def test_layout_is_exposed_with_its_enum_and_curated_description(
 
     assert prop["enum"] == ["reflowed", "source"]
     assert prop["default"] == "reflowed"
-    assert prop["description"] == PARAM_DESCRIPTIONS_BY_TOOL[(_TOOL, "layout")]
+    # 0.8.0 serves the compact parameter text (schema_compact.py), not the long
+    # curated one in descriptions.py.
+    assert prop["description"] == _US_PARAM_TEXT[(_TOOL, "layout")]
 
     text = prop["description"]
-    for fact in ("`reflowed` (default)", "`source`", "publisher's line breaks", "Same cost", "pinpoint"):
+    for fact in ("`reflowed` (default)", "`source`", "publisher's", "Pinpoint"):
         assert fact in text, fact
     assert "\u2014" not in text and "\u2013" not in text
 

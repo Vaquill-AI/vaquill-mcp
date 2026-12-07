@@ -23,7 +23,7 @@ def test_the_owned_client_uses_the_retry_transport(monkeypatch: pytest.MonkeyPat
 
     monkeypatch.setattr(tribunals.httpx2, "AsyncClient", _spy)
     create_tribunals_server()
-    assert isinstance(captured["transport"], remote._RetryTransport)
+    assert isinstance(getattr(captured["transport"], "_inner", captured["transport"]), remote._RetryTransport)
     assert captured["base_url"]
     assert captured["headers"]["User-Agent"].startswith("vaquill-mcp/")
 

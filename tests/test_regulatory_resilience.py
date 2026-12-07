@@ -58,7 +58,7 @@ def test_the_owned_client_uses_the_retry_transport(
     monkeypatch.setattr(regulatory.httpx2, "AsyncClient", _capture)
     create_regulatory_server()
     assert len(seen) == 1
-    assert isinstance(seen[0]["transport"], _RetryTransport)
+    assert isinstance(getattr(seen[0]["transport"], "_inner", seen[0]["transport"]), _RetryTransport)
 
 
 def test_the_server_has_failure_alerts_and_keeps_the_tool_order() -> None:
