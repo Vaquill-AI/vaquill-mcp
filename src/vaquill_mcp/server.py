@@ -209,6 +209,9 @@ _ROUTE_MAPS: list[RouteMap] = [
         pattern=r"^/api/v1/us/statutes/(?:section/[^/]+/(?:register-notices|dossier)|sources)$",
         mcp_type=MCPType.EXCLUDE,
     ),
+    # US legislative history: HELD until curated. The backend mounts these only when its flag is
+    # on, and the next restart would then publish them with the raw API text.
+    RouteMap(pattern=r"^/api/v1/us/legislative-history(?:/.*)?$", mcp_type=MCPType.EXCLUDE),
     # One court by id is not a tool: `list_us_courts` already returns every court
     # record and narrows by state, level and system, and a case carries its own
     # court name, so a second tool would only widen the catalogue a model chooses

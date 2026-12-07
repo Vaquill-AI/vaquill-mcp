@@ -506,6 +506,18 @@
       {
         "destructiveHint": false,
         "idempotentHint": null,
+        "name": "get_case_statutes",
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "tags": [
+          "US Case Law",
+          "legal-research",
+          "vaquill"
+        ]
+      },
+      {
+        "destructiveHint": false,
+        "idempotentHint": null,
         "name": "get_credit_balance",
         "openWorldHint": false,
         "readOnlyHint": true,

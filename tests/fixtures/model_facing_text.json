@@ -1572,6 +1572,32 @@
         },
         "title": "How Later Cases Describe a Case"
       },
+      "get_case_statutes": {
+        "annotationTitle": "Statutes Cited by a Case",
+        "description": "The statutes, regulations and rules a case cites: normalized citation, mentionCount, pinpoints, and an actId when it resolved to exactly one section, which get_us_statute_section_text accepts. resolvedOnly keeps only those. Use to go from a decision to the law it applies. The sentence around a citation is not included: read the opinion for context. Page with limit and offset while hasMore.",
+        "schema": {
+          "properties.case_id.description": "The caseId: `USCASE_` and 20 uppercase hex characters. Malformed is a 422.",
+          "properties.case_id.examples": [
+            "USCASE_1C4EE9310C9D69E89F2E"
+          ],
+          "properties.limit.default": 20,
+          "properties.limit.description": "Rows per page, 1 to 100. Each page is charged.",
+          "properties.limit.examples": [
+            10
+          ],
+          "properties.offset.default": 0,
+          "properties.offset.description": "Rows to skip, 0 to 10000.",
+          "properties.offset.examples": [
+            20
+          ],
+          "properties.resolvedOnly.default": false,
+          "properties.resolvedOnly.description": "Only citations that resolved to exactly one statute section.",
+          "properties.resolvedOnly.examples": [
+            true
+          ]
+        },
+        "title": "Statutes Cited by a Case"
+      },
       "get_credit_balance": {
         "annotationTitle": "Credit Balance",
         "description": "The credits this API key can spend now, calculated from live credit buckets under the same expiry rules used for billing. Use for pre-flight checks or low-balance alerts. creditsRemaining is a spendable balance, not a cached estimate. Any valid API key works without a particular scope, and normal rate limits still apply. ",
@@ -3662,7 +3688,7 @@
             "STATE_EXECUTIVE_ORDER",
             "MUNICIPAL_CODE"
           ],
-          "properties.corpusType.description": "Restrict to one corpus, or several as a list. Federal: `USC`, `USC_ANNUAL` (published past editions), `CFR`, `CFR_ANNUAL` (same, superseded by construction), `CONSTITUTION`, `FEDERAL_RULES`, `FEDERAL_REGISTER`, `FEDERAL_REGISTER_NOTICE` (a curated slice, not the whole series), `EXECUTIVE_ACTION`, `AGENCY_GUIDANCE`, `SENTENCING_GUIDELINES`, `US_TAX_TREATY` (IRS income tax treaties and technical explanations), `US_TREATY` (the Senate treaty record: treaties, resolutions of advice and consent, Treaty Documents), `SESSION_LAW` (Statutes at Large, as enacted), `STATUTE_COMPILATION` (an act as amended through a stated later law), `AGENCY_ADJUDICATION` (DOJ Office of Legal Counsel opinions and MSPB decisions), `FEDERAL_LOCAL_RULES` (courts of appeals' circuit rules). Pair with `state`: `STATE`, `REGULATION`, `STATE_RULES`, `STATE_CONSTITUTION`, `STATE_AGENCY_GUIDANCE`, `STATE_AG_OPINION`, `STATE_REGISTER` (register notices as printed, not codified law), `JURY_INSTRUCTION` (pattern text, not law), `ETHICS_OPINION` (persuasive, not binding), `STATE_EXECUTIVE_ORDER` (governors' orders, not federal `EXECUTIVE_ACTION`), `MUNICIPAL_CODE` (city or county ordinances as codified). Those four may return no results until loaded. Omit for all. Currency: attorney general opinions (`STATE_AG_OPINION`), register notices (`STATE_REGISTER`), statute compilations (`STATUTE_COMPILATION`) and the four above return `goodLawStatus` `unknown` by design. Annual editions (`CFR_ANNUAL`, `USC_ANNUAL`) return `not_good_law` because a later edition supersedes them.",
+          "properties.corpusType.description": "Restrict to one corpus, or several as a list. Federal: `USC`, `USC_ANNUAL` (published past editions), `CFR`, `CFR_ANNUAL` (same, superseded by construction), `CONSTITUTION`, `FEDERAL_RULES`, `FEDERAL_REGISTER`, `FEDERAL_REGISTER_NOTICE` (a curated slice, not the whole series), `EXECUTIVE_ACTION`, `AGENCY_GUIDANCE`, `SENTENCING_GUIDELINES`, `US_TAX_TREATY` (IRS income tax treaties and technical explanations), `US_TREATY` (the Senate treaty record: treaties, resolutions of advice and consent, Treaty Documents), `SESSION_LAW` (Statutes at Large, as enacted), `STATUTE_COMPILATION` (an act as amended through a stated later law), `AGENCY_ADJUDICATION` (DOJ Office of Legal Counsel opinions and MSPB decisions), `FEDERAL_LOCAL_RULES` (courts of appeals' circuit rules). Pair with `state`: `STATE`, `REGULATION`, `STATE_RULES`, `STATE_CONSTITUTION`, `STATE_AGENCY_GUIDANCE`, `STATE_AG_OPINION`, `STATE_REGISTER` (register notices as printed, not codified law), `JURY_INSTRUCTION` (pattern text, not law), `ETHICS_OPINION` (persuasive, not binding), `STATE_EXECUTIVE_ORDER` (governors' orders, not federal `EXECUTIVE_ACTION`), `MUNICIPAL_CODE` (city or county ordinances as codified). Those four may return no results until loaded. Also: `FEDERAL_BILL` (bills, not law), `FEDERAL_RULES_ANNUAL` (past texts), `FEDERAL_RULES_PROPOSED` (pending amendments), `UNIFORM_ACT` (model text), `TRIBAL_CODE`, `JUDGE_PROCEDURES` (federal judges' standing orders and practices), `COURT_FORM`, `MILITARY_JUSTICE`, `STATE_ETHICS_DISCIPLINE`, `STATE_PUC_ORDER`, `STATE_LICENSING_ACTION`. Omit for all. Currency: attorney general opinions (`STATE_AG_OPINION`), register notices (`STATE_REGISTER`), statute compilations (`STATUTE_COMPILATION`) and the four above return `goodLawStatus` `unknown` by design. Annual editions (`CFR_ANNUAL`, `USC_ANNUAL`) return `not_good_law` because a later edition supersedes them.",
           "properties.corpusType.examples": [
             "CFR"
           ],

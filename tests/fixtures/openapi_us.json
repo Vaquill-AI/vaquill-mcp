@@ -70,6 +70,15 @@
         "schema": {
           "type": "string"
         }
+      },
+      "X-Data-Stale": {
+        "description": "`true` only when the answer is the last one served for this request, because the database could not answer now. See `stale` and `computedAt` in the body.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "true"
+          ]
+        }
       }
     },
     "responses": {
@@ -577,6 +586,93 @@
           },
           "X-Request-ID": {
             "$ref": "#/components/headers/X-Request-ID"
+          }
+        }
+      },
+      "InternalError2": {
+        "description": "Internal error (`internal_error`, retryable). Any credits charged for the call are refunded; retry with backoff and quote `requestId` to support if it persists.",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiDetailError"
+            }
+          }
+        },
+        "headers": {
+          "X-RateLimit-Limit": {
+            "$ref": "#/components/headers/X-RateLimit-Limit"
+          },
+          "X-RateLimit-Remaining": {
+            "$ref": "#/components/headers/X-RateLimit-Remaining"
+          },
+          "X-RateLimit-Reset": {
+            "$ref": "#/components/headers/X-RateLimit-Reset"
+          },
+          "X-RateLimit-Limit-Day": {
+            "$ref": "#/components/headers/X-RateLimit-Limit-Day"
+          },
+          "X-RateLimit-Remaining-Day": {
+            "$ref": "#/components/headers/X-RateLimit-Remaining-Day"
+          },
+          "X-RateLimit-Limit-Hour": {
+            "$ref": "#/components/headers/X-RateLimit-Limit-Hour"
+          },
+          "X-RateLimit-Remaining-Hour": {
+            "$ref": "#/components/headers/X-RateLimit-Remaining-Hour"
+          },
+          "X-RateLimit-Reset-Day": {
+            "$ref": "#/components/headers/X-RateLimit-Reset-Day"
+          },
+          "X-RateLimit-Scope": {
+            "$ref": "#/components/headers/X-RateLimit-Scope"
+          },
+          "X-Request-ID": {
+            "$ref": "#/components/headers/X-Request-ID"
+          }
+        }
+      },
+      "RateLimited2": {
+        "description": "Rate limit exceeded.",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiDetailError"
+            }
+          }
+        },
+        "headers": {
+          "X-RateLimit-Limit": {
+            "$ref": "#/components/headers/X-RateLimit-Limit"
+          },
+          "X-RateLimit-Remaining": {
+            "$ref": "#/components/headers/X-RateLimit-Remaining"
+          },
+          "X-RateLimit-Reset": {
+            "$ref": "#/components/headers/X-RateLimit-Reset"
+          },
+          "X-RateLimit-Limit-Day": {
+            "$ref": "#/components/headers/X-RateLimit-Limit-Day"
+          },
+          "X-RateLimit-Remaining-Day": {
+            "$ref": "#/components/headers/X-RateLimit-Remaining-Day"
+          },
+          "X-RateLimit-Limit-Hour": {
+            "$ref": "#/components/headers/X-RateLimit-Limit-Hour"
+          },
+          "X-RateLimit-Remaining-Hour": {
+            "$ref": "#/components/headers/X-RateLimit-Remaining-Hour"
+          },
+          "X-RateLimit-Reset-Day": {
+            "$ref": "#/components/headers/X-RateLimit-Reset-Day"
+          },
+          "X-RateLimit-Scope": {
+            "$ref": "#/components/headers/X-RateLimit-Scope"
+          },
+          "X-Request-ID": {
+            "$ref": "#/components/headers/X-Request-ID"
+          },
+          "Retry-After": {
+            "$ref": "#/components/headers/Retry-After"
           }
         }
       }
@@ -29501,6 +29597,231 @@
         ],
         "title": "WebhookAuthResponse",
         "type": "object"
+      },
+      "CaseStatutesResponse": {
+        "properties": {
+          "count": {
+            "type": "integer",
+            "title": "Count",
+            "description": "Number of rows in `results` on this page."
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit",
+            "description": "Page size that was applied: the `limit` asked for, or the default."
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset",
+            "description": "Number of rows skipped: the `offset` asked for."
+          },
+          "hasMore": {
+            "type": "boolean",
+            "title": "Hasmore",
+            "description": "True when another page follows: ask again with `offset` plus `limit`."
+          },
+          "creditsConsumed": {
+            "type": "integer",
+            "title": "Creditsconsumed",
+            "description": "Credits this call cost. 0 on a free route."
+          },
+          "processingTimeMs": {
+            "type": "number",
+            "title": "Processingtimems",
+            "description": "Server time spent on this call, in milliseconds."
+          },
+          "caseId": {
+            "type": "string",
+            "title": "Caseid",
+            "description": "The case the statutes were cited in."
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/CaseStatute"
+            },
+            "type": "array",
+            "title": "Results",
+            "description": "One row per distinct citation, most mentioned first."
+          },
+          "coverage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StatuteCoverage"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Whether the case was fully checked for statute citations."
+          }
+        },
+        "type": "object",
+        "required": [
+          "count",
+          "limit",
+          "offset",
+          "hasMore",
+          "creditsConsumed",
+          "processingTimeMs",
+          "caseId",
+          "results"
+        ],
+        "title": "CaseStatutesResponse",
+        "examples": [
+          {
+            "caseId": "USCASE_3F9A2B1C4D5E6F708192",
+            "count": 1,
+            "creditsConsumed": 1,
+            "hasMore": false,
+            "limit": 20,
+            "offset": 0,
+            "processingTimeMs": 12.4,
+            "results": [
+              {
+                "actId": "USC_T42_C21_S1983",
+                "citation": "42 U.S.C. \u00a7 1983",
+                "citationText": "42 U.S.C. \u00a7 1983",
+                "corpusType": "statute",
+                "jurisdiction": "US",
+                "mentionCount": 2,
+                "pinpoints": [
+                  "(a)"
+                ],
+                "resolutionStatus": "resolved",
+                "subsections": [
+                  "a"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "StatuteCoverage": {
+        "properties": {
+          "complete": {
+            "type": "boolean",
+            "title": "Complete",
+            "description": "True when the case's text was fully checked for statute citations. False means an empty page that was not charged."
+          },
+          "checkedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checkedat",
+            "description": "When the case was last checked. Null when no check has finished."
+          }
+        },
+        "type": "object",
+        "required": [
+          "complete"
+        ],
+        "title": "StatuteCoverage",
+        "description": "Whether the statute list of a case is complete."
+      },
+      "CaseStatute": {
+        "properties": {
+          "actId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actid",
+            "description": "Our section id (use it on `/us/statutes/section/{actId}`). Null when unresolved."
+          },
+          "citation": {
+            "type": "string",
+            "title": "Citation",
+            "description": "The normalized citation, such as `42 U.S.C. \u00a7 1983`."
+          },
+          "citationText": {
+            "type": "string",
+            "title": "Citationtext",
+            "description": "The first mention as the opinion printed it."
+          },
+          "corpusType": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "enum": [
+              "statute",
+              "regulation",
+              "court_rule",
+              "constitution",
+              "guidance",
+              "session_law",
+              "treaty",
+              null
+            ],
+            "title": "Corpustype",
+            "description": "The kind of law: `statute`, `regulation`, `court_rule`, `constitution`, `guidance`, `session_law` or `treaty`. Null when unresolved."
+          },
+          "jurisdiction": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Jurisdiction",
+            "description": "Two-letter code of the state the law belongs to, or `US`. Null when unknown."
+          },
+          "pinpoints": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Pinpoints",
+            "description": "Pinpoints printed after the citation, such as `(a)(1)`. Empty when none."
+          },
+          "subsections": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Subsections",
+            "description": "The subsection of the section each pinpoint was located at, dot-joined (`a.1` for `(a)(1)`). Empty when no pinpoint was located. Set by our resolver, so it can be empty where `pinpoints` is not."
+          },
+          "mentionCount": {
+            "type": "integer",
+            "title": "Mentioncount",
+            "description": "How many times the case mentions this citation."
+          },
+          "resolutionStatus": {
+            "type": "string",
+            "enum": [
+              "resolved",
+              "ambiguous",
+              "unresolved"
+            ],
+            "title": "Resolutionstatus",
+            "description": "`resolved` (one section of ours), `ambiguous` (several could match) or `unresolved` (we hold no matching section)."
+          }
+        },
+        "type": "object",
+        "required": [
+          "citation",
+          "citationText",
+          "mentionCount",
+          "resolutionStatus"
+        ],
+        "title": "CaseStatute"
       }
     },
     "securitySchemes": {
@@ -54759,6 +55080,339 @@
         "tags": [
           "Board Watches"
         ]
+      }
+    },
+    "/api/v1/us/cases/{case_id}/statutes": {
+      "get": {
+        "tags": [
+          "US Case Law"
+        ],
+        "summary": "Statutes cited by a case",
+        "description": "The statutes, regulations and rules a case cites: the normalized citation, the `actId` of the section in the statutes API when it resolved to exactly one, pinpoints (as printed) and `subsections` (where our resolver located them), and how often it is mentioned. We do not store the sentence around a citation, so no row carries one. Priced per page. A 404 is not charged; a case we withdrew (privacy, sealed, court order, legal request) answers 410 Gone with only its `caseId`, also not charged. When the database cannot answer, the last answer we served for this exact request may be returned instead: the header `X-Data-Stale: true` and the body members `stale: true` and `computedAt` (ISO 8601, UTC, when that answer was computed) then appear. A fresh answer carries none of the three. A stale answer is free: its charge is refunded and `creditsConsumed` is 0.",
+        "operationId": "get_case_statutes",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^USCASE_[0-9A-F]{20}$",
+              "description": "The caseId: `USCASE_` and 20 uppercase hex characters. Malformed is a 422.",
+              "examples": [
+                "USCASE_1C4EE9310C9D69E89F2E"
+              ],
+              "title": "Case Id"
+            },
+            "description": "The caseId: `USCASE_` and 20 uppercase hex characters. Malformed is a 422."
+          },
+          {
+            "name": "resolvedOnly",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Only citations that resolved to exactly one statute section.",
+              "examples": [
+                true
+              ],
+              "default": false,
+              "title": "Resolvedonly"
+            },
+            "description": "Only citations that resolved to exactly one statute section."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "description": "Rows per page, 1 to 100. Each page is charged.",
+              "examples": [
+                10
+              ],
+              "default": 20,
+              "title": "Limit"
+            },
+            "description": "Rows per page, 1 to 100. Each page is charged."
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 10000,
+              "minimum": 0,
+              "description": "Rows to skip, 0 to 10000.",
+              "examples": [
+                20
+              ],
+              "default": 0,
+              "title": "Offset"
+            },
+            "description": "Rows to skip, 0 to 10000."
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 16,
+                  "maxLength": 255,
+                  "pattern": "^[\\x21-\\x7e]+$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional. 16 to 255 visible ASCII characters (a UUIDv4 works). Repeating the same request with the same key replays the original 2xx response for 24 hours without charging again. The same key on a different request is rejected. With the account's `cacheQueryDerivedData` retention setting off, no body is stored and a retry answers 409 `idempotency_replay_unavailable`, still without a second charge.",
+              "examples": [
+                "3f9c2a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f"
+              ],
+              "title": "Idempotency-Key"
+            },
+            "description": "Optional. 16 to 255 visible ASCII characters (a UUIDv4 works). Repeating the same request with the same key replays the original 2xx response for 24 hours without charging again. The same key on a different request is rejected. With the account's `cacheQueryDerivedData` retention setting off, no body is stored and a retry answers 409 `idempotency_replay_unavailable`, still without a second charge."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseStatutesResponse"
+                }
+              }
+            },
+            "headers": {
+              "X-Data-Stale": {
+                "$ref": "#/components/headers/X-Data-Stale"
+              },
+              "X-RateLimit-Limit": {
+                "$ref": "#/components/headers/X-RateLimit-Limit"
+              },
+              "X-RateLimit-Remaining": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              },
+              "X-RateLimit-Limit-Day": {
+                "$ref": "#/components/headers/X-RateLimit-Limit-Day"
+              },
+              "X-RateLimit-Remaining-Day": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining-Day"
+              },
+              "X-RateLimit-Limit-Hour": {
+                "$ref": "#/components/headers/X-RateLimit-Limit-Hour"
+              },
+              "X-RateLimit-Remaining-Hour": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining-Hour"
+              },
+              "X-RateLimit-Reset-Day": {
+                "$ref": "#/components/headers/X-RateLimit-Reset-Day"
+              },
+              "X-RateLimit-Scope": {
+                "$ref": "#/components/headers/X-RateLimit-Scope"
+              },
+              "X-Request-ID": {
+                "$ref": "#/components/headers/X-Request-ID"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized2"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiDetailError"
+                }
+              }
+            },
+            "description": "A parameter failed validation (for example a malformed id). Never charged. `idempotency_key_reused`: the `Idempotency-Key` was already used with a different request (another body, path or method). Not charged.",
+            "headers": {
+              "X-RateLimit-Limit": {
+                "$ref": "#/components/headers/X-RateLimit-Limit"
+              },
+              "X-RateLimit-Remaining": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              },
+              "X-RateLimit-Limit-Day": {
+                "$ref": "#/components/headers/X-RateLimit-Limit-Day"
+              },
+              "X-RateLimit-Remaining-Day": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining-Day"
+              },
+              "X-RateLimit-Limit-Hour": {
+                "$ref": "#/components/headers/X-RateLimit-Limit-Hour"
+              },
+              "X-RateLimit-Remaining-Hour": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining-Hour"
+              },
+              "X-RateLimit-Reset-Day": {
+                "$ref": "#/components/headers/X-RateLimit-Reset-Day"
+              },
+              "X-RateLimit-Scope": {
+                "$ref": "#/components/headers/X-RateLimit-Scope"
+              },
+              "X-Request-ID": {
+                "$ref": "#/components/headers/X-Request-ID"
+              }
+            }
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiDetailError"
+                }
+              }
+            },
+            "description": "No case carries this id. Never charged.",
+            "headers": {
+              "X-RateLimit-Limit": {
+                "$ref": "#/components/headers/X-RateLimit-Limit"
+              },
+              "X-RateLimit-Remaining": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              },
+              "X-RateLimit-Limit-Day": {
+                "$ref": "#/components/headers/X-RateLimit-Limit-Day"
+              },
+              "X-RateLimit-Remaining-Day": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining-Day"
+              },
+              "X-RateLimit-Limit-Hour": {
+                "$ref": "#/components/headers/X-RateLimit-Limit-Hour"
+              },
+              "X-RateLimit-Remaining-Hour": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining-Hour"
+              },
+              "X-RateLimit-Reset-Day": {
+                "$ref": "#/components/headers/X-RateLimit-Reset-Day"
+              },
+              "X-RateLimit-Scope": {
+                "$ref": "#/components/headers/X-RateLimit-Scope"
+              },
+              "X-Request-ID": {
+                "$ref": "#/components/headers/X-Request-ID"
+              }
+            }
+          },
+          "410": {
+            "description": "The case was withdrawn (privacy, sealed, court order, legal request) and is no longer served. `detail` is an object with `message` and `caseId`. Never charged.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiDetailError"
+                }
+              }
+            },
+            "headers": {
+              "X-RateLimit-Limit": {
+                "$ref": "#/components/headers/X-RateLimit-Limit"
+              },
+              "X-RateLimit-Remaining": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              },
+              "X-RateLimit-Limit-Day": {
+                "$ref": "#/components/headers/X-RateLimit-Limit-Day"
+              },
+              "X-RateLimit-Remaining-Day": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining-Day"
+              },
+              "X-RateLimit-Limit-Hour": {
+                "$ref": "#/components/headers/X-RateLimit-Limit-Hour"
+              },
+              "X-RateLimit-Remaining-Hour": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining-Hour"
+              },
+              "X-RateLimit-Reset-Day": {
+                "$ref": "#/components/headers/X-RateLimit-Reset-Day"
+              },
+              "X-RateLimit-Scope": {
+                "$ref": "#/components/headers/X-RateLimit-Scope"
+              },
+              "X-Request-ID": {
+                "$ref": "#/components/headers/X-Request-ID"
+              }
+            }
+          },
+          "409": {
+            "description": "Idempotency conflict. `idempotency_in_progress`: the original request with this key is still running (retry after `Retry-After`). `idempotency_replay_unavailable`: it completed but its response was not kept (too large, or the account's data retention setting), so it cannot be replayed; nothing is charged again, so check the credit balance instead of retrying. Read the top-level `code`; `detail` is the message string, as on every other error. A replayed response reports `creditsConsumed: 0`.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiDetailError"
+                }
+              }
+            },
+            "headers": {
+              "X-RateLimit-Limit": {
+                "$ref": "#/components/headers/X-RateLimit-Limit"
+              },
+              "X-RateLimit-Remaining": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              },
+              "X-RateLimit-Limit-Day": {
+                "$ref": "#/components/headers/X-RateLimit-Limit-Day"
+              },
+              "X-RateLimit-Remaining-Day": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining-Day"
+              },
+              "X-RateLimit-Limit-Hour": {
+                "$ref": "#/components/headers/X-RateLimit-Limit-Hour"
+              },
+              "X-RateLimit-Remaining-Hour": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining-Hour"
+              },
+              "X-RateLimit-Reset-Day": {
+                "$ref": "#/components/headers/X-RateLimit-Reset-Day"
+              },
+              "X-RateLimit-Scope": {
+                "$ref": "#/components/headers/X-RateLimit-Scope"
+              },
+              "X-Request-ID": {
+                "$ref": "#/components/headers/X-Request-ID"
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited2"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError2"
+          },
+          "402": {
+            "$ref": "#/components/responses/InsufficientCredits2"
+          }
+        }
       }
     }
   },

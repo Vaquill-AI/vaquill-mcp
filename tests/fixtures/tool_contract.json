@@ -2710,6 +2710,50 @@
       "method": "GET",
       "path": "/api/v1/us/cases/{case_id}/parentheticals"
     },
+    "get_case_statutes": {
+      "inputSchema": {
+        "properties": {
+          "case_id": {
+            "examples": [
+              "USCASE_1C4EE9310C9D69E89F2E"
+            ],
+            "pattern": "^USCASE_[0-9A-F]{20}$",
+            "type": "string"
+          },
+          "limit": {
+            "default": 20,
+            "examples": [
+              10
+            ],
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "type": "integer"
+          },
+          "offset": {
+            "default": 0,
+            "examples": [
+              20
+            ],
+            "maximum": 10000.0,
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "resolvedOnly": {
+            "default": false,
+            "examples": [
+              true
+            ],
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "case_id"
+        ],
+        "type": "object"
+      },
+      "method": "GET",
+      "path": "/api/v1/us/cases/{case_id}/statutes"
+    },
     "get_credit_balance": {
       "inputSchema": {
         "properties": {},

@@ -114,6 +114,13 @@
       "mcpTags": [],
       "mcpType": "EXCLUDE",
       "methods": "*",
+      "pattern": "^/api/v1/us/legislative-history(?:/.*)?$",
+      "tags": []
+    },
+    {
+      "mcpTags": [],
+      "mcpType": "EXCLUDE",
+      "methods": "*",
       "pattern": "^/api/v1/us/courts/[^/]+$",
       "tags": []
     },

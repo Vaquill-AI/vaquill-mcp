@@ -548,6 +548,18 @@
         "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
       }
     },
+    "get_case_statutes": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Returns the provisions a stored decision cites and does not change data.",
+        "open_world_justification": "Queries Vaquill's own bounded corpus of United States primary law and does not interact with an open-ended set of external entities.",
+        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
+      }
+    },
     "list_us_cases": {
       "annotations": {
         "readOnlyHint": true,

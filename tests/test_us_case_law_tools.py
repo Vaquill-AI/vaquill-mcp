@@ -59,7 +59,6 @@ NOT_TOOLS = {
     "get_oral_argument",
     "list_judge_disclosures",
     "get_case_treatment",
-    "get_case_statutes",
     "get_statute_cases",
     "get_us_docket_entries",
     "get_docket_entries",

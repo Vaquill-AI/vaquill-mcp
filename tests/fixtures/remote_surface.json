@@ -104,6 +104,7 @@
       "fetch",
       "get_case_citations",
       "get_case_parentheticals",
+      "get_case_statutes",
       "get_credit_balance",
       "get_opinion_citations",
       "get_part_rulemaking",

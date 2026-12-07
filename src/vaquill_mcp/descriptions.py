@@ -722,15 +722,14 @@ TOOL_DESCRIPTIONS: dict[str, str] = {
     #     "negative signal found, not confirmed good law. Page with limit and "
     #     "offset while hasMore; an empty page is charged."
     # ),
-    # Unpublished while the route is off. Restore when it is served.
-    # "get_case_statutes": (
-    #     "The statutes, regulations and rules a case cites: normalized citation, "
-    #     "mentionCount, pinpoints, and an actId when it resolved to exactly one "
-    #     "section, which get_us_statute_section_text accepts. resolvedOnly keeps "
-    #     "only those. Use to go from a decision to the law it applies. Page with "
-    #     "limit and offset while hasMore; an empty page is charged. An unknown id "
-    #     "is a 404, not charged."
-    # ),
+    "get_case_statutes": (
+        "The statutes, regulations and rules a case cites: normalized citation, "
+        "mentionCount, pinpoints, and an actId when it resolved to exactly one "
+        "section, which get_us_statute_section_text accepts. resolvedOnly keeps "
+        "only those. Use to go from a decision to the law it applies. The sentence "
+        "around a citation is not included: read the opinion for context. Page with "
+        "limit and offset while hasMore."
+    ),
     # Unpublished while the route is off. Restore when it is served.
     # "get_statute_cases": (
     #     "The cases that cite one statute section, newest decision first, with "
@@ -1314,7 +1313,13 @@ PARAM_DESCRIPTIONS_BY_TOOL: dict[tuple[str, str], str] = {
         "(pattern text, not law), `ETHICS_OPINION` (persuasive, not binding), "
         "`STATE_EXECUTIVE_ORDER` (governors' orders, not federal "
         "`EXECUTIVE_ACTION`), `MUNICIPAL_CODE` (city or county ordinances as "
-        "codified). Those four may return no results until loaded. Omit for all. "
+        "codified). Those four may return no results until loaded. "
+        "Also: `FEDERAL_BILL` (bills, not law), `FEDERAL_RULES_ANNUAL` (past "
+        "texts), `FEDERAL_RULES_PROPOSED` (pending amendments), `UNIFORM_ACT` "
+        "(model text), `TRIBAL_CODE`, `JUDGE_PROCEDURES` (federal judges' standing "
+        "orders and practices), `COURT_FORM`, `MILITARY_JUSTICE`, "
+        "`STATE_ETHICS_DISCIPLINE`, `STATE_PUC_ORDER`, `STATE_LICENSING_ACTION`. "
+        "Omit for all. "
         "Currency: attorney general opinions (`STATE_AG_OPINION`), register notices "
         "(`STATE_REGISTER`), statute compilations (`STATUTE_COMPILATION`) and the "
         "four above return "
@@ -1734,8 +1739,7 @@ TOOL_TITLES: dict[str, str] = {
     "get_us_judge": "US Judge Profile",
     # Unpublished while the route is off. Restore when it is served.
     # "get_case_treatment": "Case Citator Status",
-    # Unpublished while the route is off. Restore when it is served.
-    # "get_case_statutes": "Statutes Cited by a Case",
+    "get_case_statutes": "Statutes Cited by a Case",
     # Unpublished while the route is off. Restore when it is served.
     # "get_statute_cases": "Cases Citing a Statute",
     "list_us_dockets": "US Dockets",
