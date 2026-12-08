@@ -3,8 +3,8 @@
     "challenge": {
       "tokenSet": {
         "contentType": "text/plain; charset=utf-8",
-        "status": 404,
-        "text": "Not Found"
+        "status": 200,
+        "text": "challenge-token-for-tests"
       },
       "tokenUnset": {
         "contentType": "text/plain; charset=utf-8",
@@ -22,7 +22,7 @@
       "status": 200
     },
     "mountedRoutesOAuthOff": {
-      "3:/s": [
+      "4:/s": [
         {
           "index": 0,
           "kind": "Route",
@@ -30,7 +30,7 @@
           "path": "/{api_key}"
         }
       ],
-      "4:/": [
+      "5:/": [
         {
           "index": 0,
           "kind": "Route",
@@ -56,7 +56,7 @@
           "GET",
           "HEAD"
         ],
-        "path": "/icon.png"
+        "path": "/.well-known/openai-apps-challenge"
       },
       {
         "index": 2,
@@ -65,16 +65,25 @@
           "GET",
           "HEAD"
         ],
-        "path": "/favicon.ico"
+        "path": "/icon.png"
       },
       {
         "index": 3,
+        "kind": "Route",
+        "methods": [
+          "GET",
+          "HEAD"
+        ],
+        "path": "/favicon.ico"
+      },
+      {
+        "index": 4,
         "kind": "Mount",
         "methods": null,
         "path": "/s"
       },
       {
-        "index": 4,
+        "index": 5,
         "kind": "Mount",
         "methods": null,
         "path": ""
@@ -82,7 +91,7 @@
     ]
   },
   "vaquill_mcp.regulatory_main#oauth_on": {
-    "3:/s": [
+    "4:/s": [
       {
         "index": 0,
         "kind": "Route",
@@ -90,7 +99,7 @@
         "path": "/{api_key}"
       }
     ],
-    "4:/": [
+    "5:/": [
       {
         "index": 0,
         "kind": "Route",

@@ -91,7 +91,10 @@ def test_helpers_skip_deprecated_operations_on_the_raw_document() -> None:
     names = published_tool_names(_SPEC)
     assert "get_act_status" not in names
     assert "post_acts_coverage" not in names
-    assert {"india_act_record", "get_coverage", "odd"} <= names
+    assert {"india_act_record", "get_coverage"} <= names
+    # `/in/acts/odd` is not allow-listed. It was published only while `{act_id}` matched a literal
+    # segment (fixed 2026-12-08), the same bug that leaked `GET /in/acts/resolve`.
+    assert "odd" not in names
     assert published_tool_names(_SPEC) == published_tool_names(
         without_deprecated_operations(_SPEC)
     )

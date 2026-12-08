@@ -187,6 +187,7 @@ from starlette.applications import Starlette
 from starlette.responses import JSONResponse
 from starlette.routing import Mount, Route
 
+from vaquill_mcp.domain_verification import challenge_routes
 from vaquill_mcp.log_redaction import install_key_redaction
 
 logger = logging.getLogger(__name__)
@@ -453,6 +454,7 @@ def _assemble(
     return Starlette(
         routes=[
             Route("/health", health),
+            *challenge_routes(),
             *asset_routes(),
             Mount("/s", app=key_app),
             Mount("/", app=mcp_app),

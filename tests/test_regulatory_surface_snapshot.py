@@ -24,6 +24,7 @@ import httpx2
 import pytest
 
 from tests.surface_helpers import FIXTURES, check_golden, wire_surface
+from tests.test_regulatory_remote import _PRICES
 from vaquill_mcp import __version__
 from vaquill_mcp.regulatory import TOOL_NAMES, create_regulatory_server, regulatory_costs
 
@@ -37,7 +38,7 @@ _BASE = "https://api.vaquill.ai"
 # would have shipped a snapshot asserting a price the live matrix does supply.
 # A table two files keep by hand is one edit from disagreeing, and the
 # disagreement renders as a plausible snapshot rather than an error.
-from tests.test_regulatory_remote import _PRICES
+# `_PRICES` is imported at the top of the file, from test_regulatory_remote.py.
 _OAUTH_ENV = (
     "VAQUILL_OAUTH_UPSTREAM_JWKS_URI",
     "VAQUILL_OAUTH_UPSTREAM_ISSUER",

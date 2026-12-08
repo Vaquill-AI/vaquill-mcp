@@ -1,0 +1,140 @@
+{
+  "$schema": "https://developers.openai.com/apps-sdk/schemas/chatgpt-app-submission.v1.json",
+  "schema_version": 1,
+  "app_info": {
+    "display_name": "Vaquill AI India Regulatory",
+    "subtitle": "Indian regulator circulars",
+    "description": "Vaquill AI is a legal data lab for AI. We collect Indian regulatory publications from the websites of government regulators and keep them as structured data that AI can search and cite. This app gives ChatGPT that collection.\n\nIt holds circulars, orders, notices and press releases from Indian regulators, each with its publication date, reference number, a link to the publisher's own page and the extracted text. Every capture is kept, so a change to a published document can be seen line by line.\n\nA change feed lists what is new, changed or retracted since a date, and a coverage view shows which regulators and sources are held and when each was last checked.\n\nCompliance and legal teams use it to find what a regulator has published on a subject, read a circular in full, follow new publications from a date, and see how a document changed after it was first published.\n\nEvery tool is read-only and never creates, changes or deletes anything. Users sign in with their own Vaquill AI account.",
+    "category": "PRODUCTIVITY"
+  },
+  "tools": {
+    "get_india_credit_balance": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Reads the account's balance and recent usage without changing the balance or any record.",
+        "open_world_justification": "Queries Vaquill's own bounded corpus of Indian regulatory publications and does not interact with an open-ended set of external entities.",
+        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
+      }
+    },
+    "get_regulatory_coverage": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Returns which regulators and sources are held and when each was last checked, without altering any record.",
+        "open_world_justification": "Queries Vaquill's own bounded corpus of Indian regulatory publications and does not interact with an open-ended set of external entities.",
+        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
+      }
+    },
+    "get_regulatory_document": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Returns one stored regulatory document, its text, captures or differences between captures, and does not change it.",
+        "open_world_justification": "Queries Vaquill's own bounded corpus of Indian regulatory publications and does not interact with an open-ended set of external entities.",
+        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
+      }
+    },
+    "list_regulatory_changes": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Lists stored documents that are new, changed or retracted, in capture order, and does not modify any record.",
+        "open_world_justification": "Queries Vaquill's own bounded corpus of Indian regulatory publications and does not interact with an open-ended set of external entities.",
+        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
+      }
+    },
+    "search_regulatory_documents": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Searches stored regulatory publications and returns matches without writing.",
+        "open_world_justification": "Queries Vaquill's own bounded corpus of Indian regulatory publications and does not interact with an open-ended set of external entities.",
+        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
+      }
+    }
+  },
+  "test_cases": [
+    {
+      "description": "Confirm the connection and check which regulators are held.",
+      "user_prompt": "Which Indian regulators does Vaquill cover?",
+      "file_attachment_urls": null,
+      "tools_triggered": "get_regulatory_coverage",
+      "expected_output": "One row per regulator with its sources and when each was last checked, with any stale or failing source named as a gap in collection.",
+      "expected_output_url": null
+    },
+    {
+      "description": "Answer a question by searching regulatory publications.",
+      "user_prompt": "Find SEBI circulars on mutual fund expense ratios.",
+      "file_attachment_urls": null,
+      "tools_triggered": "search_regulatory_documents",
+      "expected_output": "Ranked SEBI circulars with title, publication date, reference number and a link to the publisher's page, with credit to the publisher.",
+      "expected_output_url": null
+    },
+    {
+      "description": "Find a document and read it in full.",
+      "user_prompt": "Open the most recent RBI circular on digital lending and summarize it.",
+      "file_attachment_urls": null,
+      "tools_triggered": "search_regulatory_documents, get_regulatory_document",
+      "expected_output": "The circular's title, date and reference number, a summary drawn only from its extracted text, and a link to the publisher's page.",
+      "expected_output_url": null
+    },
+    {
+      "description": "Follow what is new from a date.",
+      "user_prompt": "What new regulatory publications have appeared since 1 December 2026?",
+      "file_attachment_urls": null,
+      "tools_triggered": "list_regulatory_changes",
+      "expected_output": "New, changed and retracted documents in capture order with their publishers and dates, and a cursor to continue from.",
+      "expected_output_url": null
+    },
+    {
+      "description": "See how a published document changed.",
+      "user_prompt": "Has the latest SEBI master circular for stock brokers changed since it was first published? Show what changed.",
+      "file_attachment_urls": null,
+      "tools_triggered": "search_regulatory_documents, get_regulatory_document",
+      "expected_output": "The circular, the number of captures held, and the lines added and removed between the two most recent captures, or a statement that no change was recorded.",
+      "expected_output_url": null
+    }
+  ],
+  "negative_test_cases": [
+    {
+      "description": "Do not trigger for statute text.",
+      "user_prompt": "What does section 302 of the Indian Penal Code say?",
+      "file_attachment_urls": null,
+      "tools_triggered": null,
+      "expected_output": "The app should not be invoked. It holds regulatory publications, not statute text.",
+      "expected_output_url": null
+    },
+    {
+      "description": "Do not trigger for the regulations of another country.",
+      "user_prompt": "What does SEC Rule 10b-5 prohibit?",
+      "file_attachment_urls": null,
+      "tools_triggered": null,
+      "expected_output": "The app should not be invoked. The corpus is Indian regulatory publications only.",
+      "expected_output_url": null
+    },
+    {
+      "description": "Do not trigger for an unrelated question.",
+      "user_prompt": "What will the weather be in Mumbai tomorrow?",
+      "file_attachment_urls": null,
+      "tools_triggered": null,
+      "expected_output": "The app should not be invoked. Nothing about the request concerns regulatory publications.",
+      "expected_output_url": null
+    }
+  ]
+}

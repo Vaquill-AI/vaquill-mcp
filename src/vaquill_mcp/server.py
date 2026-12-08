@@ -263,8 +263,7 @@ IN_TOOL_ROUTES: dict[tuple[str, str], str] = {
     # Acts
     ("POST", "/api/v1/in/acts/search"): "search_acts",
     ("GET", "/api/v1/in/acts/coverage"): "get_coverage",
-    ("GET", "/api/v1/in/acts/resolve"): "resolve_india_citation",
-    ("POST", "/api/v1/in/acts/resolve"): "resolve_india_citations_batch",
+    ("POST", "/api/v1/in/acts/resolve"): "resolve_india_citations",
     ("GET", "/api/v1/in/acts/{act_id}"): "india_act_record",
     ("GET", "/api/v1/in/acts/{act_id}/sections/{section_number}"): "get_act_section",
     ("GET", "/api/v1/in/acts/{act_id}/structure"): "get_act_structure",
@@ -280,8 +279,7 @@ IN_TOOL_ROUTES: dict[tuple[str, str], str] = {
     ("GET", "/api/v1/in/cases/search"): "search_india_cases",
     ("GET", "/api/v1/in/cases/{caseId}"): "get_india_case",
     ("GET", "/api/v1/in/cases/{caseId}/similar"): "get_india_similar_cases",
-    ("GET", "/api/v1/in/cases/resolve"): "resolve_india_case",
-    ("POST", "/api/v1/in/cases/resolve"): "resolve_india_cases_batch",
+    ("POST", "/api/v1/in/cases/resolve"): "resolve_india_cases",
     ("GET", "/api/v1/in/courts"): "list_india_courts",
     # Tribunals, regulators and boards
     ("GET", "/api/v1/in/tribunals/forums"): "list_india_tribunal_forums",
@@ -298,8 +296,16 @@ _ALLOWED_TOOL_ROUTES: dict[tuple[str, str], str] = {**US_TOOL_ROUTES, **IN_TOOL_
 
 
 def _route_pattern(path: str) -> str:
-    """An anchored regex for one OpenAPI path, each `{param}` one path segment."""
-    return "^" + re.sub(r"\\\{[^}]+\\\}", "[^/]+", re.escape(path)) + "$"
+    """An anchored regex for one OpenAPI path TEMPLATE, each `{param}` any placeholder.
+
+    FastMCP matches route maps against the document's template (`/in/acts/{act_id}`), not a
+    concrete URL. A placeholder therefore matches only another `{...}` segment, never a literal
+    one: `[^/]+` let `GET /in/acts/{act_id}` publish its literal sibling `GET /in/acts/resolve`
+    (and `/in/cases/{caseId}` publish `/in/cases/resolve`) under their API operation names, past
+    the allow-list (2026-12-08). The parameter name is not compared, so a rename upstream still
+    matches.
+    """
+    return "^" + re.sub(r"\\\{[^}]+\\\}", r"\\{[^/}]+\\}", re.escape(path)) + "$"
 
 
 def is_us_path(path: str) -> bool:
@@ -908,7 +914,7 @@ def _make_customize_component(tool_costs: dict[str, str]):
                 component.name,
                 slim_input_schema(component.name, component.parameters),
             )
-            if component.name in _US_TOOL_NAMES:
+            if component.name in _US_TOOL_NAMES or component.name in _IN_TOOL_NAMES:
                 component.parameters = compact_us_schema(
                     component.name, component.parameters
                 )

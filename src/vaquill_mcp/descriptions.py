@@ -118,23 +118,6 @@ TOOL_DESCRIPTIONS: dict[str, str] = {
         "distinct instruments across all pages, while count is rows on this "
         "page. "
     ),
-    "resolve_india_citation": (
-        "The provision named by an Indian legal citation, accepting common "
-        "abbreviations and flexible element order. Use when a user provides a "
-        "citation rather than a research topic, such as s.302 IPC, O. 39 R. 1 "
-        "CPC or Art. 21 of the Constitution. Pass asAtDate (YYYY-MM-DD, when "
-        "the conduct occurred) to pick a side of the 2023 recodification: "
-        "without it a criminal section number resolves to both the old code and "
-        "its replacement. Malformed citations are rejected. "
-    ),
-    "resolve_india_citations_batch": (
-        "Provision resolutions for a list of Indian legal citations, using "
-        "the same resolver as resolve_india_citation. Use when several "
-        "citations need resolving without individual calls. Accepts up to 50 "
-        "distinct citations and 500 entries before deduplication. One "
-        "citation failing does not invalidate the others. Unknown request "
-        "fields are rejected rather than ignored. "
-    ),
     # ------------------------------------------------------------------
     # US statutes, regulations, constitutions and court rules
     # ------------------------------------------------------------------
@@ -245,28 +228,11 @@ TOOL_DESCRIPTIONS: dict[str, str] = {
     "search_india_cases": (
         "Search Supreme Court and High Court judgments by meaning and words, narrowed "
         "by court, courtType and dates; for a known citation use "
-        "resolve_india_case instead. Each result is one judgment with its best-matching "
+        "resolve_india_cases instead. Each result is one judgment with its best-matching "
         "passage as snippet: read it with get_india_case (include=body). The query is "
         "matched as given, with no mapping between old and new statute names, so try "
         "both (IPC and BNS). Send no q to browse by decision date instead, newest "
         "first (order decided_asc for oldest), cheaper and unranked. "
-    ),
-    "resolve_india_case": (
-        "Turn a case id (2020_INSC_548), a Supreme Court neutral citation (2020 "
-        "INSC 548), an SCR citation ([1982] 2 S.C.R. 186) or a case number "
-        "within a court into the judgment it names. Exact matches only. SCC, "
-        "AIR and SCC OnLine citations are refused, not searched: use "
-        "search_india_cases for those. Give either citation or caseNumber with "
-        "court. Read status before case: found, ambiguous (case numbers repeat "
-        "across case types, so choose from candidates) or not_found. "
-    ),
-    "resolve_india_cases_batch": (
-        "Resolve up to 100 distinct case citations or case numbers in one call, "
-        "by the same rules as resolve_india_case. Use instead of looping. Each "
-        "input is {citation} or {caseNumber, court}. An unsupported or invalid "
-        "input is answered in its own slot without failing the others, and "
-        "repeats are folded into one. Read each result's status: found, "
-        "ambiguous or not_found. "
     ),
     "get_india_case": (
         "The record of one judgment: title, court, decision date, case number, "
@@ -434,7 +400,7 @@ _US_ACT_ID = (
 )
 _IN_ACT_ID = (
     "India act identifier, e.g. `IND_central_20062` (the Bharatiya Nyaya Sanhita, "
-    "2023). Take it from search_acts or resolve_india_citation. An act name or "
+    "2023). Take it from search_acts or resolve_india_citations. An act name or "
     "citation (`IPC`, `The Companies Act, 2013`) is not an id: it returns 404 with "
     "`suggestedRequest`, the call that finds the id."
 )
@@ -474,7 +440,7 @@ PARAM_DESCRIPTIONS_BY_TOOL: dict[tuple[str, str], str] = {
     **{
         (tool, "caseId"): (
             "The judgment's corpus id, e.g. `2020_INSC_548`, as search_india_cases or "
-            "resolve_india_case returns it."
+            "resolve_india_cases returns it."
         )
         for tool in ("get_india_case", "get_india_similar_cases")
     },
@@ -572,10 +538,6 @@ PARAM_DESCRIPTIONS_BY_TOOL: dict[tuple[str, str], str] = {
         "ranking preview, not the section: use `includeBody` or "
         "`get_us_statute_section_text` for the full text."
     ),
-    ("resolve_india_case", "court"): (
-        "The courtId the case number belongs to, from list_india_courts. Only with "
-        "caseNumber."
-    ),
     ("search_acts", "cursor"): (
         "The nextCursor of the previous page; omit for the first. Bound to the "
         "query: change a filter and an old cursor is refused. A ranked search "
@@ -663,7 +625,7 @@ PARAM_DESCRIPTIONS_BY_TOOL: dict[tuple[str, str], str] = {
     ),
     ("get_changes", "actId"): (
         "Only this act's change events, from an id returned as `actId` on a "
-        "row or by resolve_india_citation. Order and paging are unchanged and "
+        "row or by resolve_india_citations. Order and paging are unchanged and "
         "`withdrawnCandidates` is empty. An id with no row in the window gives "
         "an empty page and a `note`, not an error."
     ),
@@ -697,7 +659,7 @@ PARAM_DESCRIPTIONS_BY_TOOL: dict[tuple[str, str], str] = {
             "2024-07-01 the old code answers (IPC, CrPC, Evidence Act); from "
             "that date the new one (BNS, BNSS, BSA)."
         )
-        for tool in ("resolve_india_citation", "resolve_india_citations_batch")
+        for tool in ("resolve_india_citations",)
     },
     # Three parameters the API added in early September 2026 that had no curated
     # entry, found 2026-09-03 when the OpenAPI fixtures were regenerated: their
@@ -1240,12 +1202,8 @@ TOOL_TITLES: dict[str, str] = {
     "india_act_cited_by": "Acts Citing This One",
     "india_act_definitions": "Defined Terms in an Act",
     "india_act_subordinate": "Rules Made Under an Act",
-    "resolve_india_citation": "Resolve Indian Citation",
-    "resolve_india_citations_batch": "Resolve Indian Citations (Batch)",
     "get_changes": "Act Change Feed",
     "search_india_cases": "Search Indian Case Law",
-    "resolve_india_case": "Resolve Indian Case Citation",
-    "resolve_india_cases_batch": "Resolve Indian Case Citations (Batch)",
     "get_india_case": "Judgment Record and Text",
     "get_india_similar_cases": "Similar Judgments",
     "list_india_courts": "Indian Courts",
@@ -1388,3 +1346,99 @@ US_CATALOGUE_TITLES: dict[str, str] = {
 
 TOOL_DESCRIPTIONS.update(US_CATALOGUE_DESCRIPTIONS)
 TOOL_TITLES.update(US_CATALOGUE_TITLES)
+
+# ---------------------------------------------------------------------------
+# The India catalogue (0.10.0): the same rule as the US catalogue above. One purpose
+# sentence, when to use it against its siblings, and the caveat that changes an answer;
+# never API documentation. These entries win over any older entry of the same name.
+# ---------------------------------------------------------------------------
+
+IN_CATALOGUE_DESCRIPTIONS: dict[str, str] = {
+    "search_acts": (
+        "Search Central and State Acts and the rules and regulations made under them "
+        "(including SEBI and RBI regulations) down to the section. With no query, browses "
+        "acts by the filters. Ranked results stop at 100: narrow with filters. For a "
+        "citation use resolve_india_citations."
+    ),
+    "get_act_section": (
+        "One section of an act. include=body adds its text, as published: amendments are not "
+        "applied, so read history before calling it current law. version (from "
+        "include=versions) reads an earlier stored state; its dates are not legal effective "
+        "dates."
+    ),
+    "india_act_record": (
+        "One act: title, links to its text and PDF, counts. publisherStatus, servedStatus "
+        "and repealClaim are separate statements on whether it is law. include=versions adds "
+        "stored text states, include=amendments the recorded amendments (empty means none "
+        "recorded, not none made)."
+    ),
+    "get_act_structure": "An act's table of contents: chapters and parts where published, with its sections.",
+    "india_act_cited_by": "Sections elsewhere in the corpus that cite this act, matched by its title.",
+    "india_act_definitions": (
+        "Terms an act defines, with the defining section. Covers a minority of acts: "
+        "empty does not mean the act defines nothing."
+    ),
+    "india_act_subordinate": "Rules, regulations, notifications and orders made under this act.",
+    "resolve_india_citations": (
+        "Turn up to 50 Indian statute citations (s.302 IPC, O. 39 R. 1 CPC, Art. 21) into "
+        "the sections they name, in one call. Pass asAtDate so an IPC or CrPC number "
+        "resolves to the right side of the 2023 codes."
+    ),
+    "get_corresponding_provisions": (
+        "Map IPC to BNS, CrPC to BNSS and the Evidence Act to BSA, section by section (in "
+        "force from 1 July 2024): section for the old number, newSection for the new. Use "
+        "whenever an old criminal section number appears."
+    ),
+    "get_changes": (
+        "Acts loaded, changed or re-recorded by the weekly sync since a date, oldest first. "
+        "actId narrows to one act (its stored states: india_act_record include=versions). "
+        "Dates are when the sync saw the change, not legal effective dates."
+    ),
+    "get_coverage": (
+        "What the acts corpus holds by jurisdiction, regulator and status. Check it before "
+        "reading an empty search as absence of law; include filters lists the values "
+        "search_acts accepts."
+    ),
+    "search_india_cases": (
+        "Search Supreme Court and High Court judgments by meaning and words, by court and "
+        "date. With no q, browses by decision date. Read a result with get_india_case."
+    ),
+    "get_india_case": (
+        "One judgment: court, date, case number, citations, bench, parties. include=body "
+        "adds the full text; check complete before quoting."
+    ),
+    "get_india_similar_cases": (
+        "Judgments closest in meaning to one judgment. Similar is not binding: read each "
+        "before relying on it."
+    ),
+    "resolve_india_cases": (
+        "Find judgments for up to 100 case ids, neutral citations (2020 INSC 548), SCR "
+        "citations or case numbers within a court. Exact matches only; SCC, AIR and SCC "
+        "OnLine citations are refused: search by party names instead."
+    ),
+    "list_india_courts": "The Supreme Court and High Courts with their courtId. Free. Call before filtering by court.",
+    "list_india_tribunal_forums": (
+        "The tribunals, regulators and boards whose matters are held (NCLT, ITAT, CAT, DRT, "
+        "APTEL and others), with the code the other tribunal tools take. Free."
+    ),
+    "list_india_tribunal_matters": (
+        "Browse or search matters before one tribunal, regulator or board: by bench, year, "
+        "judge, party or case number, or with q (scope metadata or text)."
+    ),
+    "get_india_tribunal_matter": (
+        "One tribunal matter by tribunal and matterId, as a list returned them: parties, "
+        "bench, dates and its orders with document links."
+    ),
+    "get_india_credit_balance": (
+        "Credit balance of the account, shared with the US API. Free. usageDays adds "
+        "spend by day."
+    ),
+}
+
+IN_CATALOGUE_TITLES: dict[str, str] = {
+    "resolve_india_citations": "Resolve Indian Citations",
+    "resolve_india_cases": "Resolve Indian Case Citations",
+}
+
+TOOL_DESCRIPTIONS.update(IN_CATALOGUE_DESCRIPTIONS)
+TOOL_TITLES.update(IN_CATALOGUE_TITLES)

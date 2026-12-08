@@ -80,9 +80,10 @@ import os
 from collections.abc import AsyncIterator
 
 from starlette.applications import Starlette
-from starlette.responses import JSONResponse, PlainTextResponse
+from starlette.responses import JSONResponse
 from starlette.routing import Mount, Route
 
+from vaquill_mcp.domain_verification import challenge_routes
 from vaquill_mcp.log_redaction import install_key_redaction
 from vaquill_mcp.observability import init_sentry
 
@@ -287,26 +288,6 @@ def build_app() -> Starlette:
         for r in _retired_prefix_route(prefix, origin_)
     ]
 
-    async def openai_apps_challenge(_request):
-        """Domain-verification token for a directory that publishes MCP servers.
-
-        A directory proves control of the MCP host before it will publish a
-        server, by fetching an exact token from this fixed path on the host name
-        (or a parent). The path is set by the verifier and cannot be renamed.
-
-        Served from an environment variable rather than a committed file because
-        the token is issued per submission and rotates: a redeploy must be able
-        to answer a NEW challenge without a code change.
-
-        404 while unset, which is the honest answer, and identical to the state
-        before this route existed. Returned as text/plain because the value is a
-        bare token and not JSON.
-        """
-        token = os.environ.get("OPENAI_APPS_CHALLENGE_TOKEN", "").strip()
-        if not token:
-            return PlainTextResponse("Not Found", status_code=404)
-        return PlainTextResponse(token)
-
     @contextlib.asynccontextmanager
     async def lifespan(_app: Starlette) -> AsyncIterator[None]:
         """Run every mounted app's lifespan.
@@ -332,10 +313,7 @@ def build_app() -> Starlette:
     return Starlette(
         routes=[
             Route("/health", health),
-            Route(
-                "/.well-known/openai-apps-challenge",
-                openai_apps_challenge,
-            ),
+            *challenge_routes(),
             *asset_routes(),
             *retired_routes,
             *routes,

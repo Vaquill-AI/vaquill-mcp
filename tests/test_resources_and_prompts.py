@@ -204,7 +204,7 @@ async def test_prompts_do_not_inflate_the_tool_budget(
     # (see test_remote_dual_mount for the arithmetic).
     # India: 33 once five deprecated operations left and india_act_record joined (see
     # test_remote_dual_mount for the arithmetic).
-    # India: 24 since 0.9.0 (2026-12-08): the 22-route allow-list (server.IN_TOOL_ROUTES)
+    # India: 22 since 0.10.0 (2026-12-08): the 20-route allow-list (server.IN_TOOL_ROUTES)
     # plus `search` and `fetch`.
-    expected = 35 if jurisdiction == "US" else 24
+    expected = 35 if jurisdiction == "US" else 22
     assert len(await server.list_tools()) == expected

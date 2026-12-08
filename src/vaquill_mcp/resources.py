@@ -198,9 +198,9 @@ here: they are a separate corpus on a separate server.
 
 ## Identifiers
 - `actId` (e.g. `IND_central_2065`) keys every acts tool, and comes from
-  `search_acts` or `resolve_india_citation`. Do not construct one.
+  `search_acts` or `resolve_india_citations`. Do not construct one.
 - `caseId` (e.g. `2020_INSC_548`) keys the case-law tools, and comes from
-  `search_india_cases` or `resolve_india_case`.
+  `search_india_cases` or `resolve_india_cases`.
 - A tribunal matter is identified by the PAIR `tribunal` and `matterId`.
   `tribunal` is a forum `code` from `list_india_tribunal_forums`; never infer it
   from the matterId.
@@ -217,7 +217,7 @@ here: they are a separate corpus on a separate server.
   `include` set to `amendments`, or `get_act_section` with `include` set to
   `history` for one provision. `get_changes` is the act-level
   change feed (pass `actId` for one act's events).
-- `resolve_india_citation` turns `s.302 IPC` or `Art. 21` into a provision. Send
+- `resolve_india_citations` turns `s.302 IPC` or `Art. 21` into a provision. Send
   `asAtDate` (YYYY-MM-DD, when the conduct occurred) to choose a side of the 2023
   recodification: without it a criminal section number resolves to both codes.
 
@@ -241,7 +241,7 @@ no amendment was RECORDED, not that the Act was never amended.
 - `search_india_cases` matches by meaning and by words, with no mapping between
   old and new statute names: search both (IPC and BNS). A query pages to at most
   200 results. Sent with no `q`, it browses a court by decision date instead.
-- For a known case use `resolve_india_case` (or `resolve_india_cases_batch`): a
+- For a known case use `resolve_india_cases`: a
   case id, a Supreme Court neutral citation (`2020 INSC 548`), an SCR citation
   or a case number with its court. SCC, AIR and SCC OnLine citations are refused:
   search for them instead. Read `status` first: `found`, `ambiguous` or

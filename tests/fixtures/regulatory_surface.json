@@ -1,6 +1,6 @@
 {
   "descriptionsWithPrices": {
-    "get_india_credit_balance": "The spendable credit balance: one account-wide ledger shared with the United States API. Free. Pass usageDays (1 to 90) to add what the account spent over that period, by kind of call and by day. Read bySource before assuming credits will last: subscription credits expire at the period end, purchased credits persist. Use before a large job, or when a call fails for lack of credits. Free.",
+    "get_india_credit_balance": "Credit balance of the account, shared with the US API. Free. usageDays adds spend by day. Free.",
     "get_regulatory_coverage": "What the corpus covers and how fresh each source is. Use it before saying nothing was published. Pass publisherId for one publisher's sources; without it you get one summary row per publisher, and view sources lists every source (large). A stale or failing source means our crawl is behind, not that the publisher stopped: say so. A null time means not yet checked, never fine. Free.",
     "get_regulatory_document": "One regulatory document by id, from a search or change result; never guess one. include body for the extracted text (cheaper than the file), versions for every capture, diff for the lines added and removed (addedSample, removedSample) between the two most recent captures and whether the title changed. Body comes 20000 characters at a time: while bodyNextOffset is not null, call again with it as bodyOffset. versionId, from versions, reads an older body. Check fileAvailability before the file. Cost: 1 credit.",
     "list_regulatory_changes": "What is new, changed or retracted. Ordered by our capture, not publishedDate, so an older document can appear after a newer one: do not re-sort. To follow the feed, call once with since and direction forward, then send the cursor of the last item you handled with direction forward. Empty results means keep your cursor; nextCursor is null at the newest change. Store the cursor outside the conversation. Without direction the feed reads backwards into history. Never combine since with cursor. Cost: 1 credit.",
@@ -154,7 +154,7 @@
         "readOnlyHint": true,
         "title": "Credit Balance"
       },
-      "description": "The spendable credit balance: one account-wide ledger shared with the United States API. Free. Pass usageDays (1 to 90) to add what the account spent over that period, by kind of call and by day. Read bySource before assuming credits will last: subscription credits expire at the period end, purchased credits persist. Use before a large job, or when a call fails for lack of credits.",
+      "description": "Credit balance of the account, shared with the US API. Free. usageDays adds spend by day.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {},

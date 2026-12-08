@@ -1,0 +1,89 @@
+{
+  "author": {
+    "name": "Vaquill AI"
+  },
+  "description": "Vaquill AI is a legal data lab for AI. We collect Indian regulatory publications from the websites of government regulators and keep them as structured data that AI can search and cite. This app gives ChatGPT that collection.\n\nIt holds circulars, orders, notices and press releases from Indian regulators, each with its publication date, reference number, a link to the publisher's own page and the extracted text. Every capture is kept, so a change to a published document can be seen line by line.\n\nA change feed lists what is new, changed or retracted since a date, and a coverage view shows which regulators and sources are held and when each was last checked.\n\nCompliance and legal teams use it to find what a regulator has published on a subject, read a circular in full, follow new publications from a date, and see how a document changed after it was first published.\n\nEvery tool is read-only and never creates, changes or deletes anything. Users sign in with their own Vaquill AI account.",
+  "interface": {
+    "capabilities": [],
+    "category": "Education & Research",
+    "defaultPrompt": [
+      "What has SEBI published on mutual funds in the last month?",
+      "Open the latest RBI circular on digital lending and summarize it.",
+      "What new Indian regulatory publications have appeared this week?"
+    ],
+    "developerName": "Vaquill AI",
+    "displayName": "Vaquill AI India Regulatory",
+    "longDescription": "Vaquill AI is a legal data lab for AI. We collect Indian regulatory publications from the websites of government regulators and keep them as structured data that AI can search and cite. This app gives ChatGPT that collection.\n\nIt holds circulars, orders, notices and press releases from Indian regulators, each with its publication date, reference number, a link to the publisher's own page and the extracted text. Every capture is kept, so a change to a published document can be seen line by line.\n\nA change feed lists what is new, changed or retracted since a date, and a coverage view shows which regulators and sources are held and when each was last checked.\n\nCompliance and legal teams use it to find what a regulator has published on a subject, read a circular in full, follow new publications from a date, and see how a document changed after it was first published.\n\nEvery tool is read-only and never creates, changes or deletes anything. Users sign in with their own Vaquill AI account.",
+    "privacyPolicyURL": "https://www.vaquill.ai/privacy",
+    "shortDescription": "Indian regulator circulars",
+    "supportURL": "https://www.vaquill.ai/support",
+    "termsOfServiceURL": "https://www.vaquill.ai/terms",
+    "websiteURL": "https://www.vaquill.ai",
+    "logo": "./assets/logo.png",
+    "composerIcon": "./assets/logo.png"
+  },
+  "mcpServers": "./.mcp.json",
+  "name": "vaquill-ai-india-regulatory",
+  "skills": "./skills",
+  "version": "1.0.0",
+  "extensions": {
+    "com.openai": {
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Confirm the connection and check which regulators are held.",
+              "prompt": "Which Indian regulators does Vaquill cover?",
+              "tools_triggered": "get_regulatory_coverage",
+              "expected_behavior": "One row per regulator with its sources and when each was last checked, with any stale or failing source named as a gap in collection."
+            },
+            {
+              "description": "Answer a question by searching regulatory publications.",
+              "prompt": "Find SEBI circulars on mutual fund expense ratios.",
+              "tools_triggered": "search_regulatory_documents",
+              "expected_behavior": "Ranked SEBI circulars with title, publication date, reference number and a link to the publisher's page, with credit to the publisher."
+            },
+            {
+              "description": "Find a document and read it in full.",
+              "prompt": "Open the most recent RBI circular on digital lending and summarize it.",
+              "tools_triggered": "search_regulatory_documents, get_regulatory_document",
+              "expected_behavior": "The circular's title, date and reference number, a summary drawn only from its extracted text, and a link to the publisher's page."
+            },
+            {
+              "description": "Follow what is new from a date.",
+              "prompt": "What new regulatory publications have appeared since 1 December 2026?",
+              "tools_triggered": "list_regulatory_changes",
+              "expected_behavior": "New, changed and retracted documents in capture order with their publishers and dates, and a cursor to continue from."
+            },
+            {
+              "description": "See how a published document changed.",
+              "prompt": "Has the latest SEBI master circular for stock brokers changed since it was first published? Show what changed.",
+              "tools_triggered": "search_regulatory_documents, get_regulatory_document",
+              "expected_behavior": "The circular, the number of captures held, and the lines added and removed between the two most recent captures, or a statement that no change was recorded."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Do not trigger for statute text. The app should not be invoked. It holds regulatory publications, not statute text.",
+              "prompt": "What does section 302 of the Indian Penal Code say?"
+            },
+            {
+              "description": "Do not trigger for the regulations of another country. The app should not be invoked. The corpus is Indian regulatory publications only.",
+              "prompt": "What does SEC Rule 10b-5 prohibit?"
+            },
+            {
+              "description": "Do not trigger for an unrelated question. The app should not be invoked. Nothing about the request concerns regulatory publications.",
+              "prompt": "What will the weather be in Mumbai tomorrow?"
+            }
+          ]
+        },
+        "demo_recording_url": "TODO-record-demo-video",
+        "commerce": false,
+        "commerce_description": "The plugin does not sell anything or take payments in ChatGPT. Tool calls draw on the user's existing Vaquill AI account."
+      },
+      "publication": {
+        "release_notes": "First release: circulars, orders, notices and press releases from Indian regulators, with a change feed and every capture kept. 5 read-only tools."
+      }
+    }
+  }
+}

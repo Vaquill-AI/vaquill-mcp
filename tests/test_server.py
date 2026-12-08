@@ -379,6 +379,17 @@ class TestRouteExclusion:
         assert any(p.startswith("/api/v1/in/reg") for _, p in excluded)
         assert any(p.endswith("/file") for _, p in excluded)
 
+    def test_a_path_placeholder_never_matches_a_literal_sibling(self) -> None:
+        """`GET /in/acts/{act_id}` once published `GET /in/acts/resolve` (and `/in/cases/{caseId}`
+        published `/in/cases/resolve`) under raw API names, past the allow-list, because the
+        placeholder pattern matched any segment. Route maps see the TEMPLATE, so a placeholder
+        must match only another placeholder (2026-12-08)."""
+        assert not is_excluded_route("GET", "/api/v1/in/acts/{act_id}")
+        assert not is_excluded_route("GET", "/api/v1/in/acts/{id}")
+        assert is_excluded_route("GET", "/api/v1/in/acts/resolve")
+        assert is_excluded_route("GET", "/api/v1/in/cases/resolve")
+        assert not is_excluded_route("POST", "/api/v1/in/acts/resolve")
+
     def test_the_india_file_routes_are_not_tools_and_their_neighbours_are(self) -> None:
         """A PDF body through fastmcp's OpenAPITool raises UnicodeDecodeError, which its
         `except json.JSONDecodeError` does not catch, after the route has charged."""

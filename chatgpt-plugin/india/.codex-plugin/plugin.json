@@ -1,0 +1,89 @@
+{
+  "author": {
+    "name": "Vaquill AI"
+  },
+  "description": "Vaquill AI is a legal data lab for AI. We collect Indian law from official government and court sources and keep it as structured data that AI can search and cite. This app gives ChatGPT Indian legislation, case law and tribunal records in one place.\n\nLegislation covers Central and State Acts with their sections, and the rules, regulations, notifications and orders made under them, including regulations issued by SEBI and RBI. Each act links to its official text and carries the publisher's own status, kept apart from our reading of it.\n\nThe app maps the old criminal codes to the new ones section by section: the Indian Penal Code to the Bharatiya Nyaya Sanhita, the Code of Criminal Procedure to the Bharatiya Nagarik Suraksha Sanhita and the Indian Evidence Act to the Bharatiya Sakshya Adhiniyam.\n\nCase law covers judgments of the Supreme Court of India and the High Courts with full text, searchable by meaning and by words, and reachable from neutral citations, SCR citations and case numbers.\n\nTribunal records cover matters before Indian tribunals, regulators and boards, including NCLT, ITAT, CAT, DRT and APTEL, with parties, benches, dates and orders.\n\nLawyers and legal teams use it to find the provision that answers a question and read its text, turn an old IPC or CrPC citation into the section that replaced it, check the citations in a brief or opinion, and find and read the judgments and tribunal orders on a point.\n\nEvery tool is read-only and never creates, changes or deletes anything. Users sign in with their own Vaquill AI account.",
+  "interface": {
+    "capabilities": [],
+    "category": "Education & Research",
+    "defaultPrompt": [
+      "Which section of the Bharatiya Nyaya Sanhita replaced IPC section 420? Quote both.",
+      "Find Supreme Court judgments on the right to privacy under Article 21 and summarize the leading one.",
+      "Check these citations: s.302 IPC, O. 39 R. 1 CPC, Art. 21 of the Constitution"
+    ],
+    "developerName": "Vaquill AI",
+    "displayName": "Vaquill AI India Law",
+    "longDescription": "Vaquill AI is a legal data lab for AI. We collect Indian law from official government and court sources and keep it as structured data that AI can search and cite. This app gives ChatGPT Indian legislation, case law and tribunal records in one place.\n\nLegislation covers Central and State Acts with their sections, and the rules, regulations, notifications and orders made under them, including regulations issued by SEBI and RBI. Each act links to its official text and carries the publisher's own status, kept apart from our reading of it.\n\nThe app maps the old criminal codes to the new ones section by section: the Indian Penal Code to the Bharatiya Nyaya Sanhita, the Code of Criminal Procedure to the Bharatiya Nagarik Suraksha Sanhita and the Indian Evidence Act to the Bharatiya Sakshya Adhiniyam.\n\nCase law covers judgments of the Supreme Court of India and the High Courts with full text, searchable by meaning and by words, and reachable from neutral citations, SCR citations and case numbers.\n\nTribunal records cover matters before Indian tribunals, regulators and boards, including NCLT, ITAT, CAT, DRT and APTEL, with parties, benches, dates and orders.\n\nLawyers and legal teams use it to find the provision that answers a question and read its text, turn an old IPC or CrPC citation into the section that replaced it, check the citations in a brief or opinion, and find and read the judgments and tribunal orders on a point.\n\nEvery tool is read-only and never creates, changes or deletes anything. Users sign in with their own Vaquill AI account.",
+    "privacyPolicyURL": "https://www.vaquill.ai/privacy",
+    "shortDescription": "Indian Acts, cases, tribunals",
+    "supportURL": "https://www.vaquill.ai/support",
+    "termsOfServiceURL": "https://www.vaquill.ai/terms",
+    "websiteURL": "https://www.vaquill.ai",
+    "logo": "./assets/logo.png",
+    "composerIcon": "./assets/logo.png"
+  },
+  "mcpServers": "./.mcp.json",
+  "name": "vaquill-ai-india-law",
+  "skills": "./skills",
+  "version": "1.0.0",
+  "extensions": {
+    "com.openai": {
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Confirm the connection and check what the corpus holds.",
+              "prompt": "What does Vaquill hold for Indian law?",
+              "tools_triggered": "get_coverage",
+              "expected_behavior": "A summary of the acts corpus by jurisdiction, regulator and status, Central and each State, with the date each part was measured."
+            },
+            {
+              "description": "Resolve a statute citation the user supplies and read the section.",
+              "prompt": "What does section 103 of the Bharatiya Nyaya Sanhita say?",
+              "tools_triggered": "resolve_india_citations, get_act_section",
+              "expected_behavior": "Section 103 of the Bharatiya Nyaya Sanhita, 2023 (punishment for murder), its text as published with a link to the official source, and a note that amendments are not applied to the text."
+            },
+            {
+              "description": "Map an old criminal code section to the 2023 code that replaced it.",
+              "prompt": "Which section of the Bharatiya Nyaya Sanhita replaced section 420 of the Indian Penal Code?",
+              "tools_triggered": "get_corresponding_provisions",
+              "expected_behavior": "Section 318 of the Bharatiya Nyaya Sanhita (cheating), with the mapping row from IPC 420 and any note on how the provision changed."
+            },
+            {
+              "description": "Answer a case law question by searching judgments.",
+              "prompt": "Find Supreme Court judgments on the right to privacy under Article 21.",
+              "tools_triggered": "search_india_cases",
+              "expected_behavior": "Ranked Supreme Court judgments with case name, date and citation, the leading Constitution Bench judgment near the top, each described only from the returned text."
+            },
+            {
+              "description": "Find a regulation made under an act.",
+              "prompt": "Find the SEBI regulations on insider trading.",
+              "tools_triggered": "search_acts",
+              "expected_behavior": "The SEBI (Prohibition of Insider Trading) Regulations, 2015, with its record and a link to the official text."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Do not trigger for the law of another country. The app should not be invoked. The corpus is Indian law only, and an Indian provision must not be returned as though it answered a United States question.",
+              "prompt": "What does 42 U.S.C. 1983 say about suing state officials?"
+            },
+            {
+              "description": "Do not trigger for an unrelated language task. The app should not be invoked. Nothing about the request is legal research.",
+              "prompt": "Translate this paragraph into Hindi: the quick brown fox jumps over the lazy dog."
+            },
+            {
+              "description": "Do not trigger for live market data. The app should not be invoked. Market data is outside the corpus entirely.",
+              "prompt": "What is the Sensex at right now?"
+            }
+          ]
+        },
+        "demo_recording_url": "TODO-record-demo-video",
+        "commerce": false,
+        "commerce_description": "The plugin does not sell anything or take payments in ChatGPT. Tool calls draw on the user's existing Vaquill AI account."
+      },
+      "publication": {
+        "release_notes": "First release: Indian Central and State legislation, Supreme Court and High Court judgments, and tribunal records. 22 read-only tools."
+      }
+    }
+  }
+}

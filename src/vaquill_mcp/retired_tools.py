@@ -89,6 +89,10 @@ RETIRED_TOOLS: dict[str, tuple[str, str]] = {
 #: in 0.9.0 (2026-12-08) when the India API merged its per-facet routes into
 #: `include` parameters on one record each.
 IN_RETIRED_TOOLS: dict[str, tuple[str, str]] = {
+    "resolve_india_citation": ("resolve_india_citations", "Send the citation in `citations`."),
+    "resolve_india_citations_batch": ("resolve_india_citations", ""),
+    "resolve_india_case": ("resolve_india_cases", "Send it as one item of `inputs`."),
+    "resolve_india_cases_batch": ("resolve_india_cases", ""),
     "list_acts": ("search_acts", "Send no `query` to browse by the same filters."),
     "get_act_amendments": ("india_act_record", "Pass `include` set to `amendments`."),
     "get_act_versions": ("india_act_record", "Pass `include` set to `versions`."),
@@ -116,8 +120,8 @@ REG_RETIRED_TOOLS: dict[str, tuple[str, str]] = {
 #: Catalogue -> (the version that retired its names, the map).
 CATALOGUES: dict[str, tuple[str, dict[str, tuple[str, str]]]] = {
     "US": ("0.8.0", RETIRED_TOOLS),
-    "IN": ("0.9.0", IN_RETIRED_TOOLS),
-    "REG": ("0.9.0", REG_RETIRED_TOOLS),
+    "IN": ("0.10.0", IN_RETIRED_TOOLS),
+    "REG": ("0.10.0", REG_RETIRED_TOOLS),
 }
 
 

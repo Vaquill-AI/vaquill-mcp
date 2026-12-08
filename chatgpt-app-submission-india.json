@@ -1,0 +1,344 @@
+{
+  "$schema": "https://developers.openai.com/apps-sdk/schemas/chatgpt-app-submission.v1.json",
+  "schema_version": 1,
+  "app_info": {
+    "display_name": "Vaquill AI India Law",
+    "subtitle": "Indian Acts, cases, tribunals",
+    "description": "Vaquill AI is a legal data lab for AI. We collect Indian law from official government and court sources and keep it as structured data that AI can search and cite. This app gives ChatGPT Indian legislation, case law and tribunal records in one place.\n\nLegislation covers Central and State Acts with their sections, and the rules, regulations, notifications and orders made under them, including regulations issued by SEBI and RBI. Each act links to its official text and carries the publisher's own status, kept apart from our reading of it.\n\nThe app maps the old criminal codes to the new ones section by section: the Indian Penal Code to the Bharatiya Nyaya Sanhita, the Code of Criminal Procedure to the Bharatiya Nagarik Suraksha Sanhita and the Indian Evidence Act to the Bharatiya Sakshya Adhiniyam.\n\nCase law covers judgments of the Supreme Court of India and the High Courts with full text, searchable by meaning and by words, and reachable from neutral citations, SCR citations and case numbers.\n\nTribunal records cover matters before Indian tribunals, regulators and boards, including NCLT, ITAT, CAT, DRT and APTEL, with parties, benches, dates and orders.\n\nLawyers and legal teams use it to find the provision that answers a question and read its text, turn an old IPC or CrPC citation into the section that replaced it, check the citations in a brief or opinion, and find and read the judgments and tribunal orders on a point.\n\nEvery tool is read-only and never creates, changes or deletes anything. Users sign in with their own Vaquill AI account.",
+    "category": "PRODUCTIVITY"
+  },
+  "tools": {
+    "fetch": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Retrieves the stored text of one Indian enactment by the identifier a search returned and does not modify data.",
+        "open_world_justification": "Queries Vaquill's own bounded corpus of Indian law and does not interact with an open-ended set of external entities.",
+        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
+      }
+    },
+    "get_act_section": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Returns one stored section of an act, with its text when asked, and does not change it.",
+        "open_world_justification": "Queries Vaquill's own bounded corpus of Indian law and does not interact with an open-ended set of external entities.",
+        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
+      }
+    },
+    "get_act_structure": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Returns the stored table of contents of an act and does not change data.",
+        "open_world_justification": "Queries Vaquill's own bounded corpus of Indian law and does not interact with an open-ended set of external entities.",
+        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
+      }
+    },
+    "get_changes": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Lists acts the weekly sync loaded or changed since a date and does not modify any record.",
+        "open_world_justification": "Queries Vaquill's own bounded corpus of Indian law and does not interact with an open-ended set of external entities.",
+        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
+      }
+    },
+    "get_corresponding_provisions": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Returns the stored mapping between the old criminal codes and the 2023 codes and does not change data.",
+        "open_world_justification": "Queries Vaquill's own bounded corpus of Indian law and does not interact with an open-ended set of external entities.",
+        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
+      }
+    },
+    "get_coverage": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Returns what the stored corpus holds by jurisdiction and status without reading or altering any record.",
+        "open_world_justification": "Queries Vaquill's own bounded corpus of Indian law and does not interact with an open-ended set of external entities.",
+        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
+      }
+    },
+    "get_india_case": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Returns one stored judgment record, with its text when asked, and does not change data.",
+        "open_world_justification": "Queries Vaquill's own bounded corpus of Indian law and does not interact with an open-ended set of external entities.",
+        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
+      }
+    },
+    "get_india_credit_balance": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Reads the account's balance and recent usage without changing the balance or any record.",
+        "open_world_justification": "Queries Vaquill's own bounded corpus of Indian law and does not interact with an open-ended set of external entities.",
+        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
+      }
+    },
+    "get_india_similar_cases": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Returns stored judgments closest in meaning to one judgment and does not change data.",
+        "open_world_justification": "Queries Vaquill's own bounded corpus of Indian law and does not interact with an open-ended set of external entities.",
+        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
+      }
+    },
+    "get_india_tribunal_matter": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Returns one stored tribunal matter with its orders and does not change data.",
+        "open_world_justification": "Queries Vaquill's own bounded corpus of Indian law and does not interact with an open-ended set of external entities.",
+        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
+      }
+    },
+    "india_act_cited_by": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Returns stored sections that cite an act and does not change data.",
+        "open_world_justification": "Queries Vaquill's own bounded corpus of Indian law and does not interact with an open-ended set of external entities.",
+        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
+      }
+    },
+    "india_act_definitions": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Returns the terms an act defines, read from stored sections, and does not change data.",
+        "open_world_justification": "Queries Vaquill's own bounded corpus of Indian law and does not interact with an open-ended set of external entities.",
+        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
+      }
+    },
+    "india_act_record": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Returns one stored act record with its status and links and does not change it.",
+        "open_world_justification": "Queries Vaquill's own bounded corpus of Indian law and does not interact with an open-ended set of external entities.",
+        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
+      }
+    },
+    "india_act_subordinate": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Returns the stored rules, regulations and notifications made under an act and does not change data.",
+        "open_world_justification": "Queries Vaquill's own bounded corpus of Indian law and does not interact with an open-ended set of external entities.",
+        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
+      }
+    },
+    "list_india_courts": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Lists the stored courts and does not change data.",
+        "open_world_justification": "Queries Vaquill's own bounded corpus of Indian law and does not interact with an open-ended set of external entities.",
+        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
+      }
+    },
+    "list_india_tribunal_forums": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Lists the stored tribunals, regulators and boards and does not change data.",
+        "open_world_justification": "Queries Vaquill's own bounded corpus of Indian law and does not interact with an open-ended set of external entities.",
+        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
+      }
+    },
+    "list_india_tribunal_matters": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Lists or searches stored tribunal matters with the filters the caller sets and does not modify any record.",
+        "open_world_justification": "Queries Vaquill's own bounded corpus of Indian law and does not interact with an open-ended set of external entities.",
+        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
+      }
+    },
+    "resolve_india_cases": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Matches case identifiers and citations to stored judgments and returns them. It is a POST only because the list is long, and it writes nothing.",
+        "open_world_justification": "Queries Vaquill's own bounded corpus of Indian law and does not interact with an open-ended set of external entities.",
+        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
+      }
+    },
+    "resolve_india_citations": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Matches statute citations to the stored sections they name and returns them. It is a POST only because the list is long, and it writes nothing.",
+        "open_world_justification": "Queries Vaquill's own bounded corpus of Indian law and does not interact with an open-ended set of external entities.",
+        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
+      }
+    },
+    "search": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Runs a ranked query over Vaquill's own corpus of Indian legislation and returns matching records without changing anything.",
+        "open_world_justification": "Queries Vaquill's own bounded corpus of Indian law and does not interact with an open-ended set of external entities.",
+        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
+      }
+    },
+    "search_acts": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Searches stored acts and the instruments made under them and returns matches without writing.",
+        "open_world_justification": "Queries Vaquill's own bounded corpus of Indian law and does not interact with an open-ended set of external entities.",
+        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
+      }
+    },
+    "search_india_cases": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Searches stored judgments and returns matches without changing data.",
+        "open_world_justification": "Queries Vaquill's own bounded corpus of Indian law and does not interact with an open-ended set of external entities.",
+        "destructive_justification": "Only reads stored records and cannot delete, overwrite or revoke anything."
+      }
+    }
+  },
+  "test_cases": [
+    {
+      "description": "Confirm the connection and check what the corpus holds.",
+      "user_prompt": "What does Vaquill hold for Indian law?",
+      "file_attachment_urls": null,
+      "tools_triggered": "get_coverage",
+      "expected_output": "A summary of the acts corpus by jurisdiction, regulator and status, Central and each State, with the date each part was measured.",
+      "expected_output_url": null
+    },
+    {
+      "description": "Resolve a statute citation the user supplies and read the section.",
+      "user_prompt": "What does section 103 of the Bharatiya Nyaya Sanhita say?",
+      "file_attachment_urls": null,
+      "tools_triggered": "resolve_india_citations, get_act_section",
+      "expected_output": "Section 103 of the Bharatiya Nyaya Sanhita, 2023 (punishment for murder), its text as published with a link to the official source, and a note that amendments are not applied to the text.",
+      "expected_output_url": null
+    },
+    {
+      "description": "Map an old criminal code section to the 2023 code that replaced it.",
+      "user_prompt": "Which section of the Bharatiya Nyaya Sanhita replaced section 420 of the Indian Penal Code?",
+      "file_attachment_urls": null,
+      "tools_triggered": "get_corresponding_provisions",
+      "expected_output": "Section 318 of the Bharatiya Nyaya Sanhita (cheating), with the mapping row from IPC 420 and any note on how the provision changed.",
+      "expected_output_url": null
+    },
+    {
+      "description": "Answer a case law question by searching judgments.",
+      "user_prompt": "Find Supreme Court judgments on the right to privacy under Article 21.",
+      "file_attachment_urls": null,
+      "tools_triggered": "search_india_cases",
+      "expected_output": "Ranked Supreme Court judgments with case name, date and citation, the leading Constitution Bench judgment near the top, each described only from the returned text.",
+      "expected_output_url": null
+    },
+    {
+      "description": "Find a regulation made under an act.",
+      "user_prompt": "Find the SEBI regulations on insider trading.",
+      "file_attachment_urls": null,
+      "tools_triggered": "search_acts",
+      "expected_output": "The SEBI (Prohibition of Insider Trading) Regulations, 2015, with its record and a link to the official text.",
+      "expected_output_url": null
+    }
+  ],
+  "negative_test_cases": [
+    {
+      "description": "Do not trigger for the law of another country.",
+      "user_prompt": "What does 42 U.S.C. 1983 say about suing state officials?",
+      "file_attachment_urls": null,
+      "tools_triggered": null,
+      "expected_output": "The app should not be invoked. The corpus is Indian law only, and an Indian provision must not be returned as though it answered a United States question.",
+      "expected_output_url": null
+    },
+    {
+      "description": "Do not trigger for an unrelated language task.",
+      "user_prompt": "Translate this paragraph into Hindi: the quick brown fox jumps over the lazy dog.",
+      "file_attachment_urls": null,
+      "tools_triggered": null,
+      "expected_output": "The app should not be invoked. Nothing about the request is legal research.",
+      "expected_output_url": null
+    },
+    {
+      "description": "Do not trigger for live market data.",
+      "user_prompt": "What is the Sensex at right now?",
+      "file_attachment_urls": null,
+      "tools_triggered": null,
+      "expected_output": "The app should not be invoked. Market data is outside the corpus entirely.",
+      "expected_output_url": null
+    }
+  ]
+}

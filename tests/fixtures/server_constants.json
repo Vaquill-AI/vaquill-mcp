@@ -101,7 +101,7 @@
       "methods": [
         "GET"
       ],
-      "pattern": "^/api/v1/us/statutes/section/[^/]+/body$",
+      "pattern": "^/api/v1/us/statutes/section/\\{[^/}]+\\}/body$",
       "tags": []
     },
     {
@@ -110,7 +110,7 @@
       "methods": [
         "GET"
       ],
-      "pattern": "^/api/v1/us/statutes/section/[^/]+/dossier$",
+      "pattern": "^/api/v1/us/statutes/section/\\{[^/}]+\\}/dossier$",
       "tags": []
     },
     {
@@ -119,7 +119,7 @@
       "methods": [
         "GET"
       ],
-      "pattern": "^/api/v1/us/statutes/section/[^/]+/cross\\-state$",
+      "pattern": "^/api/v1/us/statutes/section/\\{[^/}]+\\}/cross\\-state$",
       "tags": []
     },
     {
@@ -128,7 +128,7 @@
       "methods": [
         "GET"
       ],
-      "pattern": "^/api/v1/us/statutes/section/[^/]+/changes$",
+      "pattern": "^/api/v1/us/statutes/section/\\{[^/}]+\\}/changes$",
       "tags": []
     },
     {
@@ -146,7 +146,7 @@
       "methods": [
         "GET"
       ],
-      "pattern": "^/api/v1/us/cases/[^/]+/parentheticals$",
+      "pattern": "^/api/v1/us/cases/\\{[^/}]+\\}/parentheticals$",
       "tags": []
     },
     {
@@ -155,7 +155,7 @@
       "methods": [
         "GET"
       ],
-      "pattern": "^/api/v1/us/cases/[^/]+/statutes$",
+      "pattern": "^/api/v1/us/cases/\\{[^/}]+\\}/statutes$",
       "tags": []
     },
     {
@@ -191,7 +191,7 @@
       "methods": [
         "GET"
       ],
-      "pattern": "^/api/v1/us/session\\-laws/[^/]+/body$",
+      "pattern": "^/api/v1/us/session\\-laws/\\{[^/}]+\\}/body$",
       "tags": []
     },
     {
@@ -245,7 +245,7 @@
       "methods": [
         "GET"
       ],
-      "pattern": "^/api/v1/us/legislative\\-history/documents/[^/]+/[^/]+$",
+      "pattern": "^/api/v1/us/legislative\\-history/documents/\\{[^/}]+\\}/\\{[^/}]+\\}$",
       "tags": []
     },
     {
@@ -270,15 +270,6 @@
       "mcpTags": [],
       "mcpType": "TOOL",
       "methods": [
-        "GET"
-      ],
-      "pattern": "^/api/v1/in/acts/resolve$",
-      "tags": []
-    },
-    {
-      "mcpTags": [],
-      "mcpType": "TOOL",
-      "methods": [
         "POST"
       ],
       "pattern": "^/api/v1/in/acts/resolve$",
@@ -290,7 +281,7 @@
       "methods": [
         "GET"
       ],
-      "pattern": "^/api/v1/in/acts/[^/]+$",
+      "pattern": "^/api/v1/in/acts/\\{[^/}]+\\}$",
       "tags": []
     },
     {
@@ -299,7 +290,7 @@
       "methods": [
         "GET"
       ],
-      "pattern": "^/api/v1/in/acts/[^/]+/sections/[^/]+$",
+      "pattern": "^/api/v1/in/acts/\\{[^/}]+\\}/sections/\\{[^/}]+\\}$",
       "tags": []
     },
     {
@@ -308,7 +299,7 @@
       "methods": [
         "GET"
       ],
-      "pattern": "^/api/v1/in/acts/[^/]+/structure$",
+      "pattern": "^/api/v1/in/acts/\\{[^/}]+\\}/structure$",
       "tags": []
     },
     {
@@ -317,7 +308,7 @@
       "methods": [
         "GET"
       ],
-      "pattern": "^/api/v1/in/acts/[^/]+/definitions$",
+      "pattern": "^/api/v1/in/acts/\\{[^/}]+\\}/definitions$",
       "tags": []
     },
     {
@@ -326,7 +317,7 @@
       "methods": [
         "GET"
       ],
-      "pattern": "^/api/v1/in/acts/[^/]+/cited\\-by$",
+      "pattern": "^/api/v1/in/acts/\\{[^/}]+\\}/cited\\-by$",
       "tags": []
     },
     {
@@ -335,7 +326,7 @@
       "methods": [
         "GET"
       ],
-      "pattern": "^/api/v1/in/acts/[^/]+/subordinate$",
+      "pattern": "^/api/v1/in/acts/\\{[^/}]+\\}/subordinate$",
       "tags": []
     },
     {
@@ -344,7 +335,7 @@
       "methods": [
         "GET"
       ],
-      "pattern": "^/api/v1/in/acts/corresponding\\-provisions/[^/]+$",
+      "pattern": "^/api/v1/in/acts/corresponding\\-provisions/\\{[^/}]+\\}$",
       "tags": []
     },
     {
@@ -371,7 +362,7 @@
       "methods": [
         "GET"
       ],
-      "pattern": "^/api/v1/in/cases/[^/]+$",
+      "pattern": "^/api/v1/in/cases/\\{[^/}]+\\}$",
       "tags": []
     },
     {
@@ -380,16 +371,7 @@
       "methods": [
         "GET"
       ],
-      "pattern": "^/api/v1/in/cases/[^/]+/similar$",
-      "tags": []
-    },
-    {
-      "mcpTags": [],
-      "mcpType": "TOOL",
-      "methods": [
-        "GET"
-      ],
-      "pattern": "^/api/v1/in/cases/resolve$",
+      "pattern": "^/api/v1/in/cases/\\{[^/}]+\\}/similar$",
       "tags": []
     },
     {
@@ -434,7 +416,7 @@
       "methods": [
         "GET"
       ],
-      "pattern": "^/api/v1/in/tribunals/matters/[^/]+/[^/]+$",
+      "pattern": "^/api/v1/in/tribunals/matters/\\{[^/}]+\\}/\\{[^/}]+\\}$",
       "tags": []
     },
     {

@@ -233,7 +233,7 @@
       {
         "destructiveHint": false,
         "idempotentHint": null,
-        "name": "resolve_india_case",
+        "name": "resolve_india_cases",
         "openWorldHint": false,
         "readOnlyHint": true,
         "tags": [
@@ -245,31 +245,7 @@
       {
         "destructiveHint": false,
         "idempotentHint": null,
-        "name": "resolve_india_cases_batch",
-        "openWorldHint": false,
-        "readOnlyHint": true,
-        "tags": [
-          "Indian Case Law",
-          "legal-research",
-          "vaquill"
-        ]
-      },
-      {
-        "destructiveHint": false,
-        "idempotentHint": null,
-        "name": "resolve_india_citation",
-        "openWorldHint": false,
-        "readOnlyHint": true,
-        "tags": [
-          "Indian Acts and Legislation",
-          "legal-research",
-          "vaquill"
-        ]
-      },
-      {
-        "destructiveHint": false,
-        "idempotentHint": null,
-        "name": "resolve_india_citations_batch",
+        "name": "resolve_india_citations",
         "openWorldHint": false,
         "readOnlyHint": true,
         "tags": [

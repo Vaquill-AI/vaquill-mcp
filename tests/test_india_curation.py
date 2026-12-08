@@ -3,7 +3,7 @@
 Until 2026-11-27 `tests/fixtures/openapi_in.json` was the 19-path document of 2026-11-10 while the
 live one had 49, so every guard below read a catalogue that did not contain the case-law,
 tribunal or version tools: 18 of 38 published tools served raw OpenAPI prose with no title and
-`resolve_india_cases_batch` was annotated as a write, and nothing failed. These tests build the
+`resolve_india_cases` was annotated as a write, and nothing failed. These tests build the
 real server from the fixture and read what a model reads.
 
 Refresh the fixture from the backend with the command in `test_derived_catalogue.py`.
@@ -64,14 +64,15 @@ def test_the_india_fixture_is_the_live_document_shape() -> None:
 
 
 def test_the_catalogue_covers_acts_case_law_and_tribunals(tools: dict) -> None:
-    # 22 allow-listed routes (server.IN_TOOL_ROUTES) plus `search` and `fetch`.
-    assert len(tools) == 24, sorted(tools)
+    # 20 allow-listed routes (server.IN_TOOL_ROUTES) plus `search` and `fetch` (0.10.0: the
+    # single and batch resolvers merged into resolve_india_citations and resolve_india_cases).
+    assert len(tools) == 22, sorted(tools)
     for name in (
         "search_acts",
         "india_act_record",
         "search_india_cases",
         "get_india_case",
-        "resolve_india_cases_batch",
+        "resolve_india_cases",
         "list_india_courts",
         "list_india_tribunal_matters",
         "get_india_tribunal_matter",
@@ -91,8 +92,8 @@ def test_every_india_tool_is_curated_titled_and_annotated(tools: dict) -> None:
 
 
 def test_the_batch_case_resolver_is_a_read(tools: dict) -> None:
-    assert tools["resolve_india_cases_batch"].annotations.read_only_hint is True
-    assert tools["resolve_india_cases_batch"].annotations.destructive_hint is False
+    assert tools["resolve_india_cases"].annotations.read_only_hint is True
+    assert tools["resolve_india_cases"].annotations.destructive_hint is False
 
 
 _ALIASES = frozenset({"search", "fetch"})
@@ -123,7 +124,7 @@ def test_no_curated_india_tool_text_names_a_rest_route(tools: dict) -> None:
         or "tribunal" in n
         or n in {"list_india_courts", "india_act_record", "get_changes"}
     } | {"get_act_section"}
-    assert len(scope) >= 12, sorted(scope)
+    assert len(scope) >= 11, sorted(scope)
     bad = [
         (name, where, m.group(0))
         for name in sorted(scope)
@@ -143,7 +144,7 @@ def test_the_case_law_and_tribunal_tools_do_not_hardcode_corpus_statistics(tools
 
 def test_the_parameters_that_change_the_answer_are_named(tools: dict) -> None:
     d = TOOL_DESCRIPTIONS
-    assert "asAtDate" in d["resolve_india_citation"]
+    assert "asAtDate" in d["resolve_india_citations"]
     section = d["get_act_section"]
     assert "version" in section and "include=versions" in section
     assert "not legal effective dates" in section

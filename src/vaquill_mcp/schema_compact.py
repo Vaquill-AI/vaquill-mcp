@@ -18,7 +18,7 @@ catalogue in the tens of thousands of tokens, so the US tools are compacted furt
 - `cursor`, `limit`, `offset`, `page`, `dateFrom` and `dateTo` get one short line;
 - a description is cut to its first sentence and at most `_MAX_DESC` characters.
 
-Applied only to the US tools; the India catalogue keeps `schema_slim` alone.
+Applied to the US tools and, since India 0.10.0, to the curated India tools.
 """
 
 from __future__ import annotations
@@ -233,6 +233,77 @@ _US_PARAM_TEXT: dict[tuple[str, str], str] = {
     ("search_us_statutes", "yearFrom"): "Last amended in or after this year.",
 }
 
+
+_IN_ACT_ID = "Act id from search_acts or resolve_india_citations, e.g. `IND_central_20062`; never a name."
+_IN_CASE_ID = "Judgment id from search_india_cases or resolve_india_cases, e.g. `2020_INSC_548`."
+_IN_COURTS = "Up to 10 courtIds from list_india_courts."
+#: Curated India parameter text (0.10.0): the API's prose cut to what a model needs to choose.
+_IN_PARAM_TEXT: dict[tuple[str, str], str] = {
+    **{
+        (tool, "act_id"): _IN_ACT_ID
+        for tool in (
+            "get_act_section", "get_act_structure", "india_act_cited_by",
+            "india_act_definitions", "india_act_record", "india_act_subordinate",
+        )
+    },
+    ("get_act_section", "include"): (
+        "`body` (the text), `history` (amendment events), `references` (acts it cites)."
+    ),
+    ("get_act_section", "section_number"): "As the publisher writes it, e.g. `302` or `498A`.",
+    ("get_act_section", "version"): (
+        "A versionId from india_act_record include=versions; omit for the current text."
+    ),
+    ("get_changes", "actId"): "Only this act's events.",
+    ("get_corresponding_provisions", "section"): (
+        "A section of the repealed code (IPC, CrPC, IEA), e.g. `302`."
+    ),
+    ("get_corresponding_provisions", "newSection"): (
+        "A section of the 2023 code (BNS, BNSS, BSA), e.g. `103`."
+    ),
+    ("get_coverage", "include"): "`filters`: the category, state and department values search_acts accepts.",
+    ("get_india_case", "caseId"): _IN_CASE_ID,
+    ("get_india_case", "include"): "`body` adds the full text; `segments` (with body) each passage's offset.",
+    ("get_india_similar_cases", "caseId"): _IN_CASE_ID,
+    ("get_india_similar_cases", "court"): _IN_COURTS,
+    ("search_india_cases", "court"): _IN_COURTS,
+    ("search_india_cases", "q"): "Words or a question, 2 to 500 characters. Omit to browse.",
+    ("get_india_tribunal_matter", "matterId"): "Exactly as a list or search returned it.",
+    ("india_act_record", "include"): "`versions` (stored text states) and/or `amendments` (amendment footnotes).",
+    ("list_india_tribunal_matters", "bench"): "Exactly as a matter's `bench` spells it, e.g. `nclt_ahmedabad`.",
+    ("list_india_tribunal_matters", "dateFrom"): "Text scopes: earliest document date, YYYY-MM-DD.",
+    ("list_india_tribunal_matters", "dateTo"): "Text scopes: latest document date, YYYY-MM-DD.",
+    ("list_india_tribunal_matters", "decidedFrom"): "Earliest decision date, YYYY-MM-DD.",
+    ("list_india_tribunal_matters", "decidedTo"): "Latest decision date, YYYY-MM-DD.",
+    ("list_india_tribunal_matters", "judge"): "Judge name words, e.g. `singh`; quotes for a phrase.",
+    ("list_india_tribunal_matters", "party"): "Words in one party's name; quotes for a phrase.",
+    ("list_india_tribunal_matters", "q"): "Words to search; omit to browse.",
+    ("list_india_tribunal_matters", "scope"): (
+        "With q: `metadata` (title, parties, case number), `text` (order text) or `all`."
+    ),
+    ("list_india_tribunal_matters", "stemming"): "Text scopes: also match word forms (default true).",
+    ("list_india_tribunal_matters", "snippets"): "Text scopes: highlighted fragments with pages (default true).",
+    ("resolve_india_cases", "inputs"): (
+        "Up to 100 items, each `{citation}` (case id, neutral or SCR citation) or "
+        "`{caseNumber, court}` (court: a courtId from list_india_courts)."
+    ),
+    ("resolve_india_citations", "citations"): "Up to 50 citations as a lawyer writes them.",
+    ("resolve_india_citations", "asAtDate"): (
+        "YYYY-MM-DD of the facts: before 2024-07-01 the IPC side, from then the BNS side."
+    ),
+    ("resolve_india_citations", "state"): "State slug; needed when a title names a different act per state.",
+    ("search_acts", "query"): "Words or a question; omit to browse acts by the filters.",
+    ("search_acts", "category"): "`central`, `state` or `regulatory`.",
+    ("search_acts", "department"): "A regulator slug (`sebi`, `rbi`) or a state department name.",
+    ("search_acts", "hasGazette"): "Browse only: acts with (true) or without the Gazette copy.",
+    ("search_acts", "isSubordinate"): "true: rules, notifications and orders only; false: principal acts only.",
+    ("search_acts", "legalSubject"): "Subject classifications.",
+    ("search_acts", "sectionNumber"): "Exact section number, e.g. `498A`.",
+    ("search_acts", "sort"): "Browse only: `year_desc` (default), `year_asc`, `title_asc`, `title_desc`.",
+    ("search_acts", "state"): "State slug, or `central` for Union legislation.",
+    ("search_acts", "yearFrom"): "Earliest enactment year.",
+}  # fmt: skip
+_PARAM_TEXT = {**_US_PARAM_TEXT, **_IN_PARAM_TEXT}
+
 _DROP_KEYS = (
     "examples", "example", "title", "pattern", "maxLength", "minLength", "format",
 )  # fmt: skip
@@ -382,8 +453,8 @@ def compact_us_schema(tool_name: str, schema: dict[str, Any]) -> dict[str, Any]:
         for name, prop in schema["properties"].items():
             if not isinstance(prop, dict):
                 continue
-            if (tool_name, name) in _US_PARAM_TEXT:
-                prop["description"] = _US_PARAM_TEXT[(tool_name, name)]
+            if (tool_name, name) in _PARAM_TEXT:
+                prop["description"] = _PARAM_TEXT[(tool_name, name)]
             elif divisions and name in _DIVISION_LEVELS:
                 prop["description"] = f"A `{name}` node id."
             elif name in _GENERIC_TEXT:
@@ -417,8 +488,8 @@ def compact_us_schema(tool_name: str, schema: dict[str, Any]) -> dict[str, Any]:
     _drop_unused_defs(out)
     # Curated text is set last, whole: it is written to fit, and `_short` would cut it.
     for name in out.get("properties") or {}:
-        if (tool_name, name) in _US_PARAM_TEXT:
-            out["properties"][name]["description"] = _US_PARAM_TEXT[(tool_name, name)]
+        if (tool_name, name) in _PARAM_TEXT:
+            out["properties"][name]["description"] = _PARAM_TEXT[(tool_name, name)]
     for name, prop in (out.get("properties") or {}).items():
         if isinstance(prop, dict):
             out["properties"][name] = {

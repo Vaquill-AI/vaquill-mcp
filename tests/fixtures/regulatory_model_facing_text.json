@@ -3,7 +3,7 @@
   "tools": {
     "get_india_credit_balance": {
       "annotationTitle": "Credit Balance",
-      "description": "The spendable credit balance: one account-wide ledger shared with the United States API. Free. Pass usageDays (1 to 90) to add what the account spent over that period, by kind of call and by day. Read bySource before assuming credits will last: subscription credits expire at the period end, purchased credits persist. Use before a large job, or when a call fails for lack of credits.",
+      "description": "Credit balance of the account, shared with the US API. Free. usageDays adds spend by day.",
       "schema": {},
       "title": "Credit Balance"
     },

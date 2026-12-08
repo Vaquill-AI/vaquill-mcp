@@ -322,7 +322,7 @@ never amended. Cite the section and the publisher's `sourceUrl`."""
         return f"""\
 Research this against the Vaquill India case-law corpus: **{question}**
 
-1. If the user names a case, resolve it first: `resolve_india_case` takes a case
+1. If the user names a case, resolve it first: `resolve_india_cases` takes a case
    id, a Supreme Court neutral citation (`2020 INSC 548`), an SCR citation or a
    case number with its court. SCC, AIR and SCC OnLine citations are refused, so
    search for those instead.
