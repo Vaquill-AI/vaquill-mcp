@@ -143,6 +143,8 @@ def build_app() -> Starlette:
     from vaquill_mcp import __version__
     from starlette.middleware import Middleware
 
+    from vaquill_mcp.origin_header_check import OriginHeaderCheck
+
     from vaquill_mcp.brand_assets import asset_routes
     from vaquill_mcp.oauth import (
         AuthDiagnosticsMiddleware,
@@ -213,6 +215,7 @@ def build_app() -> Starlette:
             path="/{api_key}",
             transport="streamable-http",
             middleware=[
+                Middleware(OriginHeaderCheck),
                 Middleware(PathKeyDeprecation, mount=f"{prefix}/s"),
             ],
         )
@@ -225,6 +228,7 @@ def build_app() -> Starlette:
             path="/mcp",
             transport="streamable-http",
             middleware=[
+                Middleware(OriginHeaderCheck, endpoint_suffix="/mcp"),
                 Middleware(AuthDiagnosticsMiddleware),
                 Middleware(RegistrationRateLimit),
                 Middleware(BrandSkinMiddleware),

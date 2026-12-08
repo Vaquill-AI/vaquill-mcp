@@ -20,6 +20,7 @@ so a model sees why a call failed rather than a bare status code.
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
 from typing import Annotated, Any, Literal
 
 import httpx2
@@ -189,10 +190,13 @@ def register_us_tools(
     client: httpx2.AsyncClient,
     existing: set[str],
     costs: dict[str, str] | None = None,
+    price_map: Callable[[list[dict]], dict[str, str]] | None = None,
 ) -> None:
     """Add the hand-written US tools. A name the document already publishes is left to it.
 
     `costs` maps a tool name to its injected cost line (see `US_TOOL_PRICED_ROUTES`).
+    `price_map` turns the live pricing rows into one price per tool for `get_credit_usage`
+    (`server.tool_price_map`); without it the raw pricing matrix is returned.
     """
     costs = costs or {}
 
@@ -677,13 +681,20 @@ def register_us_tools(
             client, "GET", "/api/v1/credits/balance", params={"usageDays": days}
         )
         pricing = await _call(client, "GET", "/api/v1/api-credits/pricing")
+        # One short price per tool (the matrix itself is about 65 KB of endpoint prose).
+        # An empty map (rows the tools cannot be matched to) falls back to the matrix,
+        # so the answer never loses the prices.
+        rows = pricing.get("costs") if isinstance(pricing, dict) else None
+        per_tool = price_map(rows) if price_map and isinstance(rows, list) else {}
         out = {
             "creditsRemaining": balance.get("creditsRemaining"),
             "usdRemaining": balance.get("usdRemaining"),
             "nextExpiry": balance.get("nextExpiry"),
             "plan": balance.get("plan"),
-            "prices": pricing,
+            "prices": per_tool or pricing,
         }
+        if per_tool and isinstance(pricing, dict) and "dollarPerCredit" in pricing:
+            out["dollarPerCredit"] = pricing["dollarPerCredit"]
         if balance.get("usage") is not None:
             out["usage"] = balance["usage"]
         return out

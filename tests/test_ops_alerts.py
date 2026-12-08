@@ -202,3 +202,64 @@ async def test_a_success_passes_through_untouched(posted: list[str]) -> None:
 def test_the_remote_server_installs_the_middleware(_live_api: None) -> None:  # noqa: F811
     server = remote.create_remote_server("US")
     assert any(isinstance(m, ops_alerts.FailureAlerts) for m in server.middleware)
+
+
+def _as_caller(monkeypatch: pytest.MonkeyPatch, key: str, *, muted: str) -> None:
+    """This request carries `key` in its Bearer header; `muted` is the listed key."""
+    import hashlib
+
+    import fastmcp.server.dependencies as deps
+
+    request = SimpleNamespace(headers={"authorization": f"Bearer {key}"}, path_params={})
+    monkeypatch.setattr(deps, "get_http_request", lambda: request)
+    monkeypatch.setenv(ops_alerts.MUTED_KEYS_ENV, hashlib.sha256(muted.encode()).hexdigest())
+
+
+@pytest.mark.parametrize(
+    "exc", [MissingApiKey("no key"), ValidationError("Missing required arguments: act_id")]
+)
+async def test_a_muted_callers_own_mistakes_are_not_posted(
+    posted: list[str], monkeypatch: pytest.MonkeyPatch, exc: BaseException
+) -> None:
+    """Our probe calls tools wrongly on purpose (audit 2026-12-08, finding 14)."""
+    _as_caller(monkeypatch, "vq_key_probe", muted="vq_key_probe")
+    with pytest.raises(type(exc)):
+        await ops_alerts.FailureAlerts().on_call_tool(_context("t"), await _raising(exc))
+    await _drain()
+    assert posted == []
+
+
+async def test_a_muted_caller_still_posts_a_crash(
+    posted: list[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _as_caller(monkeypatch, "vq_key_probe", muted="vq_key_probe")
+    with pytest.raises(RuntimeError):
+        await ops_alerts.FailureAlerts().on_call_tool(_context("t"), await _raising(RuntimeError()))
+    await _drain()
+    assert len(posted) == 1 and "crashed" in posted[0]
+
+
+async def test_another_caller_is_not_muted(
+    posted: list[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _as_caller(monkeypatch, "vq_key_customer", muted="vq_key_probe")
+    with pytest.raises(ValidationError):
+        await ops_alerts.FailureAlerts().on_call_tool(
+            _context("t"), await _raising(ValidationError("bad"))
+        )
+    await _drain()
+    assert len(posted) == 1
+
+
+async def test_a_muted_caller_still_gets_the_retired_tool_redirect(
+    posted: list[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from fastmcp.exceptions import NotFoundError
+
+    _as_caller(monkeypatch, "vq_key_probe", muted="vq_key_probe")
+    with pytest.raises(ToolError, match="get_credit_usage"):
+        await ops_alerts.FailureAlerts().on_call_tool(
+            _context("get_pricing"), await _raising(NotFoundError("Unknown tool"))
+        )
+    await _drain()
+    assert posted == []

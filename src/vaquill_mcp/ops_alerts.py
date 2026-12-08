@@ -28,6 +28,7 @@ message: those can carry what the user typed.
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import logging
 import os
 import time
@@ -45,6 +46,15 @@ logger = logging.getLogger(__name__)
 
 WEBHOOK_ENV = "VAQUILL_MCP_ALERT_WEBHOOK_URL"
 
+#: sha256 hex digests (comma-separated) of keys whose CLIENT mistakes are logged, not
+#: posted: our own probe calls tools wrongly on purpose (10 alerts on 2026-12-08, audit
+#: finding 14). A hash, so the key itself never sits in the deployment's settings.
+#: Crashes, transport and edge failures are posted for every caller.
+MUTED_KEYS_ENV = "VAQUILL_MCP_ALERT_MUTED_KEY_SHA256"
+
+#: The alert kinds a muted caller does not post. All three are the caller's own doing.
+_MUTABLE_KINDS = frozenset({"bad_arguments", "stale_tool_name", "missing_key"})
+
 #: One line per key per window; the next line after it says how many were held.
 WINDOW_S = 600.0
 _POST_TIMEOUT_S = 5.0
@@ -59,6 +69,33 @@ def _webhook() -> str:
     if os.environ.get("PYTEST_CURRENT_TEST"):
         return ""
     return os.environ.get(WEBHOOK_ENV, "").strip()
+
+
+def _muted_digests() -> set[str]:
+    raw = os.environ.get(MUTED_KEYS_ENV, "")
+    return {d.strip().lower() for d in raw.split(",") if d.strip()}
+
+
+def caller_is_muted() -> bool:
+    """True when this request's key (Bearer header or `/s/{key}`) is on the muted list.
+
+    An OAuth caller presents a token, not a key, so it is never muted. Never raises.
+    """
+    digests = _muted_digests()
+    if not digests:
+        return False
+    try:
+        from fastmcp.server.dependencies import get_http_request
+
+        request = get_http_request()
+        header = request.headers.get("authorization", "")
+        key = header.removeprefix("Bearer ").strip() if header.startswith("Bearer ") else ""
+        key = key or request.path_params.get("api_key", "")
+    except Exception:  # noqa: BLE001 - no HTTP request (stdio, tests): nothing to mute
+        return False
+    if not key:
+        return False
+    return hashlib.sha256(key.encode()).hexdigest() in digests
 
 
 def _inert(value: object, limit: int = _MAX_FIELD) -> str:
@@ -176,7 +213,7 @@ class FailureAlerts(Middleware):
             raw_name = str(getattr(context.message, "name", ""))
             tool = _inert(raw_name or "unknown tool")
             moved = moved_message(raw_name, self.catalogue)
-            report(
+            _report_unless_muted(
                 "stale_tool_name",
                 tool,
                 f":warning: *MCP call to {'a retired' if moved else 'an unknown'} tool*"
@@ -188,14 +225,14 @@ class FailureAlerts(Middleware):
         except Exception as exc:
             tool = _inert(getattr(context.message, "name", "unknown tool"))
             if type(exc).__name__ == "MissingApiKey":
-                report(
+                _report_unless_muted(
                     "missing_key",
                     tool,
                     f":warning: *MCP call with no API key* on `{tool}`"
                     " (the client sent neither a sign-in nor a key)",
                 )
             elif isinstance(exc, ValidationError):
-                report(
+                _report_unless_muted(
                     "bad_arguments",
                     tool,
                     f":warning: *MCP call with invalid arguments* on `{tool}`"
@@ -209,3 +246,11 @@ class FailureAlerts(Middleware):
                     f":rotating_light: *MCP tool crashed* `{tool}` ({name})",
                 )
             raise
+
+
+def _report_unless_muted(kind: str, key: str, summary: str) -> None:
+    """`report`, except a muted caller's own mistake is logged instead (MUTED_KEYS_ENV)."""
+    if kind in _MUTABLE_KINDS and caller_is_muted():
+        logger.info("MCP alert muted for this caller (%s on %s)", kind, key)
+        return
+    report(kind, key, summary)

@@ -32,7 +32,8 @@ def test_missing_key_is_an_actionable_tool_error(
     assert isinstance(exc, ToolError)
     assert isinstance(exc, ValueError)
     assert "https://vaquill.ai/developer" in str(exc)
-    assert "/s/<your vq_key_>/mcp" in str(exc)
+    # `<host>/s/<key>` with nothing after it; `/s/<key>/mcp` is a 404 (2026-12-08).
+    assert "/s/<your vq_key_> with" in str(exc) and "/s/<your vq_key_>/mcp" not in str(exc)
     # FastMCP logs a ToolError at its log_level without a traceback.
     import logging
 
@@ -229,3 +230,12 @@ async def test_edge_502_on_case_law_still_retries(sleeps: list[float]) -> None:
     )
     assert (await client.get(_CASE)).status_code == 200
     assert len(calls) == 2
+
+
+def test_the_missing_key_text_names_this_hosts_key_url(monkeypatch) -> None:
+    from vaquill_mcp import remote
+
+    monkeypatch.setenv("VAQUILL_PUBLIC_URL", "https://in-mcp.vaquill.ai/")
+    text = remote._missing_key_message()
+    assert "https://in-mcp.vaquill.ai/s/<your vq_key_> " in text
+    assert "mcp.vaquill.ai/s" not in text.replace("in-mcp.vaquill.ai/s", "")

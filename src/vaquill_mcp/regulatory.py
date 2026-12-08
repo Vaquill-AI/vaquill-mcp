@@ -80,6 +80,8 @@ from fastmcp.exceptions import ToolError
 from fastmcp.server.middleware import Middleware
 from pydantic import Field
 
+from vaquill_mcp.argument_errors import ReadableArgumentErrors
+from vaquill_mcp import protocol_settings
 from vaquill_mcp import ops_alerts
 from vaquill_mcp.descriptions import TOOL_DESCRIPTIONS, TOOL_TITLES
 from vaquill_mcp.instructions import instructions_for
@@ -1179,6 +1181,7 @@ def create_regulatory_server(
 
     from vaquill_mcp.brand_assets import square_icon
 
+    protocol_settings.apply()
     mcp = FastMCP(
         name="Vaquill Indian Regulatory",
         version=_package_version(),
@@ -1195,6 +1198,8 @@ def create_regulatory_server(
         website_url="https://www.vaquill.ai",
     )
     register_regulatory_tools(mcp, client, costs)
+    # Outermost, so FailureAlerts still sees the raw ValidationError. See argument_errors.py.
+    mcp.add_middleware(ReadableArgumentErrors())
     mcp.add_middleware(DeterministicToolOrder())
     mcp.add_middleware(ops_alerts.FailureAlerts(catalogue="REG"))
     return mcp

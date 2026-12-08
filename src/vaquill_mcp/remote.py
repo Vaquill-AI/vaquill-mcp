@@ -68,6 +68,7 @@ import asyncio
 import contextlib
 import email.utils
 import logging
+import os
 import time
 import uuid
 from collections.abc import AsyncGenerator, AsyncIterator, Generator
@@ -84,6 +85,9 @@ from fastmcp.server.providers.openapi import OpenAPIProvider
 from fastmcp.exceptions import ToolError
 from mcp.types import Icon
 
+from vaquill_mcp.argument_errors import ReadableArgumentErrors
+from vaquill_mcp.credential_errors import CredentialErrors
+from vaquill_mcp import protocol_settings
 from vaquill_mcp import __version__
 from vaquill_mcp.aliases import register_aliases
 from vaquill_mcp.us_tools import register_us_tools
@@ -109,6 +113,7 @@ from vaquill_mcp.server import (
     _fetch_public_costs,
     _make_customize_component,
     published_tool_names,
+    tool_price_map,
     without_deprecated_operations,
 )
 
@@ -151,12 +156,20 @@ class MissingApiKey(ToolError, ValueError):
         super().__init__(message, log_level=logging.WARNING)
 
 
-_MISSING_KEY_MESSAGE = (
-    "No Vaquill API key was sent with this request. Sign in through the "
-    "connector (OAuth), or use the URL https://mcp.vaquill.ai/s/<your vq_key_>/mcp "
-    "with your key in place of <your vq_key_>. Get a key at "
-    "https://vaquill.ai/developer."
-)
+def _missing_key_message() -> str:
+    """What to do when a call carries no key, naming THIS host's key URL.
+
+    The key URL is `<host>/s/<key>` with nothing after it: `/s/<key>/mcp`, which this
+    text used to name, is a 404 (measured 2026-12-08), and the India host sent the
+    US host's address.
+    """
+    base = os.environ.get("VAQUILL_PUBLIC_URL", "").strip().rstrip("/") or "https://mcp.vaquill.ai"
+    return (
+        "No Vaquill API key was sent with this request. Sign in through the "
+        f"connector (OAuth), send the header 'Authorization: Bearer <your vq_key_>', "
+        f"or use the URL {base}/s/<your vq_key_> with your key in place of "
+        "<your vq_key_>. Get a key at https://vaquill.ai/developer."
+    )
 
 
 def _get_api_key() -> str:
@@ -176,7 +189,7 @@ def _get_api_key() -> str:
         raise MissingApiKey(
             "Cannot extract API key: not running in an HTTP context. "
             "The remote server requires Streamable HTTP transport. "
-            + _MISSING_KEY_MESSAGE
+            + _missing_key_message()
         ) from None
 
     auth_header = request.headers.get("authorization", "")
@@ -189,7 +202,7 @@ def _get_api_key() -> str:
     if api_key and api_key != "_":
         return api_key
 
-    raise MissingApiKey(_MISSING_KEY_MESSAGE)
+    raise MissingApiKey(_missing_key_message())
 
 
 # Backend statuses worth one more try. 504 is deliberately absent: the backend
@@ -483,6 +496,7 @@ def create_remote_server(
     # The lockup stays FIRST because the consent screen reads only `icons[0]`.
     # The square icon follows it for clients that list apps by a square tile;
     # see brand_assets.py for why it is served from this host.
+    protocol_settings.apply()
     server = FastMCP(
         name,
         version=__version__,
@@ -528,6 +542,9 @@ def create_remote_server(
 
     # Both mirror the stdio server deliberately, for the same reason the
     # provider config does: the hosted and stdio catalogues must not diverge.
+    # Outermost, so FailureAlerts still sees the raw ValidationError. See argument_errors.py.
+    server.add_middleware(ReadableArgumentErrors())
+    server.add_middleware(CredentialErrors())
     server.add_middleware(DeterministicToolOrder())
     server.add_middleware(ops_alerts.FailureAlerts(catalogue=jurisdiction))
     server.add_middleware(CaseLawErrorGuidance())
@@ -548,6 +565,7 @@ def create_remote_server(
             client,
             published_tool_names(openapi_spec),
             hand_written_costs(cost_entries),
+            price_map=tool_price_map(openapi_spec),
         )
     register_resources(server, client, jurisdiction)
     register_prompts(server, jurisdiction)

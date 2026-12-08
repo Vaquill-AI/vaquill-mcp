@@ -518,6 +518,8 @@ wrong one outlives the misconfiguration that produced it.
 | `VAQUILL_OAUTH_ALGORITHM` | No | `ES256` | Must match the upstream signing key. `RS256` if the project was migrated to RSA. |
 | `VAQUILL_OAUTH_AUDIENCE` | No | `authenticated` | Expected `aud` on upstream tokens |
 | `VAQUILL_OAUTH_ALLOWED_REDIRECT_URIS` | No | unset (any redirect accepted) | Comma-separated redirect URI patterns a client may register, e.g. `https://claude.ai/api/mcp/auth_callback,http://localhost:*,http://127.0.0.1:*`. Unset keeps today's behaviour so no client changes; set it only after connecting each client by hand. |
+| `MCP_ORIGIN_CHECK` | No | `report` | `Origin` check on the MCP endpoint (`/mcp`, `/s/{key}`), never on the OAuth pages. `report` logs `origin_check_foreign` and serves the call, `enforce` answers 403, `off` skips it. A call without `Origin` (every server-side client) is always served; loopback, `vaquill.ai` and the listed clients' web apps are allowed. |
+| `MCP_ALLOWED_ORIGINS` | No | - | Extra allowed origins, comma-separated `https://host[:port]`. |
 
 The only redirect URI registered upstream is `https://mcp.vaquill.ai/auth/callback`.
 Do NOT also register Claude's (`https://claude.ai/api/mcp/auth_callback`) or Claude

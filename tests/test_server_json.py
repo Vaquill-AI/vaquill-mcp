@@ -305,3 +305,14 @@ def test_the_package_rule_catches_each_kind_of_drift() -> None:
         assert _package_violations(broken, __version__, readme, project), why
     assert _package_violations(server, __version__, readme.replace("mcp-name:", "mcp name:"), project)
     assert _package_violations(server, __version__, readme, "vaquill_mcp_typo")
+
+
+def test_the_title_and_description_cover_every_listed_remote() -> None:
+    """One registry entry lists the US, India and regulatory hosts (audit 2026-12-08,
+    finding 13): a title naming one country contradicts the remotes under it."""
+    data = json.loads(_SERVER_JSON.read_text())
+    hosts = {r["url"] for r in data["remotes"]}
+    if any("in-mcp." in h or "reg-mcp." in h for h in hosts):
+        assert " US " not in f" {data['title']} ", data["title"]
+        assert "Indian" in data["description"]
+    assert len(data["description"]) <= 100  # the registry schema's limit

@@ -66,6 +66,16 @@ def friendly_message(tool: str, text: str) -> str | None:
     if status == 404:
         return "No case with that id. Nothing was charged. Find the id with search_us_cases or resolve_citations."
     if status in (400, 422):
+        refused = _refused(text)
+        if refused:
+            # Name what the API refused, and only the hints for those arguments: a bad
+            # case id once came back as "limit is 1 to 100; offset is 0 to 10000"
+            # (audit 2026-12-08, finding 4).
+            named = "; ".join(f"`{field}`: {msg}" for field, msg in refused)
+            hints = [h for field, _ in refused if (h := _FIELD_HINTS.get(field))]
+            return " ".join(
+                [f"The request was refused: {named}. Nothing was charged.", *dict.fromkeys(hints)]
+            )
         detail = _DETAIL.search(text)
         reason = detail.group(1)[:200] if detail else "a parameter was refused"
         return (
@@ -77,6 +87,46 @@ def friendly_message(tool: str, text: str) -> str | None:
             )
         )
     return None
+
+
+_CASE_ID_HINT = (
+    "A case id is USCASE_ and 20 hex characters, from search_us_cases; "
+    "for a citation call resolve_citations."
+)
+_FIELD_HINTS = {
+    "case_id": _CASE_ID_HINT,
+    "caseId": _CASE_ID_HINT,
+    "caseIds": _CASE_ID_HINT,
+    "opinion_id": "An opinion id is USOP_ and 20 hex characters, from get_us_case.",
+    "limit": "limit is 1 to 100.",
+    "offset": "offset is 0 to 10000.",
+    "direction": "direction takes cites or cited_by.",
+}
+_SKIP_LOC = {"path", "query", "body"}
+
+
+def _refused(text: str) -> list[tuple[str, str]]:
+    """(argument, reason) for each entry of the problem body's `errors`, if any.
+
+    The upstream error text is "HTTP error 422: ... - {json}"; anything that does
+    not parse is ignored and the caller falls back to the generic text.
+    """
+    start = text.find("{")
+    if start == -1:
+        return []
+    try:
+        body, _ = json.JSONDecoder().raw_decode(text[start:])
+    except ValueError:
+        return []
+    errors = body.get("errors") if isinstance(body, dict) else None
+    out: list[tuple[str, str]] = []
+    for error in errors if isinstance(errors, list) else []:
+        if not isinstance(error, dict):
+            continue
+        loc = [str(x) for x in error.get("loc") or [] if x not in _SKIP_LOC]
+        if loc:
+            out.append((".".join(loc)[:60], str(error.get("msg", "not valid"))[:160]))
+    return out[:5]
 
 
 class CaseLawErrorGuidance(Middleware):

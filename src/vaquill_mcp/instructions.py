@@ -33,6 +33,40 @@ _TEMPLATE = (
 )
 
 
+#: Where to start for the common tasks, per host (audit 2026-12-08, finding 8). The
+#: tool descriptions say what each tool does; this says which one to reach for first,
+#: which a model otherwise works out by trial calls that cost the user credits.
+#: Name only tools the host lists: `test_instructions_router.py` checks every name.
+_ROUTES = {
+    "US": (
+        "Where to start: a citation, resolve_citations (extract_citations for running "
+        "text); a legal question, search_us_statutes for statutes and regulations or "
+        "search_us_cases for court decisions; then get_us_statute_section_text for the "
+        "words. Everything about one section: get_section_dossier. The same rule in other "
+        "states: get_section_cross_state. How the law changed or is changing: "
+        "get_section_changes, search_us_bills, search_session_laws, "
+        "search_federal_rulemaking, search_state_registers. City and county codes: "
+        "search_local_law. Prices and balance: get_credit_usage (free). The vaquill://guide "
+        "resource has the full map."
+    ),
+    "IN": (
+        "Where to start: a statute citation, resolve_india_citations; a case citation, "
+        "resolve_india_cases; a legal question, search_acts for legislation or "
+        "search_india_cases for judgments; then get_act_section for a section's text. An "
+        "IPC, CrPC or Evidence Act number: get_corresponding_provisions for its BNS, BNSS "
+        "or BSA section. Tribunals: list_india_tribunal_forums, then "
+        "list_india_tribunal_matters. Balance: get_india_credit_balance (free). The "
+        "vaquill://guide resource has the full map."
+    ),
+    "REG": (
+        "Where to start: search_regulatory_documents, then get_regulatory_document for "
+        "one result. What is new: list_regulatory_changes. Before saying nothing was "
+        "published, check get_regulatory_coverage. Balance: get_india_credit_balance."
+    ),
+}
+
+
 def instructions_for(jurisdiction: str) -> str:
     """The instructions for one jurisdiction's server (US when unrecognised)."""
-    return _TEMPLATE.format(corpus=_CORPUS.get(jurisdiction, _CORPUS["US"]))
+    key = jurisdiction if jurisdiction in _CORPUS else "US"
+    return _TEMPLATE.format(corpus=_CORPUS[key]) + " " + _ROUTES[key]

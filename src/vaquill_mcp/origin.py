@@ -295,6 +295,8 @@ def build_app(origin: Origin | None = None) -> Starlette:
     """Compose the ASGI app for one single-corpus origin."""
     from starlette.middleware import Middleware
 
+    from vaquill_mcp.origin_header_check import OriginHeaderCheck
+
     from vaquill_mcp import __version__
     from vaquill_mcp.client_identity import make_client_stamp
     from vaquill_mcp.config import get_base_url, get_timeout
@@ -353,13 +355,21 @@ def build_app(origin: Origin | None = None) -> Starlette:
     # app mounted at the root, never a Mount prefix of its own: mounting at
     # "/mcp" with an inner "/" makes the bare "/mcp" a 307 to "/mcp/", and a
     # redirect on this path is how the Authorization header gets dropped.
-    key_app = key_server.http_app(path="/{api_key}", transport="streamable-http")
+    key_app = key_server.http_app(
+        path="/{api_key}",
+        transport="streamable-http",
+        middleware=[Middleware(OriginHeaderCheck)],
+    )
     # The brand skin and the registration limiter go on the `/mcp` app only:
     # it is the one that serves the consent screen and the OAuth routes.
     mcp_app = mcp_server.http_app(
         path="/mcp",
         transport="streamable-http",
-        middleware=[Middleware(RegistrationRateLimit), Middleware(BrandSkinMiddleware)],
+        middleware=[
+            Middleware(OriginHeaderCheck, endpoint_suffix="/mcp"),
+            Middleware(RegistrationRateLimit),
+            Middleware(BrandSkinMiddleware),
+        ],
     )
 
     return _assemble(origin, key_app=key_app, mcp_app=mcp_app, closing=client.aclose)
@@ -374,6 +384,8 @@ def _jurisdiction_app(origin: Origin, *, auth: object | None, resolver: object) 
     order comes from the same `_assemble`.
     """
     from starlette.middleware import Middleware
+
+    from vaquill_mcp.origin_header_check import OriginHeaderCheck
 
     from vaquill_mcp.oauth import BrandSkinMiddleware
     from vaquill_mcp.path_key_deprecation import PathKeyDeprecation
@@ -394,12 +406,19 @@ def _jurisdiction_app(origin: Origin, *, auth: object | None, resolver: object) 
     key_app = key_server.http_app(
         path="/{api_key}",
         transport="streamable-http",
-        middleware=[Middleware(PathKeyDeprecation, mount="/s")],
+        middleware=[
+            Middleware(OriginHeaderCheck),
+            Middleware(PathKeyDeprecation, mount="/s"),
+        ],
     )
     mcp_app = mcp_server.http_app(
         path="/mcp",
         transport="streamable-http",
-        middleware=[Middleware(RegistrationRateLimit), Middleware(BrandSkinMiddleware)],
+        middleware=[
+            Middleware(OriginHeaderCheck, endpoint_suffix="/mcp"),
+            Middleware(RegistrationRateLimit),
+            Middleware(BrandSkinMiddleware),
+        ],
     )
     return _assemble(origin, key_app=key_app, mcp_app=mcp_app, closing=None)
 

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+
 import pytest
 from fastmcp.exceptions import ToolError
 
@@ -92,3 +94,33 @@ def test_read_timeout_has_a_floor_above_the_slowest_backend_answer(monkeypatch) 
     assert get_timeout() >= 30
     monkeypatch.delenv("VAQUILL_TIMEOUT")
     assert get_timeout() >= 30
+
+
+def test_422_names_the_refused_argument_not_limit_and_offset() -> None:
+    """Audit 2026-12-08, finding 4: a bad case id read as a limit/offset problem."""
+    body = {
+        "detail": "Invalid request parameters",
+        "errors": [
+            {
+                "loc": ["path", "case_id"],
+                "msg": "String should match pattern '^USCASE_[0-9A-F]{20}$'",
+                "type": "string_pattern_mismatch",
+            }
+        ],
+        "status": 422,
+    }
+    text = "HTTP error 422: Unprocessable Entity - " + json.dumps(body)
+    message = friendly_message("get_case_parentheticals", text)
+    assert message is not None
+    assert "`case_id`" in message and "USCASE_" in message and "search_us_cases" in message
+    assert "limit" not in message and "offset" not in message
+
+
+def test_422_on_limit_still_gives_the_limit_range() -> None:
+    body = {"errors": [{"loc": ["query", "limit"], "msg": "Input should be less than or equal to 100"}]}
+    message = friendly_message(
+        "get_case_citations", "HTTP error 422: Unprocessable Entity - " + json.dumps(body)
+    )
+    assert message is not None
+    assert "`limit`" in message and "limit is 1 to 100." in message
+    assert "case id" not in message

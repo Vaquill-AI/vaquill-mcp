@@ -198,3 +198,68 @@ async def test_an_api_error_is_a_tool_error_with_its_status(
     )
     with pytest.raises(ToolError, match="404"):
         await server.call_tool("get_us_opinion", {"opinion_ids": ["o1"]})
+
+
+async def test_credit_usage_gives_one_price_per_tool(monkeypatch, respx_mock) -> None:
+    """The Harvey and Gemini listings promise "the credit price of each tool".
+
+    The raw matrix was 65 KB of endpoint prose (audit 2026-12-08, finding 1), so the
+    answer keys one short price by TOOL name, from the same rows the cost lines use.
+    """
+    server = _mount(monkeypatch, respx_mock)
+    respx_mock.get(f"{_BASE}/api/v1/credits/balance").mock(
+        return_value=httpx.Response(200, json={"creditsRemaining": 10})
+    )
+    rows = [
+        {"endpoint": "/us/statutes/section", "operation": "Section", "credits": 2.0,
+         "description": "x" * 5000},
+        {"endpoint": "/credits/balance", "operation": "Balance", "credits": 0.0},
+    ]
+    respx_mock.get(f"{_BASE}/api/v1/api-credits/pricing").mock(
+        return_value=httpx.Response(200, json={"dollarPerCredit": 0.01, "costs": rows})
+    )
+    result = await server.call_tool("get_credit_usage", {"days": 7})
+    prices = result.structured_content["prices"]
+    assert prices["get_us_statute_section"] == "2 credits"
+    assert prices["get_credit_usage"] == "free"
+    assert result.structured_content["dollarPerCredit"] == 0.01
+    assert "x" * 100 not in json.dumps(result.structured_content)
+
+
+async def test_credit_usage_falls_back_to_the_matrix_when_no_row_matches(
+    monkeypatch, respx_mock
+) -> None:
+    server = _mount(monkeypatch, respx_mock)
+    respx_mock.get(f"{_BASE}/api/v1/credits/balance").mock(
+        return_value=httpx.Response(200, json={"creditsRemaining": 10})
+    )
+    matrix = {"costs": [{"endpoint": "/nowhere", "credits": 3.0}]}
+    respx_mock.get(f"{_BASE}/api/v1/api-credits/pricing").mock(
+        return_value=httpx.Response(200, json=matrix)
+    )
+    result = await server.call_tool("get_credit_usage", {"days": 7})
+    assert result.structured_content["prices"] == matrix
+
+
+def test_every_listed_us_tool_has_a_price() -> None:
+    """A tool missing from the map would silently break "the credit price of each tool".
+
+    Every row is priced at 1 credit here, so the check is the tool-to-route mapping,
+    not the numbers.
+    """
+    from vaquill_mcp.server import (
+        _pricing_endpoint_for_route,
+        tool_price_map,
+        without_deprecated_operations,
+    )
+
+    spec = without_deprecated_operations(json.loads((_FIXTURES / "openapi_us.json").read_text()))
+
+    rows = [
+        {"endpoint": _pricing_endpoint_for_route(path), "credits": 1.0}
+        for path in spec["paths"]
+    ] + [{"endpoint": "/credits/balance", "credits": 0.0}]
+    prices = tool_price_map(spec)(rows)
+    tools = set(json.loads((_FIXTURES / "model_facing_text.json").read_text())["US"]["tools"])
+    assert tools - set(prices) == set()
+    assert prices["fetch"] == "2 credits (3 credits with a citation)"

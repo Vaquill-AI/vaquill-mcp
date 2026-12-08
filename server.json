@@ -1,8 +1,8 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.Vaquill-AI/vaquill-mcp",
-  "title": "Vaquill AI US Law",
-  "description": "Search US and Indian statutes, regulations, constitutions, and court rules.",
+  "title": "Vaquill AI Legal Data",
+  "description": "US and Indian law as data: statutes, regulations, case law and Indian regulatory filings.",
   "version": "0.10.0",
   "repository": {
     "url": "https://github.com/Vaquill-AI/vaquill-mcp",

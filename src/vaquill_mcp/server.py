@@ -12,7 +12,7 @@ import logging
 import re
 import time
 from collections import Counter
-from collections.abc import AsyncIterator, Iterator
+from collections.abc import AsyncIterator, Callable, Iterator
 
 # httpx2, not httpx. fastmcp 4 deprecated passing an `httpx.AsyncClient` to
 # `OpenAPIProvider` ("temporarily accepted via duck typing... will be rejected in
@@ -31,6 +31,9 @@ from fastmcp.server.providers.openapi import (
 from fastmcp.utilities.openapi.models import HTTPRoute
 from mcp.types import ToolAnnotations
 
+from vaquill_mcp.argument_errors import ReadableArgumentErrors
+from vaquill_mcp.credential_errors import STDIO_TEXT, CredentialErrors
+from vaquill_mcp import protocol_settings
 from vaquill_mcp import __version__
 from vaquill_mcp.aliases import register_aliases
 from vaquill_mcp.case_search_lock import CaseSearchSerializingTransport
@@ -580,6 +583,70 @@ def hand_written_costs(cost_entries: list[dict]) -> dict[str, str]:
     return out
 
 
+def tool_price_map(spec: dict) -> Callable[[list[dict]], dict[str, str]]:
+    """A function from a pricing matrix to each US tool's price, by tool name.
+
+    `get_credit_usage` promises "the credit price of each tool" (the Harvey and
+    Gemini listings repeat it). The raw matrix is 65 KB of per-endpoint prose;
+    this keeps one short price per tool, built from the same rows and the same
+    route-to-tool mapping that write each description's cost line, so the two
+    cannot disagree.
+    """
+
+    def prices(entries: list[dict]) -> dict[str, str]:
+        lines = {**_build_tool_costs(spec, entries), **hand_written_costs(entries)}
+        out = {
+            name: "free" if line == "Free." else line.removeprefix("Cost: ").rstrip(".")
+            for name, line in lines.items()
+        }
+        out.update(_alias_prices(entries))
+        return dict(sorted(out.items()))
+
+    return prices
+
+
+def _alias_prices(entries: list[dict]) -> dict[str, str]:
+    """`search` and `fetch` (aliases.py) as the sum of the routes each one calls.
+
+    `search` is one statutes search. `fetch` reads the section's metadata and its
+    text, and first resolves the id when it is a citation. A route with tiered or
+    missing pricing leaves the alias out rather than guessing.
+    """
+    single: dict[str, float] = {}
+    tiered: set[str] = set()
+    for entry in entries:
+        endpoint = entry.get("endpoint")
+        if not endpoint or not isinstance(entry.get("credits"), int | float):
+            continue
+        if endpoint in single and single[endpoint] != entry["credits"]:
+            tiered.add(endpoint)
+        single[endpoint] = float(entry["credits"])
+
+    def credits(*routes: str) -> float | None:
+        endpoints = [_pricing_endpoint_for_route(r) for r in routes]
+        if any(e not in single or e in tiered for e in endpoints):
+            return None
+        return sum(single[e] for e in endpoints)
+
+    def label(value: float) -> str:
+        text = _fmt_credits(value)
+        return f"{text} {_credit_noun(text)}"
+
+    out: dict[str, str] = {}
+    search = credits("/api/v1/us/statutes/search")
+    if search is not None:
+        out["search"] = label(search)
+    fetch = credits(
+        "/api/v1/us/statutes/section/{act_id}", "/api/v1/us/statutes/section/{act_id}/body"
+    )
+    resolve = credits("/api/v1/us/statutes/resolve")
+    if fetch is not None:
+        out["fetch"] = label(fetch) + (
+            f" ({label(fetch + resolve)} with a citation)" if resolve else ""
+        )
+    return out
+
+
 def _pricing_url(base_url: str, jurisdiction: str, *, full: bool) -> str:
     """The pricing route that belongs to ONE jurisdiction, and only that one.
 
@@ -1056,6 +1123,7 @@ def create_server(jurisdiction: str | None = None) -> FastMCP:
         if jurisdiction == "US"
         else f"Vaquill Legal Research ({jurisdiction})"
     )
+    protocol_settings.apply()
     mcp = FastMCP(
         name=name,
         version=__version__,
@@ -1078,6 +1146,9 @@ def create_server(jurisdiction: str | None = None) -> FastMCP:
 
     # Sorted `tools/list`, so the provider prompt-prefix cache survives. See
     # ordering.py: nothing sorted before this and the stability was accidental.
+    # Outermost, so FailureAlerts still sees the raw ValidationError. See argument_errors.py.
+    mcp.add_middleware(ReadableArgumentErrors())
+    mcp.add_middleware(CredentialErrors(STDIO_TEXT))
     mcp.add_middleware(DeterministicToolOrder())
     mcp.add_middleware(CaseLawErrorGuidance())
     mcp.add_middleware(StaleNotice())
@@ -1108,6 +1179,7 @@ def create_server(jurisdiction: str | None = None) -> FastMCP:
             client,
             published_tool_names(openapi_spec),
             hand_written_costs(cost_entries),
+            price_map=tool_price_map(openapi_spec),
         )
 
     # The other two MCP primitives. `OpenAPIProvider` only ever emits tools, so
