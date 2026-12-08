@@ -1,83 +1,5 @@
 {
   "IN": {
-    "get_act_amendments": {
-      "inputSchema": {
-        "properties": {
-          "act_id": {
-            "examples": [
-              "IND_state_20326"
-            ],
-            "maxLength": 200,
-            "minLength": 1,
-            "pattern": "^[^/\\\\\\x00-\\x1f]+$",
-            "type": "string"
-          },
-          "page": {
-            "default": 1,
-            "examples": [
-              1
-            ],
-            "minimum": 1.0,
-            "type": "integer"
-          },
-          "pageSize": {
-            "default": 100,
-            "examples": [
-              100
-            ],
-            "maximum": 200.0,
-            "minimum": 1.0,
-            "type": "integer"
-          },
-          "section": {
-            "anyOf": [
-              {
-                "maxLength": 40,
-                "pattern": "^[A-Za-z0-9().\\- ]{1,40}$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "23"
-            ]
-          },
-          "type": {
-            "anyOf": [
-              {
-                "enum": [
-                  "substitution",
-                  "insertion",
-                  "omission",
-                  "renumbering",
-                  "addition",
-                  "repeal",
-                  "deletion",
-                  "adaptation",
-                  "amendment",
-                  "note"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "substitution"
-            ]
-          }
-        },
-        "required": [
-          "act_id"
-        ],
-        "type": "object"
-      },
-      "method": "GET",
-      "path": "/api/v1/in/acts/{act_id}/amendments"
-    },
     "get_act_section": {
       "inputSchema": {
         "properties": {
@@ -94,6 +16,11 @@
             "anyOf": [
               {
                 "items": {
+                  "enum": [
+                    "history",
+                    "references",
+                    "body"
+                  ],
                   "type": "string"
                 },
                 "type": "array"
@@ -103,7 +30,10 @@
               }
             ],
             "examples": [
-              "history,references"
+              [
+                "history",
+                "references"
+              ]
             ]
           },
           "section_number": {
@@ -139,51 +69,6 @@
       "method": "GET",
       "path": "/api/v1/in/acts/{act_id}/sections/{section_number}"
     },
-    "get_act_section_body": {
-      "inputSchema": {
-        "properties": {
-          "act_id": {
-            "examples": [
-              "IND_state_20326"
-            ],
-            "maxLength": 200,
-            "minLength": 1,
-            "pattern": "^[^/\\\\\\x00-\\x1f]+$",
-            "type": "string"
-          },
-          "section_number": {
-            "examples": [
-              "23"
-            ],
-            "maxLength": 40,
-            "minLength": 1,
-            "pattern": "^[^/\\\\\\x00-\\x1f]{1,40}$",
-            "type": "string"
-          },
-          "version": {
-            "anyOf": [
-              {
-                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "20261109-1f3a9c2b"
-            ]
-          }
-        },
-        "required": [
-          "act_id",
-          "section_number"
-        ],
-        "type": "object"
-      },
-      "method": "GET",
-      "path": "/api/v1/in/acts/{act_id}/sections/{section_number}/body"
-    },
     "get_act_structure": {
       "inputSchema": {
         "properties": {
@@ -204,27 +89,6 @@
       },
       "method": "GET",
       "path": "/api/v1/in/acts/{act_id}/structure"
-    },
-    "get_act_versions": {
-      "inputSchema": {
-        "properties": {
-          "act_id": {
-            "examples": [
-              "IND_state_20326"
-            ],
-            "maxLength": 200,
-            "minLength": 1,
-            "pattern": "^[^/\\\\\\x00-\\x1f]+$",
-            "type": "string"
-          }
-        },
-        "required": [
-          "act_id"
-        ],
-        "type": "object"
-      },
-      "method": "GET",
-      "path": "/api/v1/in/acts/{act_id}/versions"
     },
     "get_changes": {
       "inputSchema": {
@@ -353,7 +217,8 @@
             "anyOf": [
               {
                 "enum": [
-                  "filters"
+                  "filters",
+                  "departments"
                 ],
                 "maxLength": 64,
                 "type": "string"
@@ -373,20 +238,18 @@
       "method": "GET",
       "path": "/api/v1/in/acts/coverage"
     },
-    "get_india_case_body": {
+    "get_india_case": {
       "inputSchema": {
         "properties": {
           "caseId": {
             "examples": [
               "2020_INSC_548"
             ],
-            "maxLength": 64,
             "type": "string"
           },
           "include": {
             "anyOf": [
               {
-                "const": "segments",
                 "type": "string"
               },
               {
@@ -394,7 +257,7 @@
               }
             ],
             "examples": [
-              "segments"
+              "body"
             ]
           }
         },
@@ -404,30 +267,27 @@
         "type": "object"
       },
       "method": "GET",
-      "path": "/api/v1/in/cases/{caseId}/body"
-    },
-    "get_india_case_detail": {
-      "inputSchema": {
-        "properties": {
-          "caseId": {
-            "examples": [
-              "2020_INSC_548"
-            ],
-            "maxLength": 64,
-            "type": "string"
-          }
-        },
-        "required": [
-          "caseId"
-        ],
-        "type": "object"
-      },
-      "method": "GET",
-      "path": "/api/v1/in/cases/{caseId}/detail"
+      "path": "/api/v1/in/cases/{caseId}"
     },
     "get_india_credit_balance": {
       "inputSchema": {
-        "properties": {},
+        "properties": {
+          "usageDays": {
+            "anyOf": [
+              {
+                "maximum": 90.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "examples": [
+              30
+            ]
+          }
+        },
         "required": [],
         "type": "object"
       },
@@ -441,7 +301,6 @@
             "examples": [
               "2020_INSC_548"
             ],
-            "maxLength": 64,
             "type": "string"
           },
           "court": {
@@ -524,7 +383,7 @@
     "get_india_tribunal_matter": {
       "inputSchema": {
         "properties": {
-          "caseId": {
+          "matterId": {
             "examples": [
               "CAT_CIS_OA7962024_5dd99505"
             ],
@@ -532,6 +391,23 @@
             "type": "string"
           },
           "tribunal": {
+            "enum": [
+              "cat_cis",
+              "cat",
+              "cestat",
+              "itat",
+              "drt",
+              "nclt",
+              "ngt",
+              "sat",
+              "atfp",
+              "cci",
+              "aptel",
+              "gst_aar",
+              "ibbi",
+              "rera",
+              "tdsat"
+            ],
             "examples": [
               "cat_cis"
             ],
@@ -541,33 +417,12 @@
         },
         "required": [
           "tribunal",
-          "caseId"
+          "matterId"
         ],
         "type": "object"
       },
       "method": "GET",
-      "path": "/api/v1/in/tribunals/matters/{tribunal}/{caseId}/detail"
-    },
-    "get_pricing_in": {
-      "inputSchema": {
-        "properties": {
-          "region": {
-            "anyOf": [
-              {
-                "const": "IN",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          }
-        },
-        "required": [],
-        "type": "object"
-      },
-      "method": "GET",
-      "path": "/api/v1/in/api-credits/pricing"
+      "path": "/api/v1/in/tribunals/matters/{tribunal}/{matterId}"
     },
     "india_act_cited_by": {
       "inputSchema": {
@@ -581,15 +436,21 @@
             "pattern": "^[^/\\\\\\x00-\\x1f]+$",
             "type": "string"
           },
-          "page": {
-            "default": 1,
-            "examples": [
-              1
+          "cursor": {
+            "anyOf": [
+              {
+                "maxLength": 512,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
             ],
-            "minimum": 1.0,
-            "type": "integer"
+            "examples": [
+              "eyJvIjoyNSwiZiI6ImV4YW1wbGUifQ"
+            ]
           },
-          "pageSize": {
+          "limit": {
             "anyOf": [
               {
                 "maximum": 100.0,
@@ -625,15 +486,21 @@
             "pattern": "^[^/\\\\\\x00-\\x1f]+$",
             "type": "string"
           },
-          "page": {
-            "default": 1,
-            "examples": [
-              1
+          "cursor": {
+            "anyOf": [
+              {
+                "maxLength": 512,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
             ],
-            "minimum": 1.0,
-            "type": "integer"
+            "examples": [
+              "eyJvIjoyNSwiZiI6ImV4YW1wbGUifQ"
+            ]
           },
-          "pageSize": {
+          "limit": {
             "anyOf": [
               {
                 "maximum": 100.0,
@@ -668,6 +535,79 @@
             "minLength": 1,
             "pattern": "^[^/\\\\\\x00-\\x1f]+$",
             "type": "string"
+          },
+          "amendmentsSection": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "examples": [
+              "498A"
+            ]
+          },
+          "amendmentsType": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "examples": [
+              "substitution"
+            ]
+          },
+          "cursor": {
+            "anyOf": [
+              {
+                "maxLength": 512,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "examples": [
+              "eyJvIjoxMDAsImYiOiJleGFtcGxlIn0"
+            ]
+          },
+          "include": {
+            "anyOf": [
+              {
+                "items": {
+                  "enum": [
+                    "versions",
+                    "amendments"
+                  ],
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "examples": [
+              [
+                "versions",
+                "amendments"
+              ]
+            ]
+          },
+          "limit": {
+            "default": 100,
+            "examples": [
+              100
+            ],
+            "maximum": 200.0,
+            "minimum": 1.0,
+            "type": "integer"
           }
         },
         "required": [
@@ -690,15 +630,21 @@
             "pattern": "^[^/\\\\\\x00-\\x1f]+$",
             "type": "string"
           },
-          "page": {
-            "default": 1,
-            "examples": [
-              1
+          "cursor": {
+            "anyOf": [
+              {
+                "maxLength": 512,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
             ],
-            "minimum": 1.0,
-            "type": "integer"
+            "examples": [
+              "eyJvIjoyNSwiZiI6ImV4YW1wbGUifQ"
+            ]
           },
-          "pageSize": {
+          "limit": {
             "anyOf": [
               {
                 "maximum": 100.0,
@@ -722,233 +668,9 @@
       "method": "GET",
       "path": "/api/v1/in/acts/{act_id}/subordinate"
     },
-    "list_acts": {
+    "list_india_courts": {
       "inputSchema": {
         "properties": {
-          "category": {
-            "anyOf": [
-              {
-                "enum": [
-                  "central",
-                  "state",
-                  "regulatory",
-                  "repealed",
-                  "spent"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "central"
-            ]
-          },
-          "department": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "sebi"
-            ]
-          },
-          "page": {
-            "default": 1,
-            "examples": [
-              1
-            ],
-            "minimum": 1.0,
-            "type": "integer"
-          },
-          "pageSize": {
-            "default": 50,
-            "examples": [
-              50
-            ],
-            "maximum": 100.0,
-            "minimum": 1.0,
-            "type": "integer"
-          },
-          "search": {
-            "anyOf": [
-              {
-                "maxLength": 200,
-                "minLength": 2,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "income tax"
-            ]
-          },
-          "sort": {
-            "default": "year_desc",
-            "enum": [
-              "year_desc",
-              "year_asc",
-              "title_asc",
-              "title_desc",
-              "popular"
-            ],
-            "examples": [
-              "title_asc"
-            ],
-            "type": "string"
-          },
-          "state": {
-            "anyOf": [
-              {
-                "enum": [
-                  "andaman-and-nicobar-islands",
-                  "andaman-nicobar",
-                  "andhra-pradesh",
-                  "arunachal-pradesh",
-                  "assam",
-                  "bihar",
-                  "central",
-                  "chandigarh",
-                  "chhattisgarh",
-                  "dadra-and-nagar-haveli-and-daman-and-diu",
-                  "dadra-nagar-haveli",
-                  "delhi",
-                  "goa",
-                  "gujarat",
-                  "haryana",
-                  "himachal-pradesh",
-                  "jammu-and-kashmir",
-                  "jammu-kashmir",
-                  "jharkhand",
-                  "karnataka",
-                  "kerala",
-                  "ladakh",
-                  "lakshadweep",
-                  "madhya-pradesh",
-                  "maharashtra",
-                  "manipur",
-                  "meghalaya",
-                  "mizoram",
-                  "nagaland",
-                  "odisha",
-                  "puducherry",
-                  "punjab",
-                  "rajasthan",
-                  "sikkim",
-                  "tamil-nadu",
-                  "telangana",
-                  "tripura",
-                  "uttar-pradesh",
-                  "uttarakhand",
-                  "west-bengal"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "maharashtra"
-            ]
-          },
-          "status": {
-            "anyOf": [
-              {
-                "enum": [
-                  "in_force",
-                  "repealed",
-                  "superseded",
-                  "spent"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "repealed"
-            ]
-          },
-          "yearFrom": {
-            "anyOf": [
-              {
-                "maximum": 2100.0,
-                "minimum": 0.0,
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              2015
-            ]
-          },
-          "yearTo": {
-            "anyOf": [
-              {
-                "maximum": 2100.0,
-                "minimum": 0.0,
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              2024
-            ]
-          }
-        },
-        "required": [],
-        "type": "object"
-      },
-      "method": "GET",
-      "path": "/api/v1/in/acts/list"
-    },
-    "list_india_cases": {
-      "inputSchema": {
-        "properties": {
-          "court": {
-            "examples": [
-              [
-                "supreme-court"
-              ]
-            ],
-            "items": {
-              "maxLength": 64,
-              "minLength": 1,
-              "type": "string"
-            },
-            "maxItems": 10,
-            "type": "array"
-          },
-          "courtType": {
-            "anyOf": [
-              {
-                "enum": [
-                  "supreme_court",
-                  "high_court"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "high_court"
-            ]
-          },
           "cursor": {
             "anyOf": [
               {
@@ -960,64 +682,16 @@
               }
             ]
           },
-          "decidedFrom": {
-            "anyOf": [
-              {
-                "format": "date",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "2015-01-01"
-            ]
-          },
-          "decidedTo": {
-            "anyOf": [
-              {
-                "format": "date",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "2020-12-31"
-            ]
-          },
           "limit": {
-            "default": 25,
+            "default": 200,
             "examples": [
-              50
+              200
             ],
-            "maximum": 100.0,
+            "maximum": 200.0,
             "minimum": 1.0,
             "type": "integer"
-          },
-          "order": {
-            "default": "decided_desc",
-            "enum": [
-              "decided_desc",
-              "decided_asc"
-            ],
-            "examples": [
-              "decided_asc"
-            ],
-            "type": "string"
           }
         },
-        "required": [],
-        "type": "object"
-      },
-      "method": "GET",
-      "path": "/api/v1/in/cases/list"
-    },
-    "list_india_courts": {
-      "inputSchema": {
-        "properties": {},
         "required": [],
         "type": "object"
       },
@@ -1032,33 +706,6 @@
       },
       "method": "GET",
       "path": "/api/v1/in/tribunals/forums"
-    },
-    "list_india_tribunal_matter_orders": {
-      "inputSchema": {
-        "properties": {
-          "caseId": {
-            "examples": [
-              "CAT_CIS_OA7962024_5dd99505"
-            ],
-            "maxLength": 1024,
-            "type": "string"
-          },
-          "tribunal": {
-            "examples": [
-              "cat_cis"
-            ],
-            "maxLength": 32,
-            "type": "string"
-          }
-        },
-        "required": [
-          "tribunal",
-          "caseId"
-        ],
-        "type": "object"
-      },
-      "method": "GET",
-      "path": "/api/v1/in/tribunals/matters/{tribunal}/{caseId}/orders"
     },
     "list_india_tribunal_matters": {
       "inputSchema": {
@@ -1107,6 +754,34 @@
               "eyJjIjoiQ0FUXzEyMyJ9"
             ]
           },
+          "dateFrom": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "examples": [
+              "2024-01-01"
+            ]
+          },
+          "dateTo": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "examples": [
+              "2024-12-31"
+            ]
+          },
           "decidedFrom": {
             "anyOf": [
               {
@@ -1148,18 +823,162 @@
               true
             ]
           },
-          "limit": {
-            "default": 25,
-            "examples": [
-              50
+          "judge": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
             ],
-            "maximum": 100.0,
-            "minimum": 1.0,
-            "type": "integer"
+            "examples": [
+              "Singh"
+            ]
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "judgment",
+                  "final_order",
+                  "daily_order",
+                  "order",
+                  "summary"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "examples": [
+              "judgment"
+            ]
+          },
+          "limit": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "examples": [
+              25
+            ]
+          },
+          "party": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "examples": [
+              "Union of India"
+            ]
+          },
+          "q": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 2,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "examples": [
+              "Union of India"
+            ]
+          },
+          "scope": {
+            "default": "metadata",
+            "enum": [
+              "metadata",
+              "text",
+              "all"
+            ],
+            "examples": [
+              "text"
+            ],
+            "type": "string"
+          },
+          "snippets": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "examples": [
+              true
+            ]
+          },
+          "sort": {
+            "anyOf": [
+              {
+                "enum": [
+                  "relevance",
+                  "newest",
+                  "oldest"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "examples": [
+              "newest"
+            ]
+          },
+          "stemming": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "examples": [
+              true
+            ]
           },
           "tribunal": {
             "anyOf": [
               {
+                "enum": [
+                  "cat_cis",
+                  "cat",
+                  "cestat",
+                  "itat",
+                  "drt",
+                  "nclt",
+                  "ngt",
+                  "sat",
+                  "atfp",
+                  "cci",
+                  "aptel",
+                  "gst_aar",
+                  "ibbi",
+                  "rera",
+                  "tdsat"
+                ],
                 "maxLength": 32,
                 "minLength": 1,
                 "type": "string"
@@ -1308,6 +1127,7 @@
             "items": {
               "$ref": "#/$defs/ResolveInput"
             },
+            "maxItems": 500,
             "minItems": 1,
             "type": "array"
           }
@@ -1437,6 +1257,7 @@
             "items": {
               "type": "string"
             },
+            "maxItems": 500,
             "minItems": 1,
             "type": "array"
           },
@@ -1571,6 +1392,20 @@
               "central"
             ]
           },
+          "cursor": {
+            "anyOf": [
+              {
+                "maxLength": 512,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "examples": [
+              "eyJvIjoxMCwiZiI6ImV4YW1wbGUifQ"
+            ]
+          },
           "department": {
             "anyOf": [
               {
@@ -1590,6 +1425,19 @@
               true
             ],
             "type": "boolean"
+          },
+          "hasGazette": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "examples": [
+              true
+            ]
           },
           "isSubordinate": {
             "anyOf": [
@@ -1655,6 +1503,21 @@
               "tax_law"
             ]
           },
+          "limit": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "examples": [
+              10
+            ]
+          },
           "matchType": {
             "default": "any",
             "enum": [
@@ -1666,23 +1529,6 @@
               "phrase"
             ],
             "type": "string"
-          },
-          "page": {
-            "default": 1,
-            "examples": [
-              1
-            ],
-            "minimum": 1.0,
-            "type": "integer"
-          },
-          "pageSize": {
-            "default": 10,
-            "examples": [
-              10
-            ],
-            "maximum": 50.0,
-            "minimum": 1.0,
-            "type": "integer"
           },
           "provisionType": {
             "anyOf": [
@@ -1720,12 +1566,19 @@
             ]
           },
           "query": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "minLength": 2,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "examples": [
               "assessment of a registered dealer"
-            ],
-            "maxLength": 1000,
-            "minLength": 2,
-            "type": "string"
+            ]
           },
           "sectionNumber": {
             "anyOf": [
@@ -1785,6 +1638,27 @@
             ],
             "examples": [
               "definitions"
+            ]
+          },
+          "sort": {
+            "anyOf": [
+              {
+                "enum": [
+                  "year_desc",
+                  "year_asc",
+                  "title_asc",
+                  "title_desc",
+                  "relevance",
+                  "popular"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "examples": [
+              "title_asc"
             ]
           },
           "state": {
@@ -1873,9 +1747,7 @@
             ]
           }
         },
-        "required": [
-          "query"
-        ],
+        "required": [],
         "type": "object"
       },
       "method": "POST",
@@ -1959,122 +1831,17 @@
             "examples": [
               20
             ],
-            "maximum": 50.0,
-            "minimum": 1.0,
-            "type": "integer"
-          },
-          "q": {
-            "examples": [
-              "arbitration seat and jurisdiction of courts"
-            ],
-            "maxLength": 500,
-            "minLength": 2,
-            "type": "string"
-          }
-        },
-        "required": [
-          "q"
-        ],
-        "type": "object"
-      },
-      "method": "GET",
-      "path": "/api/v1/in/cases/search"
-    },
-    "search_india_tribunal_matters": {
-      "inputSchema": {
-        "properties": {
-          "bench": {
-            "anyOf": [
-              {
-                "maxLength": 200,
-                "minLength": 1,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "nclt_ahmedabad"
-            ]
-          },
-          "cursor": {
-            "anyOf": [
-              {
-                "maxLength": 1536,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "eyJjIjoiQ0FUXzEyMyJ9"
-            ]
-          },
-          "decidedFrom": {
-            "anyOf": [
-              {
-                "format": "date",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "2024-01-01"
-            ]
-          },
-          "decidedTo": {
-            "anyOf": [
-              {
-                "format": "date",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              "2024-12-31"
-            ]
-          },
-          "isJudgment": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "examples": [
-              true
-            ]
-          },
-          "limit": {
-            "default": 10,
-            "examples": [
-              25
-            ],
             "maximum": 100.0,
             "minimum": 1.0,
             "type": "integer"
           },
-          "q": {
-            "examples": [
-              "Union of India"
-            ],
-            "maxLength": 200,
-            "minLength": 2,
-            "type": "string"
-          },
-          "tribunal": {
+          "order": {
             "anyOf": [
               {
-                "maxLength": 32,
-                "minLength": 1,
+                "enum": [
+                  "decided_desc",
+                  "decided_asc"
+                ],
                 "type": "string"
               },
               {
@@ -2082,32 +1849,29 @@
               }
             ],
             "examples": [
-              "cat_cis"
+              "decided_asc"
             ]
           },
-          "year": {
+          "q": {
             "anyOf": [
               {
-                "maximum": 2100.0,
-                "minimum": 1800.0,
-                "type": "integer"
+                "maxLength": 500,
+                "type": "string"
               },
               {
                 "type": "null"
               }
             ],
             "examples": [
-              2024
+              "arbitration seat and jurisdiction of courts"
             ]
           }
         },
-        "required": [
-          "q"
-        ],
+        "required": [],
         "type": "object"
       },
       "method": "GET",
-      "path": "/api/v1/in/tribunals/matters/search"
+      "path": "/api/v1/in/cases/search"
     }
   },
   "US": {

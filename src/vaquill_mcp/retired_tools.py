@@ -85,14 +85,56 @@ RETIRED_TOOLS: dict[str, tuple[str, str]] = {
 }
 
 
-def moved_message(name: str) -> str | None:
-    """The answer for a retired tool name, or None when the name is not one."""
-    entry = RETIRED_TOOLS.get(name)
+#: The India legislation and case-law catalogue (in-mcp), cut to an allow-list
+#: in 0.9.0 (2026-12-08) when the India API merged its per-facet routes into
+#: `include` parameters on one record each.
+IN_RETIRED_TOOLS: dict[str, tuple[str, str]] = {
+    "list_acts": ("search_acts", "Send no `query` to browse by the same filters."),
+    "get_act_amendments": ("india_act_record", "Pass `include` set to `amendments`."),
+    "get_act_versions": ("india_act_record", "Pass `include` set to `versions`."),
+    "get_act_section_body": ("get_act_section", "Pass `include` set to `body`."),
+    "list_india_cases": ("search_india_cases", "Send no `q` to browse by decision date."),
+    "get_india_case_detail": ("get_india_case", ""),
+    "get_india_case_body": ("get_india_case", "Pass `include` set to `body`."),
+    "search_india_tribunal_matters": ("list_india_tribunal_matters", "Send the words as `q`."),
+    "list_india_tribunal_matter_orders": (
+        "get_india_tribunal_matter",
+        "The matter record carries its `orders` list.",
+    ),
+    "get_pricing_in": ("get_india_credit_balance", "Costs appear on each tool's description."),
+}
+
+#: The India regulatory catalogue (reg-mcp), same release.
+REG_RETIRED_TOOLS: dict[str, tuple[str, str]] = {
+    "get_regulatory_document_file": (
+        "get_regulatory_document",
+        "Pass `include` set to `body` for the text; cite `sourceUrl` for the original.",
+    ),
+    "get_pricing_in": ("get_india_credit_balance", "Costs appear on each tool's description."),
+}
+
+#: Catalogue -> (the version that retired its names, the map).
+CATALOGUES: dict[str, tuple[str, dict[str, tuple[str, str]]]] = {
+    "US": ("0.8.0", RETIRED_TOOLS),
+    "IN": ("0.9.0", IN_RETIRED_TOOLS),
+    "REG": ("0.9.0", REG_RETIRED_TOOLS),
+}
+
+
+def moved_message(name: str, catalogue: str = "US") -> str | None:
+    """The answer for a retired tool name in one catalogue, or None.
+
+    Per catalogue because the servers share names (`get_pricing_in` was on both
+    India servers) and one server's retired name may be another's live tool.
+    An unknown catalogue answers None for every name.
+    """
+    version, retired = CATALOGUES.get(catalogue, ("", {}))
+    entry = retired.get(name)
     if entry is None:
         return None
     replacement, hint = entry
     text = (
-        f"The tool `{name}` was retired in version 0.8.0 of this server. "
+        f"The tool `{name}` was retired in version {version} of this server. "
         f"Call `{replacement}` instead."
     )
     if hint:

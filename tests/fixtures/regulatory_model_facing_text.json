@@ -3,15 +3,9 @@
   "tools": {
     "get_india_credit_balance": {
       "annotationTitle": "Credit Balance",
-      "description": "The account-wide spendable credit balance shared by the India and United States APIs. Use for pre-flight checks or low-balance alerts from an India workflow. This returns the same balance as get_credit_balance, not a separate India allowance. Check bySource before assuming credits will last. Subscription credits expire at the period end.",
+      "description": "The spendable credit balance: one account-wide ledger shared with the United States API. Free. Pass usageDays (1 to 90) to add what the account spent over that period, by kind of call and by day. Read bySource before assuming credits will last: subscription credits expire at the period end, purchased credits persist. Use before a large job, or when a call fails for lack of credits.",
       "schema": {},
       "title": "Credit Balance"
-    },
-    "get_pricing_in": {
-      "annotationTitle": "India Credit Pricing",
-      "description": "Credit-to-price conversion and per-endpoint costs for the India API, billed in US dollars. Covers these regulatory endpoints and the legislation ones in a single response. Use when estimating a workflow or comparing endpoint charges. No authentication is required.",
-      "schema": {},
-      "title": "India Credit Pricing"
     },
     "get_regulatory_coverage": {
       "annotationTitle": "Regulatory Coverage",
@@ -51,17 +45,9 @@
       },
       "title": "Regulatory Document"
     },
-    "get_regulatory_document_file": {
-      "annotationTitle": "Regulatory Document File",
-      "description": "The archived original of one document, returned as a file, not text; for text use get_regulatory_document with include body. Check fileAvailability first. content_not_archived means we never held the bytes: do not retry. archive_unavailable means our archive failed: retry later. Neither means the regulator did not publish it.",
-      "schema": {
-        "properties.id.description": "Document id from a search or change result."
-      },
-      "title": "Regulatory Document File"
-    },
     "list_regulatory_changes": {
       "annotationTitle": "Regulatory Change Feed",
-      "description": "What is new, changed or retracted. Ordered by our capture, not publishedAt, so an older document can appear after a newer one: do not re-sort. To follow the feed, call once with since and direction forward, then send the cursor of the last item you handled with direction forward. Empty items means keep your cursor; nextCursor is null at the newest change. Store the cursor outside the conversation. Without direction the feed reads backwards into history. Never combine since with cursor.",
+      "description": "What is new, changed or retracted. Ordered by our capture, not publishedDate, so an older document can appear after a newer one: do not re-sort. To follow the feed, call once with since and direction forward, then send the cursor of the last item you handled with direction forward. Empty results means keep your cursor; nextCursor is null at the newest change. Store the cursor outside the conversation. Without direction the feed reads backwards into history. Never combine since with cursor.",
       "schema": {
         "properties.changeKind.anyOf[0].items.enum": [
           "new",
@@ -97,7 +83,7 @@
     },
     "search_regulatory_documents": {
       "annotationTitle": "Search Indian Regulatory Documents",
-      "description": "Search Indian regulatory publications: circulars, orders, notices and press releases from named government regulators. Not case law, statute text or commentary. Capture began 2026-08-23. Not an in-force view. q also matches reference numbers. Every sort pages: pass nextCursor back while hasMore is true. total null means not measured; 0 means none; totalIsExact false means total is a floor. Cite sourceUrl, carry sourceCredit. A future publishedAt (cause lists) is genuine.",
+      "description": "Search Indian regulatory publications: circulars, orders, notices and press releases from named government regulators. Not case law, statute text or commentary. Capture began 2026-08-23. Not an in-force view. q also matches reference numbers. Every sort pages: pass nextCursor back while hasMore is true. total null means not measured; 0 means none; totalIsExact false means total is a floor. Cite sourceUrl, carry sourceCredit. A future publishedDate (cause lists) is genuine.",
       "schema": {
         "properties.cursor.default": null,
         "properties.cursor.description": "Opaque. Pass back exactly the nextCursor of the previous page. Do not parse, edit or construct one.",

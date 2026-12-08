@@ -51,34 +51,22 @@ TOOL_DESCRIPTIONS: dict[str, str] = {
         "may indicate a wrong filter. "
     ),
     "get_act_section": (
-        "Metadata for one provision: citation, position in the act, "
-        "structural features and references, but no text (use "
-        "get_act_section_body). Pass include (history, references) to add "
-        "section.history, the first 100 amendment events, and "
-        "section.references at no extra charge; not with version. Pass "
-        "version (a versionId from get_act_versions) for an earlier corpus "
-        "state; version dates are when the corpus observed the text, not "
-        "legal effective dates. wordCount covers all passages. "
-    ),
-    "get_act_section_body": (
-        "The publisher's full text for one provision, taken directly from the "
-        "act document without synthesized search headers. Use when reading, "
-        "quoting or citing the provision's wording rather than its metadata. "
-        "Amendments are not applied to this text: check get_act_section with "
-        "include history for recorded changes before treating the wording as "
-        "current law. For "
-        "earlier wording pass version (a versionId from get_act_versions); its "
-        "dates are corpus observation dates, not legal effective dates. "
+        "One provision of an Indian act: citation, position and references. "
+        "include=body adds the publisher's text (amendments are NOT applied: read "
+        "include=history before calling it current law), history the first 100 "
+        "amendment events, references the outbound references; combine them. "
+        "version (a versionId from india_act_record with include=versions) reads an "
+        "earlier corpus state; its dates are when the corpus observed the text, not "
+        "legal effective dates. "
     ),
     "india_act_record": (
-        "One act's record: title, standing, links to its text, PDF and HTML, "
-        "and counts. Use to assess whether an act remains law. "
-        "publisherStatus (India Code's label), servedStatus (API "
-        "availability) and repealClaim (the publisher's sourced repeal "
-        "record) are separate statements, not one verdict; repealClaim does "
-        "not verify the repealing instrument was brought into force. counts "
-        "holds sectionCount, passageCount and subordinateCount (null when "
-        "uncounted, never 0). A retired act: links and counts null. "
+        "One act's record: title, standing, links to its text, PDF and HTML, and "
+        "counts. publisherStatus, servedStatus and repealClaim are separate "
+        "statements on whether it remains law, not one verdict. include=versions "
+        "adds the stored states of its text (versionId feeds get_act_section); "
+        "include=amendments adds the recorded amendments with amending act and "
+        "effective date. An empty amendment list means none was recorded, NOT "
+        "that the act was never amended. "
     ),
     "get_act_structure": (
         "An act's table of contents, with chapters and parts where the "
@@ -96,22 +84,14 @@ TOOL_DESCRIPTIONS: dict[str, str] = {
         "parsed amendment coverage; actsClaimingAmendmentsWithoutEvents marks "
         "missing records, not an absence of amendments. Pass include filters "
         "for data.filters, the category, state and department values "
-        "search_acts and list_acts accept. "
+        "search_acts accepts. "
     ),
     "get_india_credit_balance": (
-        "The account-wide spendable credit balance shared by the India and "
-        "United States APIs. Use for pre-flight checks or low-balance alerts "
-        "from an India workflow. This returns the same balance as "
-        "get_credit_balance, not a separate India allowance. Check bySource "
-        "before assuming credits will last. Subscription credits expire at "
-        "the period end. "
-    ),
-    "get_pricing_in": (
-        "Credit-to-price conversion and per-endpoint costs for the India API "
-        "(acts, case law and tribunals), billed in US dollars. Use when "
-        "estimating a workflow or comparing endpoint charges. Both the India "
-        "and US APIs use the same API key and account-wide credit balance. No "
-        "authentication is required. "
+        "The spendable credit balance: one account-wide ledger shared with the United "
+        "States API. Free. Pass usageDays (1 to 90) to add what the account spent over "
+        "that period, by kind of call and by day. Read bySource before assuming credits "
+        "will last: subscription credits expire at the period end, purchased credits "
+        "persist. Use before a large job, or when a call fails for lack of credits. "
     ),
     "india_act_cited_by": (
         "Paged inbound citations from provisions elsewhere in the corpus that "
@@ -127,7 +107,7 @@ TOOL_DESCRIPTIONS: dict[str, str] = {
         "act's own meaning of a term. Extraction covers only a minority of "
         "acts, so an empty result does not mean the act defines nothing. "
         "definitionSections identifies provisions to read even without "
-        "extracted terms. terms is paged, but definitionSections is not. "
+        "extracted terms. results (the terms) is paged; definitionSections is not. "
     ),
     "india_act_subordinate": (
         "Paged rules, regulations, notifications and orders the publisher "
@@ -135,8 +115,8 @@ TOOL_DESCRIPTIONS: dict[str, str] = {
         "statute to its subordinate instruments. Matching uses the parent's "
         "title, not parent_act_id, which is an India Code identifier that "
         "does not address this corpus. Check matchBasis. total counts "
-        "distinct instruments across all pages, while returned counts rows on "
-        "this page. "
+        "distinct instruments across all pages, while count is rows on this "
+        "page. "
     ),
     "resolve_india_citation": (
         "The provision named by an Indian legal citation, accepting common "
@@ -235,18 +215,12 @@ TOOL_DESCRIPTIONS: dict[str, str] = {
     "search_acts": (
         "Search Indian legislation down to the individual section: Central and "
         "State Acts and the statutory instruments made under them, including "
-        "those of regulators such as SEBI and RBI. Circulars, orders and press "
-        "releases are a separate corpus and are not searched here. Supports "
+        "those of regulators such as SEBI and RBI (not their circulars or "
+        "orders). Send no "
+        "query to browse acts by the same filters. Supports "
         "boolean and phrase queries; filters by category, state, year and "
-        "status. pageSize is at most 50 and page times pageSize at most 100: "
-        "narrow with filters to go deeper. The returned actId feeds every acts "
-        "tool. "
-    ),
-    "list_acts": (
-        "Browse and filter enactments rather than searching their text: by jurisdiction "
-        "(central or a state), issuing regulator, year and status. Use when the user "
-        "wants to know WHAT exists in an area before asking what it says, or to confirm "
-        "an Act's exact title before citing it."
+        "status. A ranked search pages to at most 100 results: narrow with "
+        "filters to go deeper. The returned actId feeds every acts tool. "
     ),
     "get_corresponding_provisions": (
         "Map a repealed Indian criminal code to the 2023 code that replaced "
@@ -257,52 +231,25 @@ TOOL_DESCRIPTIONS: dict[str, str] = {
         "and/or newSection (successor, e.g. 103) for one row, not the whole "
         "table. 'iea'/'bsa' return 404 until that mapping lands."
     ),
-    "get_act_amendments": (
-        "The amendment history recorded against one enactment: substitutions, insertions "
-        "and omissions, each with the amending Act and its effective date "
-        "(e.g. 'Subs. by Act 22 of 2023, s. 44 (w.e.f. 13-11-2025)'). Use to check "
-        "whether a provision still reads as enacted before relying on its text. An empty "
-        "list means no amendment was recorded, NOT that the Act was never amended."
-    ),
     # --- India: case law and tribunals; acts versions and feed ---------------
-    "get_act_versions": (
-        "Every recorded state of an act's text, oldest first, with the one "
-        "served today marked isCurrent. Use for the wording as it stood "
-        "earlier: pass a versionId as version to get_act_section or "
-        "get_act_section_body. observedFrom and observedTo are when the "
-        "weekly corpus sync observed the text, NOT legal effective dates; use "
-        "get_act_amendments for those. For change events use get_changes with "
-        "actId. An act with no recorded history returns one version with "
-        "source initial. "
-    ),
     "get_changes": (
         "The act-level change feed of the weekly corpus sync, oldest first: "
         "acts newly loaded, text replaced, or amendment record updated, each "
         "with its versionId after the change. Use to see what moved since a "
         "date (since, YYYY-MM-DD) or to keep a copy current: pass the last "
-        "nextCursor back unchanged. Pass actId for one act's events (its "
-        "stored versions are get_act_versions). Dates are when the sync "
+        "nextCursor back unchanged. Pass actId for one act's events (stored "
+        "versions: india_act_record include=versions). Dates are when the sync "
         "observed the change, not legal effective dates. Acts only: no case "
         "law or tribunal changes. "
     ),
     "search_india_cases": (
-        "Search Supreme Court and High Court judgments by meaning and by words. "
-        "Use for a legal point, a statute or an issue, narrowed by court, "
-        "courtType and decision dates; for a known citation use "
-        "resolve_india_case instead. Each result is one judgment with its "
-        "best-matching passage as snippet: read it with get_india_case_body. "
-        "The query is matched as given, with no mapping between old and new "
-        "statute names, so try both (IPC and BNS). One query pages to at most "
-        "200 results. "
-    ),
-    "list_india_cases": (
-        "Browse judgments by court and decision date with no query, newest "
-        "first (order decided_asc for oldest first). Use to see what a court "
-        "decided in a window, or to walk a court's judgments. Only judgments "
-        "with full text and a known court and decision date are listed. Paged "
-        "by cursor with no total: follow meta.nextCursor while meta.hasMore is "
-        "true. For a topic use search_india_cases; for one known case use "
-        "resolve_india_case. "
+        "Search Supreme Court and High Court judgments by meaning and words, narrowed "
+        "by court, courtType and dates; for a known citation use "
+        "resolve_india_case instead. Each result is one judgment with its best-matching "
+        "passage as snippet: read it with get_india_case (include=body). The query is "
+        "matched as given, with no mapping between old and new statute names, so try "
+        "both (IPC and BNS). Send no q to browse by decision date instead, newest "
+        "first (order decided_asc for oldest), cheaper and unranked. "
     ),
     "resolve_india_case": (
         "Turn a case id (2020_INSC_548), a Supreme Court neutral citation (2020 "
@@ -321,24 +268,14 @@ TOOL_DESCRIPTIONS: dict[str, str] = {
         "repeats are folded into one. Read each result's status: found, "
         "ambiguous or not_found. "
     ),
-    "get_india_case_detail": (
-        "The case-level record of one judgment: title, court, decision date, "
-        "case number, reporter citations, bench, disposition and parties. Use "
-        "after search_india_cases or resolve_india_case to confirm which "
-        "judgment you hold before reading it with get_india_case_body. "
-        "decisionDate is null when the stored date is missing or implausible: "
-        "read dateQuality. reportedYear is the year of the reporter volume and "
-        "can differ from the decision year. The archived source file is not "
-        "served by this server. "
-    ),
-    "get_india_case_body": (
-        "The judgment's full text, stitched from its stored passages with the "
-        "overlap between passages shown once. Use when reading, quoting or "
-        "analysing a judgment found through search_india_cases, "
-        "list_india_cases or resolve_india_case. Check complete: when false the "
-        "text is returned with missingChunkIndexes listing the gaps. "
-        "include=segments adds the offset of each passage in text. Judgments "
-        "can be very long. "
+    "get_india_case": (
+        "The record of one judgment: title, court, decision date, case number, "
+        "reporter citations, bench, disposition and parties. include=body adds the "
+        "full text, stitched from its stored passages (check complete: when false, "
+        "missingChunkIndexes lists the gaps and the text charge is refunded); "
+        "include=body,segments adds each passage's offset. decisionDate is null when "
+        "the stored date is missing or implausible: read dateQuality. Judgments can "
+        "be very long. "
     ),
     "get_india_similar_cases": (
         "Judgments whose text is semantically closest to a given judgment, best "
@@ -366,40 +303,22 @@ TOOL_DESCRIPTIONS: dict[str, str] = {
         "files is per forum because document coverage differs widely. "
     ),
     "list_india_tribunal_matters": (
-        "Browse tribunal, regulator and board matters by forum, bench, year, "
-        "decision date or exact case number, newest decision first, with no "
-        "search term. Use when you hold a case number or want one forum's "
-        "matters; to find a matter by party or title use "
-        "search_india_tribunal_matters. These are case records: the corpus "
-        "holds no judgment text. Paged by cursor with no total. decisionDate "
-        "can be withheld: read dateQuality. "
-    ),
-    "search_india_tribunal_matters": (
-        "Find matters whose title, petitioner or respondent contains a term, "
-        "with the same filters as list_india_tribunal_matters. This searches "
-        "metadata, NOT judgment text: a miss does not show that a document is "
-        "silent on your point, and searchScope and searchedFields in the "
-        "response state what was matched. The case number is not searched: use "
-        "list_india_tribunal_matters with caseNumber for an exact number. Paged "
-        "by cursor. "
+        "Browse or search matters before Indian tribunals, regulators and boards. "
+        "Without q: by forum, bench, year, decision date, judge, party or exact "
+        "caseNumber, newest decision first. With q: a ranked search; scope metadata "
+        "(default) matches title, parties and case number, scope text the parsed text "
+        "of documents with snippets and page numbers, scope all both. A metadata miss "
+        "does not show a document is silent on your point. Paged by cursor, no total. "
+        "decisionDate can be withheld: read dateQuality. "
     ),
     "get_india_tribunal_matter": (
         "Everything held about one matter, identified by the pair (tribunal, "
-        "caseId) exactly as a list or search returned them: title, parties, "
+        "matterId) exactly as a list or search returned them: title, parties, "
         "bench, members, case number, decision date and its quality, document "
-        "availability and the order list where the forum has one. This is the "
+        "availability and the full order list (orders) where the forum keeps one. This is the "
         "authority on decisionDate, which can differ from a list row's: read "
         "dateQuality and dateBasis. A record of what a forum published, not a "
         "citator: it says nothing about whether the matter is still good law. "
-    ),
-    "list_india_tribunal_matter_orders": (
-        "The individual orders a forum recorded against one matter, newest "
-        "first. Only a few forums keep an order list (hasOrderList in "
-        "list_india_tribunal_forums says which); for the rest status is "
-        "not_applicable with an empty list, which is an answer, not an error. "
-        "Read status before orders: listed (the list, possibly empty), "
-        "not_applicable, or unjoinable (the key to find orders is missing, so "
-        "whether orders exist is unknown, never none). "
     ),
     # ------------------------------------------------------------------
     # US case law (court opinions), added 2026-11-21. Federal and state courts.
@@ -515,7 +434,7 @@ _US_ACT_ID = (
 )
 _IN_ACT_ID = (
     "India act identifier, e.g. `IND_central_20062` (the Bharatiya Nyaya Sanhita, "
-    "2023). Take it from search_acts, list_acts or resolve_india_citation. An act name or "
+    "2023). Take it from search_acts or resolve_india_citation. An act name or "
     "citation (`IPC`, `The Companies Act, 2013`) is not an id: it returns 404 with "
     "`suggestedRequest`, the call that finds the id."
 )
@@ -526,11 +445,8 @@ US_ACT_ID_TOOLS: tuple[str, ...] = (
     "get_us_statute_section_text",
 )
 IN_ACT_ID_TOOLS: tuple[str, ...] = (
-    "get_act_amendments",
     "get_act_section",
-    "get_act_section_body",
     "get_act_structure",
-    "get_act_versions",
     "india_act_cited_by",
     "india_act_definitions",
     "india_act_record",
@@ -541,41 +457,38 @@ PARAM_DESCRIPTIONS_BY_TOOL: dict[tuple[str, str], str] = {
     **{(tool, "act_id"): _US_ACT_ID for tool in US_ACT_ID_TOOLS},
     **{(tool, "act_id"): _IN_ACT_ID for tool in IN_ACT_ID_TOOLS},
     # --- India case law and tribunals: parameter text in tool names, not REST routes ---
-    **{
-        (tool, "version"): (
-            "A versionId from get_act_versions, to read this provision as it stood in that "
-            "stored version. Omit for the current text. The response carries a `version` "
-            "block whose dates are when the corpus sync observed the text, not legal "
-            "effective dates."
-        )
-        for tool in ("get_act_section", "get_act_section_body")
-    },
+    ("get_act_section", "version"): (
+        "A versionId from india_act_record with include=versions, to read this provision "
+        "as it stood in that stored version. Omit for the current text. The response "
+        "carries a `version` block whose dates are when the corpus sync observed the "
+        "text, not legal effective dates."
+    ),
     **{
         (tool, "court"): (
             "Restrict to one or more courts by courtId, repeated as `court=a&court=b`, at "
             "most 10. Take ids from list_india_courts. An unknown id is refused with a 422 "
             "and is not charged."
         )
-        for tool in ("list_india_cases", "search_india_cases", "get_india_similar_cases")
+        for tool in ("search_india_cases", "get_india_similar_cases")
     },
     **{
         (tool, "caseId"): (
-            "The judgment's corpus id, e.g. `2020_INSC_548`, as search_india_cases, "
-            "list_india_cases or resolve_india_case returns it."
+            "The judgment's corpus id, e.g. `2020_INSC_548`, as search_india_cases or "
+            "resolve_india_case returns it."
         )
-        for tool in ("get_india_case_body", "get_india_case_detail", "get_india_similar_cases")
+        for tool in ("get_india_case", "get_india_similar_cases")
     },
     **{
         (tool, "tribunal"): "The forum's `code`, from list_india_tribunal_forums."
-        for tool in ("get_india_tribunal_matter", "list_india_tribunal_matter_orders")
+        for tool in ("get_india_tribunal_matter",)
     },
     **{
-        (tool, "caseId"): (
+        (tool, "matterId"): (
             "The matter's id within its forum, exactly as a list or search returned it, "
             "prefix included. The prefix is never parsed to infer the forum: pass "
             "`tribunal` separately."
         )
-        for tool in ("get_india_tribunal_matter", "list_india_tribunal_matter_orders")
+        for tool in ("get_india_tribunal_matter",)
     },
     # `tribunal` became REQUIRED on search (and on list whenever caseNumber is sent) in the
     # 2026-11-27 audit: unscoped, both queries timed out or 503'd, so the backend refuses them
@@ -585,28 +498,22 @@ PARAM_DESCRIPTIONS_BY_TOOL: dict[tuple[str, str], str] = {
         "whenever caseNumber is sent: an unscoped case-number lookup is refused, free. An "
         "unknown code is refused and is not charged."
     ),
-    ("search_india_tribunal_matters", "tribunal"): (
-        "REQUIRED. The forum to search, by its `code` from list_india_tribunal_forums: a "
-        "search across every forum is refused, free. To cover several forums, search each. "
-        "An unknown code is refused and is not charged."
-    ),
     **{
         (tool, "year"): (
             "The decision year as stored. Some matters carry a year but no decisionDate "
             "(mostly APTEL and CAT), so a year filter can return rows with no date: read "
             "dateQuality on each matter."
         )
-        for tool in ("list_india_tribunal_matters", "search_india_tribunal_matters")
+        for tool in ("list_india_tribunal_matters",)
     },
     **{
         (tool, "bench"): (
             "The bench or seat, matched exactly as the forum spells it, usually a slug such "
             "as `nclt_ahmedabad` or `cat_cis_guwahati` (DRT and DRAT use `DRAT Allahabad`). "
-            "Copy the value from a matter's `bench`: there is no list of benches and a "
-            "composed name matches nothing. On NCLT the stored bench often names a different "
+            "Copy the value from a matter's `bench`: a composed name matches nothing. On NCLT the stored bench often names a different "
             "city from the one in caseNumber: check caseNumber before relying on it."
         )
-        for tool in ("list_india_tribunal_matters", "search_india_tribunal_matters")
+        for tool in ("list_india_tribunal_matters",)
     },
     **{
         (tool, "isJudgment"): (
@@ -614,16 +521,17 @@ PARAM_DESCRIPTIONS_BY_TOOL: dict[tuple[str, str], str] = {
             "`false` is a case listing with no document in some forums and an order sheet "
             "in others (see `files` in list_india_tribunal_forums)."
         )
-        for tool in ("list_india_tribunal_matters", "search_india_tribunal_matters")
+        for tool in ("list_india_tribunal_matters",)
     },
     ("list_india_tribunal_matters", "caseNumber"): (
         "The forum's own case number, matched exactly. Copy it from a matter rather than "
         "retyping: forums punctuate differently (`O.A./796/2024`, `C.P. (IB)/46/BEN/2019`, "
-        "`ITA 1073/DEL/2014`). Not a text search: use search_india_tribunal_matters for words."
+        "`ITA 1073/DEL/2014`). Not a text search: send words as q."
     ),
-    ("search_india_tribunal_matters", "q"): (
-        "The term to match against title, petitioner and respondent only. The corpus holds "
-        "no judgment text, so a miss does not show that a document is silent on it."
+    ("list_india_tribunal_matters", "q"): (
+        "Omit to browse. Words to find, all required, as whole words in any order; double "
+        "quotes require a phrase. What is searched depends on scope: with the default "
+        "(metadata) a miss does not show that a document is silent on the point."
     ),
     # US case law, added 2026-11-21. Only the parameters whose inherited text says too
     # little for a model to use them well; the rest keep the API's own short prose.
@@ -664,26 +572,61 @@ PARAM_DESCRIPTIONS_BY_TOOL: dict[tuple[str, str], str] = {
         "ranking preview, not the section: use `includeBody` or "
         "`get_us_statute_section_text` for the full text."
     ),
-    ("get_act_amendments", "type"): (
-        "Action classes are returned in nominal form, but filters accept "
-        "both nominal and stored verbal spellings. For example, "
-        "`substitution` and `substituted` are both accepted."
+    ("resolve_india_case", "court"): (
+        "The courtId the case number belongs to, from list_india_courts. Only with "
+        "caseNumber."
+    ),
+    ("search_acts", "cursor"): (
+        "The nextCursor of the previous page; omit for the first. Bound to the "
+        "query: change a filter and an old cursor is refused. A ranked search "
+        "reaches at most 100 results: narrow with filters to go deeper."
+    ),
+    ("search_acts", "query"): (
+        "Optional. With it, a ranked search over provisions (one row per provision). "
+        "Without it the call browses acts (one row per act) by the filters, ordered "
+        "by sort, at the browse price. Provision filters (provisionType, "
+        "sectionType, legalSubject, sectionNumber, isSubordinate, matchType, "
+        "excludeRepealed) are search-only."
+    ),
+    ("search_acts", "sectionNumber"): (
+        "Exact section number in the publisher's numbering, which is not an "
+        "integer: `498A` and `2-A` occur, and the suffix is part of the number. "
+        "get_act_structure lists an act's section numbers."
+    ),
+    ("search_acts", "sort"): (
+        "Browse only (no query): `year_desc` (default), `year_asc`, `title_asc`, "
+        "`title_desc`, or `relevance` with actTitle; `popular` is an old alias of "
+        "`year_desc`. Implausible years (before 1700) sort last. Refused with a query."
+    ),
+    ("search_acts", "yearFrom"): (
+        "Earliest enactment year, inclusive, on the publisher's own year field, "
+        "which is sometimes corrupt (a value below 1800 finds those rows). A "
+        "subordinate instrument is often filed under its parent Act's year."
+    ),
+    ("list_india_tribunal_matters", "judge"): (
+        "Matters whose judges list names this judge, whole words, any case "
+        "(`singh` matches `N N Singh`, not `Singhania`); quotes match a phrase. "
+        "Only CAT, DRT, TDSAT and some RERA matters record judges."
+    ),
+    ("list_india_tribunal_matters", "party"): (
+        "Matters whose petitioner or respondent holds these words, whole words, "
+        "in one party; quotes match a phrase (`\"Union of India\"`). IBBI records "
+        "no parties and some forums only the petitioner: use q for the title."
+    ),
+    ("list_india_tribunal_matters", "scope"): (
+        "With q: `metadata` (default, 2 credits) searches title, parties and case "
+        "number; `text` (3 credits) the parsed text of documents, with snippets and "
+        "page numbers; `all` (3 credits) both. Text coverage is partial: see "
+        "textCoverage on list_india_tribunal_forums."
+    ),
+    ("india_act_record", "amendmentsType"): (
+        "With include=amendments: keep one footnote class. Nominal and verbal "
+        "spellings are both accepted (`substitution`, `substituted`)."
     ),
     ("get_corresponding_provisions", "act_code"): (
         "`ipc` and `bns` return the same mapping, as do `crpc` and `bnss`. "
         "Case-insensitive. `iea` and `bsa` are accepted but return 404 "
         "until their mapping is available."
-    ),
-    ("get_pricing_in", "region"): (
-        "Optional. This tool prices only the India surface's endpoints, so "
-        "the only value it accepts is `IN`. Leave it out."
-    ),
-    ("list_acts", "department"): (
-        "Accepts both regulator slugs such as `sebi` and `rbi` and "
-        "free-text state department names such as `Law Department`. Values "
-        "are not limited to a fixed enum or a uniform slug format. "
-        "get_coverage with include filters lists the values with the most data "
-        "behind them."
     ),
     ("list_statute_divisions", "excludeRepealed"): (
         "Only sections with an affirmatively dead status, including "
@@ -713,10 +656,10 @@ PARAM_DESCRIPTIONS_BY_TOOL: dict[tuple[str, str], str] = {
     # deprecated and are not tools), and rewrote several descriptions past the
     # 260-character budget. Tool names, never routes: a model calls tools.
     ("get_act_section", "include"): (
-        "`history`, `references` or both, comma-separated. Adds "
-        "`section.history` (the first 100 recorded amendment events, with an "
-        "exact `total` and `hasMore`) and `section.references` (acts and "
-        "sections cited), at no extra charge. Not allowed with `version`."
+        "`body`, `history` and/or `references`, comma-separated. `body` adds the "
+        "provision's text (billed at the body price). `history` adds the first 100 "
+        "recorded amendment events, `references` the acts and sections cited, at no "
+        "extra charge."
     ),
     ("get_changes", "actId"): (
         "Only this act's change events, from an id returned as `actId` on a "
@@ -726,7 +669,7 @@ PARAM_DESCRIPTIONS_BY_TOOL: dict[tuple[str, str], str] = {
     ),
     ("get_coverage", "include"): (
         "`filters` adds `data.filters`: the category, state and department "
-        "values (with counts) that search_acts and list_acts accept, with "
+        "values (with counts) that search_acts accepts, with "
         "`truncated` naming any partial list. Comma-separated. Omit for the "
         "census alone."
     ),
@@ -744,13 +687,8 @@ PARAM_DESCRIPTIONS_BY_TOOL: dict[tuple[str, str], str] = {
             "under state `central`, so the union of the two, not a subset. "
             "Counts per jurisdiction: get_coverage."
         )
-        for tool in ("list_acts", "search_acts")
+        for tool in ("search_acts",)
     },
-    ("list_acts", "sort"): (
-        "`year_desc`, `year_asc`, `title_asc` or `title_desc`. `popular` is "
-        "deprecated and behaves as `year_desc`. Acts whose publisher year is "
-        "implausible (before 1700) sort last in either year order."
-    ),
     **{
         (tool, "asAtDate"): (
             "YYYY-MM-DD the conduct or document belongs to; it picks a side of "
@@ -871,7 +809,6 @@ PARAM_DESCRIPTIONS_BY_TOOL: dict[tuple[str, str], str] = {
         "`EXECUTIVE_ACTION` carry an agency."
     ),
     ("get_act_section", "section_number"): _IN_SECTION_NUMBER,
-    ("get_act_section_body", "section_number"): _IN_SECTION_NUMBER,
     ("search_us_statutes", "includeBody"): (
         "Return each hit's full text inline on `body`, instead of one "
         "`/section/{actId}/body` call per hit. Buys latency, not a discount: the "
@@ -1294,36 +1231,27 @@ TOOL_TITLES: dict[str, str] = {
     "search_in": "Search Indian Legislation",
     "fetch_in": "Fetch Indian Enactment",
     "search_acts": "Search Indian Acts",
-    "list_acts": "Browse Indian Acts",
-    "get_act_amendments": "Act Amendment History",
     "get_corresponding_provisions": "IPC/CrPC to BNS/BNSS Mapping",
     "get_coverage": "India Corpus Coverage",
-    "get_pricing_in": "India Credit Pricing",
     "get_india_credit_balance": "Credit Balance",
     "get_act_structure": "Act Table of Contents",
-    "get_act_section": "Act Section Metadata",
-    "get_act_section_body": "Act Section Text",
+    "get_act_section": "Act Section",
     "india_act_record": "Act Record and Status",
     "india_act_cited_by": "Acts Citing This One",
     "india_act_definitions": "Defined Terms in an Act",
     "india_act_subordinate": "Rules Made Under an Act",
     "resolve_india_citation": "Resolve Indian Citation",
     "resolve_india_citations_batch": "Resolve Indian Citations (Batch)",
-    "get_act_versions": "Act Version History",
     "get_changes": "Act Change Feed",
     "search_india_cases": "Search Indian Case Law",
-    "list_india_cases": "Browse Indian Judgments",
     "resolve_india_case": "Resolve Indian Case Citation",
     "resolve_india_cases_batch": "Resolve Indian Case Citations (Batch)",
-    "get_india_case_detail": "Judgment Record",
-    "get_india_case_body": "Judgment Text",
+    "get_india_case": "Judgment Record and Text",
     "get_india_similar_cases": "Similar Judgments",
     "list_india_courts": "Indian Courts",
     "list_india_tribunal_forums": "Tribunal Forums",
-    "list_india_tribunal_matters": "Browse Tribunal Matters",
-    "search_india_tribunal_matters": "Search Tribunal Matters",
+    "list_india_tribunal_matters": "Browse and Search Tribunal Matters",
     "get_india_tribunal_matter": "Tribunal Matter Record",
-    "list_india_tribunal_matter_orders": "Tribunal Matter Orders",
     # --- India: regulatory publications (regulatory.py) ----------------------
     # Titled here like the aliases, DESCRIBED in regulatory.py, because these
     # five are declared rather than derived from an OpenAPI document and
@@ -1331,7 +1259,6 @@ TOOL_TITLES: dict[str, str] = {
     # document produces.
     "search_regulatory_documents": "Search Indian Regulatory Documents",
     "get_regulatory_document": "Regulatory Document",
-    "get_regulatory_document_file": "Regulatory Document File",
     "list_regulatory_changes": "Regulatory Change Feed",
     "get_regulatory_coverage": "Regulatory Coverage",
 }

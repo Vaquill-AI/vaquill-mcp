@@ -85,9 +85,15 @@ _UPSTREAM: dict[str, dict] = {
     "/api/v1/us/statutes/coverage": {
         "corpora": [{"corpusType": "STATE", "jurisdictions": 2, "sections": 1000}]
     },
-    "/api/v1/in/acts/filters": {
-        "categories": [{"value": "criminal", "count": 3}],
-        "states": [{"value": "Kerala", "count": 2}],
+    # `?include=filters` on coverage, in the flat envelope: the resource serves
+    # only `filters`, the payload of the removed `/acts/filters`.
+    "/api/v1/in/acts/coverage": {
+        "totalSections": 5,
+        "filters": {
+            "categories": [{"value": "criminal", "count": 3}],
+            "states": [{"value": "Kerala", "count": 2}],
+        },
+        "creditsConsumed": 0,
     },
     "/api/v1/api-credits/pricing": {
         "costs": [{"endpoint": "/us/statutes/search", "operation": "Search", "credits": 2}],

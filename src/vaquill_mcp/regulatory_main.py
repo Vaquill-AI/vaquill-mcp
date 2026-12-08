@@ -100,6 +100,10 @@ def main() -> None:
     # before it serves", so each entry point must be able to fail that test on
     # its own. A shared `main` would make one test stand for every origin.
     install_key_redaction()
+    # A no-op unless SENTRY_DSN is set. After the redaction, as in remote_main.
+    from vaquill_mcp.observability import init_sentry
+
+    init_sentry("regulatory")
 
     import uvicorn
 

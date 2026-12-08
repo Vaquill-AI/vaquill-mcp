@@ -311,8 +311,10 @@ class TestRouteExclusion:
         """TOOL maps come first and are exactly the allow-list; every later map excludes."""
         from fastmcp.server.providers.openapi import MCPType
 
+        from vaquill_mcp.server import IN_TOOL_ROUTES
+
         tools = [m for m in _ROUTE_MAPS if m.mcp_type == MCPType.TOOL]
-        assert len(tools) == len(US_TOOL_ROUTES)
+        assert len(tools) == len(US_TOOL_ROUTES) + len(IN_TOOL_ROUTES)
         assert _ROUTE_MAPS[: len(tools)] == tools
         for route_map in _ROUTE_MAPS[len(tools) :]:
             assert route_map.mcp_type == MCPType.EXCLUDE
@@ -356,30 +358,26 @@ class TestRouteExclusion:
         ):
             assert is_excluded_route(method, path), (method, path)
 
-    def test_only_the_deliberate_india_routes_are_excluded(self) -> None:
-        """Translation and regulatory publications are not on the India origin, and the
-        three file routes return application/pdf through a JSON-only tool path. Nothing
-        else in the India document may be dropped, which is what this used to assert
-        for the whole document before those exclusions existed."""
+    def test_india_published_routes_are_exactly_the_allow_list(self) -> None:
+        """Both directions against the real India document (0.9.0): every allow-listed
+        route exists and is published, and nothing else is. Translation, regulatory
+        publications, file routes (PDF bodies through a JSON-only tool path), pricing
+        and bench lookups all fall to the India catch-all."""
+        from vaquill_mcp.server import IN_TOOL_ROUTES
+
         routes = self._routes("IN")
-        assert routes
-        excluded = {r for r in routes if is_excluded_route(*r)}
-        deliberate = {
-            r
-            for r in routes
-            if r[1].startswith(("/api/v1/in/translation", "/api/v1/in/reg"))
-            or r[1].endswith("/file")
-        }
-        assert excluded == deliberate, sorted(excluded ^ deliberate)
+        allowed = set(IN_TOOL_ROUTES)
+        assert allowed <= routes, (
+            f"allow-listed routes missing from the document: {sorted(allowed - routes)}"
+        )
+        published = {r for r in routes if not is_excluded_route(*r)}
+        assert published == allowed, sorted(published ^ allowed)
+        assert len(set(IN_TOOL_ROUTES.values())) == len(IN_TOOL_ROUTES)
+        excluded = routes - published
         # Anti-vacuous: the live document is what makes these non-empty.
-        files = {p for _, p in excluded if p.endswith("/file") and "/in/reg/" not in p}
-        assert files == {
-            "/api/v1/in/cases/{caseId}/file",
-            "/api/v1/in/tribunals/matters/{tribunal}/{caseId}/file",
-            "/api/v1/in/tribunals/matters/{tribunal}/{caseId}/orders/{index}/file",
-        }, sorted(files)
         assert any(p.startswith("/api/v1/in/translation") for _, p in excluded)
         assert any(p.startswith("/api/v1/in/reg") for _, p in excluded)
+        assert any(p.endswith("/file") for _, p in excluded)
 
     def test_the_india_file_routes_are_not_tools_and_their_neighbours_are(self) -> None:
         """A PDF body through fastmcp's OpenAPITool raises UnicodeDecodeError, which its
@@ -391,7 +389,7 @@ class TestRouteExclusion:
             "get_india_tribunal_order_file",
         ):
             assert gone not in names, gone
-        for kept in ("get_india_case_body", "get_india_case_detail", "list_india_tribunal_matter_orders"):
+        for kept in ("get_india_case", "get_india_tribunal_matter"):
             assert kept in names, kept
 
 

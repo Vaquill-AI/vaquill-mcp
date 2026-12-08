@@ -104,7 +104,7 @@ def test_the_snapshot_is_not_empty() -> None:
     # hunted down by hand when the two account tools landed, which is the
     # fourth place that literal was hiding. The floor keeps the derivation
     # from passing on an emptied table.
-    assert len(golden["toolOrder"]) == len(TOOL_NAMES) >= 7
+    assert len(golden["toolOrder"]) == len(TOOL_NAMES) >= 5
     assert golden["server"]["instructions"]
     assert golden["server"]["info"]["name"] == "Vaquill Indian Regulatory"
     assert golden["health"]["body"]["corpus"] == "regulatory"

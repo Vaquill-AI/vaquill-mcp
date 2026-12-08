@@ -78,8 +78,6 @@ import httpx2
 from fastmcp import FastMCP
 from fastmcp.exceptions import ToolError
 from fastmcp.server.middleware import Middleware
-from fastmcp.utilities.types import File
-from mcp.types import EmbeddedResource
 from pydantic import Field
 
 from vaquill_mcp import ops_alerts
@@ -100,7 +98,6 @@ _PREFIX = "/api/v1/in/reg"
 TOOL_NAMES: tuple[str, ...] = (
     "search_regulatory_documents",
     "get_regulatory_document",
-    "get_regulatory_document_file",
     "list_regulatory_changes",
     "get_regulatory_coverage",
     # The two account tools, added 2026-11-26. This server charges credits on
@@ -117,7 +114,6 @@ TOOL_NAMES: tuple[str, ...] = (
     # one number is the drift that `search_` versus `list_regulatory_documents`
     # just cost us. A model moving between the two servers sees one name.
     "get_india_credit_balance",
-    "get_pricing_in",
 )
 
 #: Where each tool goes, with `{id}` left in for the two per-document routes.
@@ -126,14 +122,12 @@ TOOL_NAMES: tuple[str, ...] = (
 #: the drift `_pricing_endpoint_for_route` exists to end for the derived tools.
 TOOL_ROUTES: dict[str, str] = {
     "search_regulatory_documents": f"{_PREFIX}/documents",
-    "get_regulatory_document": f"{_PREFIX}/documents/{{id}}/detail",
-    "get_regulatory_document_file": f"{_PREFIX}/documents/{{id}}/file",
+    "get_regulatory_document": f"{_PREFIX}/documents/{{id}}",
     "list_regulatory_changes": f"{_PREFIX}/changes",
     "get_regulatory_coverage": f"{_PREFIX}/sources",
-    # NOT under `_PREFIX`: these two are account-level, not regulatory, and
-    # they are the same India routes the legislation server reads.
+    # NOT under `_PREFIX`: account-level, not regulatory, and the same India
+    # route the legislation server reads.
     "get_india_credit_balance": "/api/v1/in/credits/balance",
-    "get_pricing_in": "/api/v1/in/api-credits/pricing",
 }
 
 #: The only permission the five CORPUS tools need (the two account tools need
@@ -144,7 +138,6 @@ SCOPE = "reg:read"
 #: The file route returns archived bytes, which this server base64-encodes into
 #: a single MCP message. 10 MiB is a safety rail on that message, not a product
 #: statement about the corpus. A larger file is refused with text, never cut.
-FILE_MAX_BYTES = 10 * 1024 * 1024
 
 #: What `get_regulatory_document` asks for when `include` has body and the model
 #: gave no `bodyMaxChars`. The upstream default is no limit, and the longest
@@ -173,7 +166,7 @@ DESCRIPTIONS: dict[str, str] = {
         "also matches reference numbers. Every sort pages: pass nextCursor back "
         "while hasMore is true. total null means not measured; 0 means none; "
         "totalIsExact false means total is a floor. Cite sourceUrl, carry "
-        "sourceCredit. A future publishedAt (cause lists) is genuine."
+        "sourceCredit. A future publishedDate (cause lists) is genuine."
     ),
     "get_regulatory_document": (
         "One regulatory document by id, from a search or change result; never "
@@ -184,19 +177,12 @@ DESCRIPTIONS: dict[str, str] = {
         "bodyNextOffset is not null, call again with it as bodyOffset. versionId, "
         "from versions, reads an older body. Check fileAvailability before the file."
     ),
-    "get_regulatory_document_file": (
-        "The archived original of one document, returned as a file, not text; "
-        "for text use get_regulatory_document with include body. Check "
-        "fileAvailability first. content_not_archived means we never held the "
-        "bytes: do not retry. archive_unavailable means our archive failed: "
-        "retry later. Neither means the regulator did not publish it."
-    ),
     "list_regulatory_changes": (
         "What is new, changed or retracted. Ordered by our capture, not "
-        "publishedAt, so an older document can appear after a newer one: do not "
+        "publishedDate, so an older document can appear after a newer one: do not "
         "re-sort. To follow the feed, call once with since and direction "
         "forward, then send the cursor of the last item you handled with "
-        "direction forward. Empty items means keep your cursor; nextCursor is "
+        "direction forward. Empty results means keep your cursor; nextCursor is "
         "null at the newest change. Store the cursor outside the conversation. "
         "Without direction the feed reads backwards into history. Never combine "
         "since with cursor."
@@ -215,17 +201,6 @@ DESCRIPTIONS: dict[str, str] = {
     # what it has to say here, and ONE string means the two servers cannot
     # start describing the same number differently.
     "get_india_credit_balance": TOOL_DESCRIPTIONS["get_india_credit_balance"].strip(),
-    # Pricing is NOT taken from the shared table, which calls the endpoint
-    # "the India legislation API". From this server that would be wrong in the
-    # one way that costs money: the response prices the whole India surface,
-    # these regulatory routes included, and a caller told otherwise would go
-    # looking for a second pricing endpoint that does not exist.
-    "get_pricing_in": (
-        "Credit-to-price conversion and per-endpoint costs for the India API, "
-        "billed in US dollars. Covers these regulatory endpoints and the "
-        "legislation ones in a single response. Use when estimating a workflow "
-        "or comparing endpoint charges. No authentication is required."
-    ),
 }
 
 _PUBLISHER = (
@@ -283,8 +258,6 @@ class RegulatoryToolError(ToolError):
 
 _REQUEST_ID_RE = re.compile(r"^[A-Za-z0-9_.-]{1,64}$")
 _CONTROL_RE = re.compile(r"[\x00-\x1f\x7f]")
-_FILENAME_RE = re.compile(r'filename\*?=(?:UTF-8\'\')?"?([^";]+)"?', re.IGNORECASE)
-_UNSAFE_NAME_RE = re.compile(r"[^A-Za-z0-9._-]")
 
 #: Text that must never reach a model, whatever the upstream put in a message.
 _LEAK_MARKERS = (
@@ -368,6 +341,15 @@ def _envelope(body: bytes) -> tuple[str | None, object]:
         return None, None
     if not isinstance(parsed, dict):
         return None, None
+    # RFC 9457 problem+json, the one error shape since the India envelope
+    # change: `code` at the top, `detail` a string, `errors` on a 422.
+    top_code = parsed.get("code")
+    if isinstance(top_code, str) or isinstance(parsed.get("detail"), str):
+        errors = parsed.get("errors")
+        message: object = parsed.get("detail")
+        if isinstance(errors, list) and errors:
+            message = _validation_message(errors) or message
+        return (top_code.lower() if isinstance(top_code, str) else None), message
     node: object = parsed.get("error")
     if not isinstance(node, dict):
         detail = parsed.get("detail")
@@ -409,7 +391,6 @@ def classify_failure(
     """
     status = response.status_code
     code, message = _envelope(body)
-    is_file = tool == "get_regulatory_document_file"
     retry = _retry_after(response)
     ref = _request_id(response, body)
     incident = f" Incident reference: {ref}." if ref else ""
@@ -429,16 +410,6 @@ def classify_failure(
             status=status,
         )
     if status == 404:
-        if is_file and code == "content_not_archived":
-            return RegulatoryToolError(
-                "content_not_archived",
-                "We hold no archived file for this document: it may come from a "
-                "metadata-only source, or the id may not exist. Do not retry. "
-                "Check fileAvailability from get_regulatory_document, or use "
-                "include body there for the text. This does not mean the "
-                "regulator did not publish it.",
-                status=404,
-            )
         return RegulatoryToolError(
             "not_found",
             "No document with that id. Use an id from search_regulatory_documents "
@@ -473,23 +444,13 @@ def classify_failure(
             status=status,
             retryable=True,
         )
-    if status == 502 and is_file and code == "archive_unavailable":
-        # NOT content_not_archived. Our archive failed; the document exists.
-        return RegulatoryToolError(
-            "archive_unavailable",
-            "Our archive could not return this file just now. Retry in a little "
-            "while. This does not mean the document is missing or was never "
-            "published.",
-            status=502,
-            retryable=True,
-        )
     if status == 502 and code == "upstream_response_too_large":
         # The same document is too large on every attempt, so a retry only
         # spends another credit.
         return RegulatoryToolError(
             "response_too_large",
-            "This response is larger than the service relays. Do not retry. For a "
-            "file, cite the document's sourceUrl and carry its sourceCredit instead.",
+            "This response is larger than the service relays. Do not retry. Cite the "
+            "document's sourceUrl and carry its sourceCredit instead.",
             status=502,
         )
     if status == 502:
@@ -651,13 +612,6 @@ async def _get_json(
     return parsed
 
 
-def _file_name(response: httpx2.Response, doc_id: int) -> str:
-    match = _FILENAME_RE.search(response.headers.get("content-disposition", ""))
-    raw = match.group(1) if match else ""
-    name = _UNSAFE_NAME_RE.sub("_", raw.rsplit("/", 1)[-1]).strip("._")[:120]
-    return name or f"regulatory-document-{doc_id}"
-
-
 # ---------------------------------------------------------------------------
 # Coverage summary
 # ---------------------------------------------------------------------------
@@ -684,7 +638,9 @@ def summarise_coverage(body: dict[str, Any]) -> dict[str, Any]:
     body without a `sources` list is returned as it came: there is nothing to
     summarise, and inventing an empty summary would read as an empty corpus.
     """
-    sources = body.get("sources")
+    # `results` in the flat India envelope; `sources` before it.
+    list_key = "results" if isinstance(body.get("results"), list) else "sources"
+    sources = body.get(list_key)
     if not isinstance(sources, list):
         return body
     rows: dict[str, dict[str, Any]] = {}
@@ -719,7 +675,7 @@ def summarise_coverage(body: dict[str, Any]) -> dict[str, Any]:
             row["latestSourceCheckedAt"] is None or checked > row["latestSourceCheckedAt"]
         ):
             row["latestSourceCheckedAt"] = checked
-    summary = {k: v for k, v in body.items() if k != "sources"}
+    summary = {k: v for k, v in body.items() if k != list_key}
     summary["publishers"] = list(rows.values())
     summary["hint"] = _COVERAGE_HINT
     return summary
@@ -969,30 +925,6 @@ def register_regulatory_tools(
         )
 
     @mcp.tool(
-        name="get_regulatory_document_file",
-        title=TOOL_TITLES["get_regulatory_document_file"],
-        description=_described("get_regulatory_document_file", costs),
-        annotations=_annotations("get_regulatory_document_file"),
-    )
-    async def get_regulatory_document_file(
-        id: Annotated[  # noqa: A002 - the wire name
-            int,
-            Field(ge=1, description="Document id from a search or change result."),
-        ],
-    ) -> EmbeddedResource:
-        response, body = await _get(
-            client,
-            "get_regulatory_document_file",
-            TOOL_ROUTES["get_regulatory_document_file"].format(id=int(id)),
-            [],
-            max_bytes=FILE_MAX_BYTES,
-        )
-        mime = response.headers.get("content-type", "").split(";", 1)[0].strip()
-        return File(data=body, name=_file_name(response, int(id))).to_resource_content(
-            mime_type=mime or "application/octet-stream"
-        )
-
-    @mcp.tool(
         name="list_regulatory_changes",
         title=TOOL_TITLES["list_regulatory_changes"],
         description=_described("list_regulatory_changes", costs),
@@ -1117,20 +1049,6 @@ def register_regulatory_tools(
             [],
         )
 
-    @mcp.tool(
-        name="get_pricing_in",
-        title=TOOL_TITLES["get_pricing_in"],
-        description=_described("get_pricing_in", costs),
-        annotations=_annotations("get_pricing_in"),
-    )
-    async def get_pricing_in() -> dict[str, Any]:
-        return await _get_json(
-            client,
-            "get_pricing_in",
-            TOOL_ROUTES["get_pricing_in"],
-            [],
-        )
-
     # Flatten every tool on the way out, in ONE place, so a sixth tool is
     # covered the day it is added. It runs as middleware rather than inline
     # here because the registered Tool is only reachable through an async
@@ -1151,8 +1069,8 @@ def regulatory_costs(entries: list[dict]) -> dict[str, str]:
 
     The same derivation the OpenAPI-built tools use: the pricing endpoint is the
     route with the version prefix and every path parameter removed, so
-    `/api/v1/in/reg/documents/{id}/detail` is priced as
-    `/in/reg/documents/detail`. A tool whose route has no row is OMITTED rather
+    `/api/v1/in/reg/documents/{id}` is priced as `/in/reg/documents`, the
+    same row as search (one price for both, per the matrix). A tool whose route has no row is OMITTED rather
     than priced wrongly, and `fetch_regulatory_costs` says so out loud.
     """
     from vaquill_mcp.server import _format_cost, _pricing_endpoint_for_route
@@ -1186,13 +1104,7 @@ def fetch_regulatory_costs(base_url: str) -> dict[str, str]:
     from vaquill_mcp.server import _fetch_public_costs
 
     costs = regulatory_costs(_fetch_public_costs(base_url, "IN"))
-    # `get_pricing_in` is excluded from the unpriced warning rather than given a
-    # price: the matrix HAS no row for the pricing endpoint itself, by design,
-    # and the India server's copy of this tool carries no cost line either
-    # (its description already states "No authentication is required"). Warning
-    # about it every boot would be noise, and a check whose output is the same
-    # whether or not anything is wrong cannot find the thing it was written for.
-    unpriced = [t for t in TOOL_NAMES if t not in costs and t != "get_pricing_in"]
+    unpriced = [t for t in TOOL_NAMES if t not in costs]
     if unpriced:
         logger.warning(
             "No price in the pricing matrix for: %s. Their descriptions carry no "
@@ -1284,5 +1196,5 @@ def create_regulatory_server(
     )
     register_regulatory_tools(mcp, client, costs)
     mcp.add_middleware(DeterministicToolOrder())
-    mcp.add_middleware(ops_alerts.FailureAlerts())
+    mcp.add_middleware(ops_alerts.FailureAlerts(catalogue="REG"))
     return mcp

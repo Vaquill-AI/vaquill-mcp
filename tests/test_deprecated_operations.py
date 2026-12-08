@@ -91,7 +91,7 @@ def test_helpers_skip_deprecated_operations_on_the_raw_document() -> None:
     names = published_tool_names(_SPEC)
     assert "get_act_status" not in names
     assert "post_acts_coverage" not in names
-    assert {"get_act_record", "get_acts_coverage", "odd"} <= names
+    assert {"india_act_record", "get_coverage", "odd"} <= names
     assert published_tool_names(_SPEC) == published_tool_names(
         without_deprecated_operations(_SPEC)
     )
@@ -107,7 +107,7 @@ def test_a_deprecated_route_gets_no_cost_line() -> None:
         ],
     )
     assert "get_act_status" not in costs
-    assert "get_act_record" in costs
+    assert "india_act_record" in costs
 
 
 async def test_server_does_not_publish_a_deprecated_operation(
@@ -128,4 +128,4 @@ async def test_server_does_not_publish_a_deprecated_operation(
 
     assert "get_act_status" not in tools
     assert "post_acts_coverage" not in tools
-    assert {"get_act_record", "get_acts_coverage"} <= tools
+    assert {"india_act_record", "get_coverage"} <= tools

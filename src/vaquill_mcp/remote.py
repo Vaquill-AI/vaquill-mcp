@@ -529,7 +529,7 @@ def create_remote_server(
     # Both mirror the stdio server deliberately, for the same reason the
     # provider config does: the hosted and stdio catalogues must not diverge.
     server.add_middleware(DeterministicToolOrder())
-    server.add_middleware(ops_alerts.FailureAlerts())
+    server.add_middleware(ops_alerts.FailureAlerts(catalogue=jurisdiction))
     server.add_middleware(CaseLawErrorGuidance())
     server.add_middleware(StaleNotice())
     # Registered LAST so it is the innermost layer: it rebuilds the result from its

@@ -31,15 +31,6 @@
       "category",
       "treatment"
     ],
-    "india_act_cited_by": [
-      "limit"
-    ],
-    "india_act_definitions": [
-      "limit"
-    ],
-    "india_act_subordinate": [
-      "limit"
-    ],
     "resolve_case_citations": [
       "includeStatus"
     ]
@@ -259,6 +250,204 @@
     },
     {
       "mcpTags": [],
+      "mcpType": "TOOL",
+      "methods": [
+        "POST"
+      ],
+      "pattern": "^/api/v1/in/acts/search$",
+      "tags": []
+    },
+    {
+      "mcpTags": [],
+      "mcpType": "TOOL",
+      "methods": [
+        "GET"
+      ],
+      "pattern": "^/api/v1/in/acts/coverage$",
+      "tags": []
+    },
+    {
+      "mcpTags": [],
+      "mcpType": "TOOL",
+      "methods": [
+        "GET"
+      ],
+      "pattern": "^/api/v1/in/acts/resolve$",
+      "tags": []
+    },
+    {
+      "mcpTags": [],
+      "mcpType": "TOOL",
+      "methods": [
+        "POST"
+      ],
+      "pattern": "^/api/v1/in/acts/resolve$",
+      "tags": []
+    },
+    {
+      "mcpTags": [],
+      "mcpType": "TOOL",
+      "methods": [
+        "GET"
+      ],
+      "pattern": "^/api/v1/in/acts/[^/]+$",
+      "tags": []
+    },
+    {
+      "mcpTags": [],
+      "mcpType": "TOOL",
+      "methods": [
+        "GET"
+      ],
+      "pattern": "^/api/v1/in/acts/[^/]+/sections/[^/]+$",
+      "tags": []
+    },
+    {
+      "mcpTags": [],
+      "mcpType": "TOOL",
+      "methods": [
+        "GET"
+      ],
+      "pattern": "^/api/v1/in/acts/[^/]+/structure$",
+      "tags": []
+    },
+    {
+      "mcpTags": [],
+      "mcpType": "TOOL",
+      "methods": [
+        "GET"
+      ],
+      "pattern": "^/api/v1/in/acts/[^/]+/definitions$",
+      "tags": []
+    },
+    {
+      "mcpTags": [],
+      "mcpType": "TOOL",
+      "methods": [
+        "GET"
+      ],
+      "pattern": "^/api/v1/in/acts/[^/]+/cited\\-by$",
+      "tags": []
+    },
+    {
+      "mcpTags": [],
+      "mcpType": "TOOL",
+      "methods": [
+        "GET"
+      ],
+      "pattern": "^/api/v1/in/acts/[^/]+/subordinate$",
+      "tags": []
+    },
+    {
+      "mcpTags": [],
+      "mcpType": "TOOL",
+      "methods": [
+        "GET"
+      ],
+      "pattern": "^/api/v1/in/acts/corresponding\\-provisions/[^/]+$",
+      "tags": []
+    },
+    {
+      "mcpTags": [],
+      "mcpType": "TOOL",
+      "methods": [
+        "GET"
+      ],
+      "pattern": "^/api/v1/in/changes$",
+      "tags": []
+    },
+    {
+      "mcpTags": [],
+      "mcpType": "TOOL",
+      "methods": [
+        "GET"
+      ],
+      "pattern": "^/api/v1/in/cases/search$",
+      "tags": []
+    },
+    {
+      "mcpTags": [],
+      "mcpType": "TOOL",
+      "methods": [
+        "GET"
+      ],
+      "pattern": "^/api/v1/in/cases/[^/]+$",
+      "tags": []
+    },
+    {
+      "mcpTags": [],
+      "mcpType": "TOOL",
+      "methods": [
+        "GET"
+      ],
+      "pattern": "^/api/v1/in/cases/[^/]+/similar$",
+      "tags": []
+    },
+    {
+      "mcpTags": [],
+      "mcpType": "TOOL",
+      "methods": [
+        "GET"
+      ],
+      "pattern": "^/api/v1/in/cases/resolve$",
+      "tags": []
+    },
+    {
+      "mcpTags": [],
+      "mcpType": "TOOL",
+      "methods": [
+        "POST"
+      ],
+      "pattern": "^/api/v1/in/cases/resolve$",
+      "tags": []
+    },
+    {
+      "mcpTags": [],
+      "mcpType": "TOOL",
+      "methods": [
+        "GET"
+      ],
+      "pattern": "^/api/v1/in/courts$",
+      "tags": []
+    },
+    {
+      "mcpTags": [],
+      "mcpType": "TOOL",
+      "methods": [
+        "GET"
+      ],
+      "pattern": "^/api/v1/in/tribunals/forums$",
+      "tags": []
+    },
+    {
+      "mcpTags": [],
+      "mcpType": "TOOL",
+      "methods": [
+        "GET"
+      ],
+      "pattern": "^/api/v1/in/tribunals/matters$",
+      "tags": []
+    },
+    {
+      "mcpTags": [],
+      "mcpType": "TOOL",
+      "methods": [
+        "GET"
+      ],
+      "pattern": "^/api/v1/in/tribunals/matters/[^/]+/[^/]+$",
+      "tags": []
+    },
+    {
+      "mcpTags": [],
+      "mcpType": "TOOL",
+      "methods": [
+        "GET"
+      ],
+      "pattern": "^/api/v1/in/credits/balance$",
+      "tags": []
+    },
+    {
+      "mcpTags": [],
       "mcpType": "EXCLUDE",
       "methods": "*",
       "pattern": "^/api/v1/(?!in/)",
@@ -268,28 +457,7 @@
       "mcpTags": [],
       "mcpType": "EXCLUDE",
       "methods": "*",
-      "pattern": ".*/ask/stream$",
-      "tags": []
-    },
-    {
-      "mcpTags": [],
-      "mcpType": "EXCLUDE",
-      "methods": "*",
-      "pattern": "^/api/v1/in/translation(?:/.*)?$",
-      "tags": []
-    },
-    {
-      "mcpTags": [],
-      "mcpType": "EXCLUDE",
-      "methods": "*",
-      "pattern": "^/api/v1/in/(?:cases/[^/]+/file|tribunals/matters/[^/]+/[^/]+/file|tribunals/matters/[^/]+/[^/]+/orders/[^/]+/file)$",
-      "tags": []
-    },
-    {
-      "mcpTags": [],
-      "mcpType": "EXCLUDE",
-      "methods": "*",
-      "pattern": "^/api/v1/in/reg(?:/.*)?$",
+      "pattern": "^/api/v1/in/",
       "tags": []
     }
   ],

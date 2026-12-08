@@ -472,6 +472,10 @@ def main() -> None:
     # also holds the httpx2/httpcore2 loggers at WARNING (their INFO line is the
     # full upstream URL, `?q=` included).
     install_key_redaction()
+    # A no-op unless SENTRY_DSN is set. After the redaction, as in remote_main.
+    from vaquill_mcp.observability import init_sentry
+
+    init_sentry("origin")
 
     import uvicorn
 

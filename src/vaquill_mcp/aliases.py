@@ -252,7 +252,7 @@ def _register_in(mcp: FastMCP, client: httpx2.AsyncClient, base_url: str) -> Non
     """`search` / `fetch` over Indian legislation."""
 
     def _canonical_url(act_id: str) -> str:
-        return f"{base_url.rstrip('/')}/api/v1/in/acts/{act_id}/text"
+        return f"{base_url.rstrip('/')}/api/v1/in/acts/{act_id}"
 
     @mcp.tool(
         name="search",
@@ -278,9 +278,14 @@ def _register_in(mcp: FastMCP, client: httpx2.AsyncClient, base_url: str) -> Non
         """Search Indian legislation down to the individual section."""
         response = await client.post("/api/v1/in/acts/search", json={"query": query})
         response.raise_for_status()
-        data = response.json().get("data") or {}
+        body = response.json()
+        # The flat envelope (`results` at the top) since 0.9.0; the older
+        # `{data: {results}}` shape is still read so a deploy in either order works.
+        hits = body.get("results")
+        if hits is None:
+            hits = (body.get("data") or {}).get("results")
         results = []
-        for hit in data.get("results") or []:
+        for hit in hits or []:
             act_id = hit.get("actId")
             if not act_id:
                 continue
@@ -331,9 +336,13 @@ def _register_in(mcp: FastMCP, client: httpx2.AsyncClient, base_url: str) -> Non
                 "`search` result."
             )
 
-        response = await client.get(f"/api/v1/in/acts/{act_id}/text")
+        # `/acts/{id}/text` was removed (410): the act record carries the links.
+        response = await client.get(f"/api/v1/in/acts/{act_id}")
         response.raise_for_status()
-        act = response.json()
+        body = response.json()
+        act = body.get("act") or body
+        links = act.get("links") or {}
+        counts = act.get("counts") or {}
         title = _first_url(act.get("title")) or act_id
         return {
             "id": act_id,
@@ -344,17 +353,23 @@ def _register_in(mcp: FastMCP, client: httpx2.AsyncClient, base_url: str) -> Non
                 f"{title}. Full text is published at the source links in "
                 "`metadata`; this corpus serves enactments by reference."
             ),
-            "url": _first_url(act.get("htmlUrl"), act.get("textUrl"), act.get("pdfUrl"))
+            "url": _first_url(
+                links.get("htmlUrl"),
+                links.get("sourceUrl"),
+                links.get("textUrl"),
+                links.get("pdfUrl"),
+            )
             or _canonical_url(act_id),
             "metadata": {
                 key: str(value)
                 for key, value in (
                     ("category", act.get("category")),
                     ("year", act.get("year")),
-                    ("chunksCount", act.get("chunksCount")),
-                    ("pdfUrl", act.get("pdfUrl")),
-                    ("textUrl", act.get("textUrl")),
-                    ("htmlUrl", act.get("htmlUrl")),
+                    ("sectionCount", counts.get("sectionCount")),
+                    ("pdfUrl", links.get("pdfUrl")),
+                    ("textUrl", links.get("textUrl")),
+                    ("htmlUrl", links.get("htmlUrl")),
+                    ("sourceUrl", links.get("sourceUrl")),
                 )
                 if value
             },

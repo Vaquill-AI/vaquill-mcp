@@ -192,7 +192,9 @@ async def test_the_hosted_us_app_publishes_no_alert_tools(_live_india: None) -> 
     # (act status, act text, act filters, section history, section references: dropped by
     # `without_deprecated_operations`), plus `india_act_record`, the one route that replaced the
     # first two, with the other three folded into `get_act_section` and `get_coverage` params.
-    assert len(india) == 33, sorted(india)
+    # 24 since 0.9.0 (2026-12-08): India is an allow-list too, 22 routes in
+    # `server.IN_TOOL_ROUTES` plus `search` and `fetch`.
+    assert len(india) == 24, sorted(india)
 
 
 async def test_every_mounted_app_sorts_and_annotates(_live_india: None) -> None:

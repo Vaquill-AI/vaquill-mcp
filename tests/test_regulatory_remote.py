@@ -57,16 +57,13 @@ _BASE = "https://api.vaquill.ai"
 _ORIGIN = "https://reg-mcp.vaquill.ai"
 _PRICES = [
     {"endpoint": "/in/reg/documents", "operation": "Reg Search", "credits": 1},
-    {"endpoint": "/in/reg/documents/detail", "operation": "Reg Detail", "credits": 1},
     {"endpoint": "/in/reg/documents/file", "operation": "Reg File", "credits": 1},
     {"endpoint": "/in/reg/changes", "operation": "Reg Changes", "credits": 1},
     {"endpoint": "/in/reg/sources", "operation": "Reg Sources", "credits": 0},
     # The account routes, which are NOT under `/in/reg`. The balance HAS a row
     # upstream (verified against the live matrix 2026-11-26, where it prices as
-    # "Free."), so it is here. The pricing endpoint has NONE upstream and is
-    # deliberately absent here too: `fetch_regulatory_costs` exempts that one
-    # tool from its unpriced warning, and a row invented here would hide the
-    # fact that the exemption is load-bearing.
+    # "Free."), so it is here. `/in/reg/documents` prices both search and the
+    # one-document route `/documents/{id}` (one row, same price, since 0.9.0).
     {"endpoint": "/in/credits/balance", "operation": "Credit Balance", "credits": 0},
 ]
 
@@ -270,7 +267,7 @@ def test_every_tool_has_a_route_and_the_table_is_exactly_the_catalogue() -> None
     # One route each, no two tools sharing one, counted from the table so the
     # next tool cannot leave a stale literal behind. The floor is what stops an
     # emptied table from satisfying both lines.
-    assert len(set(TOOL_ROUTES.values())) == len(TOOL_NAMES) >= 7
+    assert len(set(TOOL_ROUTES.values())) == len(TOOL_NAMES) >= 5
 
 
 def test_each_route_is_priced_by_its_derived_endpoint() -> None:
@@ -280,15 +277,10 @@ def test_each_route_is_priced_by_its_derived_endpoint() -> None:
     assert costs == {
         "search_regulatory_documents": "Cost: 1 credit.",
         "get_regulatory_document": "Cost: 1 credit.",
-        "get_regulatory_document_file": "Cost: 1 credit.",
         "list_regulatory_changes": "Cost: 1 credit.",
         "get_regulatory_coverage": "Free.",
         "get_india_credit_balance": "Free.",
     }
-    # `get_pricing_in` is the one tool with no line, and that is the upstream's
-    # shape rather than ours: asserting its absence here means a row appearing
-    # upstream later shows up as a test failure to read, not a silent change.
-    assert "get_pricing_in" not in costs
 
 
 def test_a_stale_pricing_spelling_matches_nothing() -> None:
@@ -302,9 +294,9 @@ def test_a_stale_pricing_spelling_matches_nothing() -> None:
     """
     stale = [{**row, "endpoint": row["endpoint"].replace("/in/", "/")} for row in _PRICES]
     assert regulatory_costs(stale) == {}
-    # Anti-vacuous: the unmangled table must price all but `get_pricing_in`, or
-    # the line above would pass on a parser that matches nothing at all.
-    assert len(regulatory_costs(_PRICES)) == len(TOOL_NAMES) - 1
+    # Anti-vacuous: the unmangled table must price every tool, or the line
+    # above would pass on a parser that matches nothing at all.
+    assert len(regulatory_costs(_PRICES)) == len(TOOL_NAMES)
 
 
 async def test_the_price_reaches_the_description_a_model_reads(_pricing) -> None:
@@ -313,9 +305,9 @@ async def test_the_price_reaches_the_description_a_model_reads(_pricing) -> None
     # Derived from the same cost map the server used, rather than from a
     # hand-kept rule about which tools are free: that rule said "everything
     # except coverage costs 1 credit" and went wrong the moment a second free
-    # tool arrived. `get_pricing_in` has no row upstream, so it carries no line.
+    # tool arrived.
     expected = regulatory_costs(_PRICES)
-    assert set(expected) == set(TOOL_NAMES) - {"get_pricing_in"}
+    assert set(expected) == set(TOOL_NAMES)
     assert set(expected.values()) == {"Cost: 1 credit.", "Free."}, expected
     for name in TOOL_NAMES:
         line = expected.get(name)
@@ -342,11 +334,12 @@ def test_an_unpriced_tool_is_named_in_a_warning(
     respx_mock, caplog: pytest.LogCaptureFixture
 ) -> None:
     respx_mock.get(f"{_BASE}/api/v1/in/api-credits/pricing").mock(
-        return_value=httpx.Response(200, json={"costs": _PRICES[:3]})
+        return_value=httpx.Response(200, json={"costs": _PRICES[:1]})
     )
     with caplog.at_level(logging.WARNING, logger="vaquill_mcp.regulatory"):
         costs = fetch_regulatory_costs(_BASE)
-    assert set(costs) == set(TOOL_NAMES[:3])
+    # One row prices both search and the one-document route.
+    assert set(costs) == set(TOOL_NAMES[:2])
     warned = " ".join(r.getMessage() for r in caplog.records)
     assert "list_regulatory_changes" in warned and "get_regulatory_coverage" in warned
     assert "search_regulatory_documents" not in warned

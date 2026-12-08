@@ -27,7 +27,6 @@ Regenerate the text snapshot deliberately:
 
 from __future__ import annotations
 
-import base64
 import json
 import logging
 import os
@@ -37,7 +36,6 @@ import httpx
 import httpx2
 import pytest
 from fastmcp import FastMCP
-from fastmcp.exceptions import ToolError
 from fastmcp.utilities.openapi.models import HTTPRoute
 
 from tests.test_model_facing_text_snapshot import _strings
@@ -117,7 +115,7 @@ async def test_the_catalogue_is_exactly_the_declared_tools() -> None:
     assert set(names) == set(TOOL_NAMES)
     # Anti-vacuous: derived from TOOL_NAMES, so an emptied table would make the
     # line above pass on a server publishing nothing.
-    assert len(names) == len(TOOL_NAMES) >= 7, names
+    assert len(names) == len(TOOL_NAMES) >= 5, names
 
 
 @pytest.mark.parametrize("tool", TOOL_NAMES)
@@ -173,13 +171,9 @@ def test_the_search_description_carries_the_three_facts_a_model_cannot_infer() -
 
 def test_the_feed_description_says_it_is_not_ordered_by_publication_date() -> None:
     text = DESCRIPTIONS["list_regulatory_changes"]
-    assert "not publishedAt" in text and "do not re-sort" in text
+    assert "not publishedDate" in text and "do not re-sort" in text
 
 
-def test_the_file_description_keeps_the_two_archive_outcomes_apart() -> None:
-    text = DESCRIPTIONS["get_regulatory_document_file"]
-    assert "content_not_archived" in text and "do not retry" in text
-    assert "archive_unavailable" in text and "retry later" in text
 
 
 @pytest.mark.parametrize("tool", TOOL_NAMES)
@@ -262,7 +256,7 @@ def test_the_snapshot_is_not_empty() -> None:
     parameters vanished, which is the defect this line is here for.
     """
     golden = json.loads(_GOLDEN.read_text())
-    assert len(golden["tools"]) == len(TOOL_NAMES) >= 7 and golden["instructions"]
+    assert len(golden["tools"]) == len(TOOL_NAMES) >= 5 and golden["instructions"]
     assert all(t["description"] for t in golden["tools"].values())
     for name, tool in golden["tools"].items():
         if name in _SHARED_WITH_INDIA:
@@ -294,7 +288,7 @@ def test_the_regulatory_server_tells_clients_what_it_serves() -> None:
 #: `list_regulatory_documents` already cost us. Nothing can serve both
 #: catalogues at once: `create_regulatory_server` is reached only through the
 #: `regulatory` origin, which has its own process and its own hostname.
-_SHARED_WITH_INDIA = frozenset({"get_india_credit_balance", "get_pricing_in"})
+_SHARED_WITH_INDIA = frozenset({"get_india_credit_balance"})
 
 
 async def test_no_tool_or_parameter_name_collides_with_the_global_registries() -> None:
@@ -356,7 +350,7 @@ def test_the_names_are_not_taken_by_a_derived_tool() -> None:
     "path",
     [
         f"{_P}/documents",
-        f"{_P}/documents/{{id}}/detail",
+        f"{_P}/documents/{{id}}",
         f"{_P}/documents/{{id}}/file",
         f"{_P}/changes",
         f"{_P}/sources",
@@ -419,7 +413,7 @@ async def test_repeated_keys_on_the_other_three_list_routes(respx_mock) -> None:
     await _server().call_tool("get_regulatory_coverage", {"publisherId": ["sebi", "rbi"]})
     assert _pairs(sources) == [("publisherId", "sebi"), ("publisherId", "rbi")]
 
-    detail = _route(respx_mock, "/documents/7/detail", httpx.Response(200, json={"documentId": 7}))
+    detail = _route(respx_mock, "/documents/7", httpx.Response(200, json={"documentId": 7}))
     await _server().call_tool("get_regulatory_document", {"id": 7, "include": ["body", "diff"]})
     # include body with no bodyMaxChars sends the 20000 default (see
     # `test_body_without_a_limit_asks_for_20000_characters`).
@@ -508,7 +502,6 @@ def test_build_query_has_no_defaults_and_distinguishes_false_from_unset() -> Non
         ("get_regulatory_document", {"id": 0}),
         ("get_regulatory_document", {"id": "1/../../x"}),
         ("get_regulatory_document", {"id": 1, "include": ["everything"]}),
-        ("get_regulatory_document_file", {"id": -4}),
     ],
 )
 async def test_an_invalid_argument_is_refused_and_never_replaced(
@@ -564,36 +557,8 @@ async def test_a_page_passes_through_unmodified(respx_mock) -> None:
     assert result.structured_content == body
 
 
-async def test_the_file_comes_back_as_a_file_not_as_text(respx_mock) -> None:
-    pdf = b"%PDF-1.7 fake bytes \x00\xff"
-    _route(
-        respx_mock,
-        "/documents/42/file",
-        httpx.Response(
-            200,
-            content=pdf,
-            headers={
-                "content-type": "application/pdf; charset=binary",
-                "content-disposition": 'attachment; filename="../circular 1.pdf"',
-            },
-        ),
-    )
-    result = await _server().call_tool("get_regulatory_document_file", {"id": 42})
-    (block,) = result.content
-    assert block.type == "resource"
-    assert block.resource.mime_type == "application/pdf"
-    assert base64.b64decode(block.resource.blob) == pdf
-    # A server-supplied filename never becomes a path.
-    assert ".." not in str(block.resource.uri) and "/circular" in str(block.resource.uri)
 
 
-async def test_a_file_over_the_cap_is_refused_with_text_never_cut(
-    respx_mock, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    monkeypatch.setattr(regulatory, "FILE_MAX_BYTES", 8)
-    _route(respx_mock, "/documents/42/file", httpx.Response(200, content=b"0123456789abcdef"))
-    error = await _fails(_server(), "get_regulatory_document_file", {"id": 42})
-    assert error.code == "response_too_large"
 
 
 # ---------------------------------------------------------------------------
@@ -605,55 +570,18 @@ def _envelope(code: str, message: str = "x") -> dict:
     return {"error": {"type": "x", "code": code, "message": message}}
 
 
-async def test_content_not_archived_and_archive_unavailable_are_different_outcomes(
-    respx_mock,
-) -> None:
-    never = _route(
-        respx_mock,
-        "/documents/5/file",
-        httpx.Response(404, json=_envelope("content_not_archived")),
-    )
-    gone = await _fails(_server(), "get_regulatory_document_file", {"id": 5})
-    assert _sent(never).url.path.endswith("/documents/5/file")
-
-    outage = _route(
-        respx_mock,
-        "/documents/6/file",
-        httpx.Response(502, json=_envelope("archive_unavailable")),
-    )
-    down = await _fails(_server(), "get_regulatory_document_file", {"id": 6})
-    assert _sent(outage).url.path.endswith("/documents/6/file")
-
-    assert (gone.code, down.code) == ("content_not_archived", "archive_unavailable")
-    assert (gone.status, down.status) == (404, 502)
-    # The whole point: one says never retry, the other says retry is worth it.
-    assert gone.retryable is False and down.retryable is True
-    assert "Do not retry" in str(gone) and "Retry in a little while" in str(down)
-    # Neither is allowed to claim the regulator published nothing, and the outage
-    # must not read as an absence.
-    assert "does not mean the regulator did not publish" in str(gone)
-    assert "does not mean the document is missing" in str(down)
-    assert str(gone) != str(down)
 
 
 async def test_a_detail_miss_is_not_found_and_not_content_not_archived(respx_mock) -> None:
     _route(
         respx_mock,
-        "/documents/9/detail",
+        "/documents/9",
         httpx.Response(404, json=_envelope("not_found")),
     )
     error = await _fails(_server(), "get_regulatory_document", {"id": 9})
     assert error.code == "not_found" and not error.retryable
 
 
-async def test_a_502_off_the_file_route_without_the_archive_code_is_not_an_archive_outage(
-    respx_mock,
-) -> None:
-    """Only the explicit code earns the archive wording: any other 502 is the
-    service failing, and says so."""
-    _route(respx_mock, "/documents/6/file", httpx.Response(502, json=_envelope("bad_upstream_response")))
-    error = await _fails(_server(), "get_regulatory_document_file", {"id": 6})
-    assert error.code == "bad_upstream_response"
 
 
 # ---------------------------------------------------------------------------
@@ -676,7 +604,7 @@ _ROWS = [
     # The backend's answer to an unknown publisherId: the request, not the service.
     (422, {}, _envelope("invalid_request", 'publisherId: "SEBI" is not a known publisher. GET /sources lists every valid value.'), "invalid_request", False, "Valid ids come from get_regulatory_coverage"),
     (405, {}, _envelope("method_not_allowed"), "request_refused", False, "Do not retry it unchanged"),
-    (502, {}, _envelope("upstream_response_too_large"), "response_too_large", False, "cite the document's sourceUrl and carry its sourceCredit"),
+    (502, {}, _envelope("upstream_response_too_large"), "response_too_large", False, "Cite the document's sourceUrl and carry its sourceCredit"),
 ]
 
 
@@ -802,9 +730,7 @@ _LEAK_ROWS = [
     ("search_regulatory_documents", {"q": _QUERY_TEXT}, "/documents", 500, "boom"),
     ("search_regulatory_documents", {"q": _QUERY_TEXT}, "/documents", 502, "bad_upstream_response"),
     ("search_regulatory_documents", {"q": _QUERY_TEXT}, "/documents", 503, "upstream_unavailable"),
-    ("get_regulatory_document", {"id": 3}, "/documents/3/detail", 404, "not_found"),
-    ("get_regulatory_document_file", {"id": 3}, "/documents/3/file", 404, "content_not_archived"),
-    ("get_regulatory_document_file", {"id": 3}, "/documents/3/file", 502, "archive_unavailable"),
+    ("get_regulatory_document", {"id": 3}, "/documents/3", 404, "not_found"),
     ("list_regulatory_changes", {"since": "2026-11-01"}, "/changes", 503, "busy"),
     ("get_regulatory_coverage", {}, "/sources", 503, "service_unavailable"),
 ]
@@ -1001,7 +927,7 @@ async def test_an_instant_with_a_plus_offset_survives_encoding(respx_mock) -> No
 
 
 async def test_the_detail_paging_parameters_reach_the_wire(respx_mock) -> None:
-    route = _route(respx_mock, "/documents/7/detail", httpx.Response(200, json={"documentId": 7}))
+    route = _route(respx_mock, "/documents/7", httpx.Response(200, json={"documentId": 7}))
     await _server().call_tool(
         "get_regulatory_document",
         {
@@ -1046,7 +972,7 @@ async def test_the_detail_paging_parameters_reach_the_wire(respx_mock) -> None:
 async def test_body_without_a_limit_asks_for_20000_characters(
     respx_mock, args, expected
 ) -> None:
-    route = _route(respx_mock, "/documents/7/detail", httpx.Response(200, json={"documentId": 7}))
+    route = _route(respx_mock, "/documents/7", httpx.Response(200, json={"documentId": 7}))
     await _server().call_tool("get_regulatory_document", {"id": 7, **args})
     assert _pairs(route) == expected
     assert regulatory.DEFAULT_BODY_MAX_CHARS == 20000
@@ -1086,7 +1012,7 @@ def test_the_descriptions_say_what_0_7_3_needs_a_model_to_know() -> None:
     assert "every sort pages" in search.lower() and "nextCursor" in search
     assert "totalIsExact false means total is a floor" in search
     assert "sourceUrl" in search and "sourceCredit" in search
-    assert "future publishedAt" in search and "cause lists" in search
+    assert "future publishedDate" in search and "cause lists" in search
     # The sort parameter said "one page, no cursor" too.
 
     detail = DESCRIPTIONS["get_regulatory_document"]

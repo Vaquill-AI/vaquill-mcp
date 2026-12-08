@@ -275,7 +275,8 @@ commentary, so this is the most likely way to answer this corpus wrongly.
 1. `get_corresponding_provisions` with the section. Either side works: pass
    `ipc` or `bns`. (`iea`/`bsa` return 404 until that mapping lands.)
 2. `search_acts` for the CURRENT provision's text.
-3. `get_act_amendments` on the enactment to check it still reads as enacted.
+3. `india_act_record` with `include` set to `amendments` on the enactment, to
+   check it still reads as enacted.
 
 Answer under the provision **actually in force**, and give both numbers so the
 reader can follow the source: "section X of the BNS (formerly section Y IPC)".
@@ -297,9 +298,9 @@ Answer this question against the Vaquill India corpus: **{question}**
    `filters`) before using any category, state or department filter. A plausible value that is not in the
    vocabulary returns empty, which reads like a corpus gap.
 2. `search_acts` for the provision. Use `phrase` matching for a defined term,
-   and `get_act_section_body` for the exact wording to quote.
-3. `get_act_amendments` on the enactment behind your best hit, to check the
-   provision still reads as enacted.
+   and `get_act_section` with `include` set to `body` for the exact wording to quote.
+3. `india_act_record` with `include` set to `amendments` on the enactment behind
+   your best hit, to check the provision still reads as enacted.
 4. `india_act_record` for the publisher's own PDF/HTML links to cite.
 
 If the question touches criminal law and any source cites IPC or CrPC section
@@ -329,17 +330,17 @@ Research this against the Vaquill India case-law corpus: **{question}**
    dates (`list_india_courts` gives the court ids). Matching is by meaning and
    words with no mapping between old and new statute names, so search both
    (IPC and BNS) when a criminal provision is involved.
-3. `get_india_case_detail` to confirm which judgment each hit is, then
-   `get_india_case_body` for the text (check `complete`). Quote from the text,
+3. `get_india_case` to confirm which judgment each hit is, with `include` set to
+   `body` for the text (check `complete`). Quote from the text,
    not from the search snippet.
 4. `get_india_similar_cases` to widen from the best judgment. Similarity is of
    meaning only, so do not describe a neighbour as following or overruling it.
 
 For a matter before a tribunal, regulator or board use
 `list_india_tribunal_forums` for the forum `code`, then
-`search_india_tribunal_matters` or `list_india_tribunal_matters`. Those are
-records of matters with no judgment text, and search covers title and party
-names only.
+`list_india_tribunal_matters` (send `q` to search). Those are records of
+matters; the default search scope covers title and party names only, so use
+`scope` text before concluding a document is silent.
 
 This corpus is not a citator: say so rather than calling a judgment good law.
 Cite the court, decision date and case id."""

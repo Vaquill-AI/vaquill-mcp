@@ -161,6 +161,10 @@ class FailureAlerts(Middleware):
     the MCP stand-in for a redirect; any unknown name is reported as a warning.
     """
 
+    def __init__(self, catalogue: str = "US") -> None:
+        # Which retired-name map answers a stale call: "US", "IN" or "REG".
+        self.catalogue = catalogue
+
     async def on_call_tool(
         self,
         context: MiddlewareContext[mt.CallToolRequestParams],
@@ -171,7 +175,7 @@ class FailureAlerts(Middleware):
         except NotFoundError as exc:
             raw_name = str(getattr(context.message, "name", ""))
             tool = _inert(raw_name or "unknown tool")
-            moved = moved_message(raw_name)
+            moved = moved_message(raw_name, self.catalogue)
             report(
                 "stale_tool_name",
                 tool,

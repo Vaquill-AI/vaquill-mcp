@@ -62,7 +62,7 @@ _REFERENCE: dict[str, tuple[tuple[str, str, str, str], ...]] = {
     "IN": (
         (
             "vaquill://in/filters",
-            "/api/v1/in/acts/filters",
+            "/api/v1/in/acts/coverage?include=filters",
             "India filter vocabulary",
             (
                 "Every category, state, department and status the Indian acts "
@@ -198,23 +198,24 @@ here: they are a separate corpus on a separate server.
 
 ## Identifiers
 - `actId` (e.g. `IND_central_2065`) keys every acts tool, and comes from
-  `search_acts` or `list_acts`. Do not construct one.
+  `search_acts` or `resolve_india_citation`. Do not construct one.
 - `caseId` (e.g. `2020_INSC_548`) keys the case-law tools, and comes from
-  `search_india_cases`, `list_india_cases` or `resolve_india_case`.
-- A tribunal matter is identified by the PAIR `tribunal` and `caseId`. `tribunal`
-  is a forum `code` from `list_india_tribunal_forums`; never infer it from the
-  caseId.
+  `search_india_cases` or `resolve_india_case`.
+- A tribunal matter is identified by the PAIR `tribunal` and `matterId`.
+  `tribunal` is a forum `code` from `list_india_tribunal_forums`; never infer it
+  from the matterId.
 
 ## Acts
-- `search_acts` finds provisions and its results carry section text.
-  `get_act_section_body` is the publisher's full text of one provision (use it to
-  quote); `get_act_section` is metadata only. `search_acts` pages to at most 100
-  results (`page` times `pageSize`): narrow with filters to go deeper.
-- Served text is the current corpus text. `get_act_versions` lists earlier
-  recorded states and `version` on `get_act_section` / `get_act_section_body`
-  reads one. Version dates are when the corpus sync OBSERVED the text, not legal
-  effective dates: for those use `get_act_amendments`, or `get_act_section` with
-  `include` set to `history` for one provision. `get_changes` is the act-level
+- `search_acts` finds provisions and its results carry section text; send no
+  query to browse by the same filters. `get_act_section` is one provision's
+  record, and with `include` set to `body` the publisher's full text (use it to
+  quote). Ranked search has a result ceiling: narrow with filters to go deeper.
+- Served text is the current corpus text. `india_act_record` with `include` set
+  to `versions` lists earlier recorded states, and `version` on
+  `get_act_section` reads one. Version dates are when the corpus sync OBSERVED
+  the text, not legal effective dates: for those use `india_act_record` with
+  `include` set to `amendments`, or `get_act_section` with `include` set to
+  `history` for one provision. `get_changes` is the act-level
   change feed (pass `actId` for one act's events).
 - `resolve_india_citation` turns `s.302 IPC` or `Art. 21` into a provision. Send
   `asAtDate` (YYYY-MM-DD, when the conduct occurred) to choose a side of the 2023
@@ -231,38 +232,39 @@ provision actually in force rather than the repealed one. `iea`/`bsa` return 404
 until that mapping lands.
 
 ## Amendment history is a record, not a guarantee
-`get_act_amendments` returns what we recorded against an enactment
+`india_act_record` with `include` set to `amendments` returns what we recorded
+against an enactment
 (e.g. "Subs. by Act 22 of 2023, s. 44 (w.e.f. 13-11-2025)"). An empty list means
 no amendment was RECORDED, not that the Act was never amended.
 
 ## Case law
 - `search_india_cases` matches by meaning and by words, with no mapping between
   old and new statute names: search both (IPC and BNS). A query pages to at most
-  200 results. `list_india_cases` browses a court by decision date with no query.
+  200 results. Sent with no `q`, it browses a court by decision date instead.
 - For a known case use `resolve_india_case` (or `resolve_india_cases_batch`): a
   case id, a Supreme Court neutral citation (`2020 INSC 548`), an SCR citation
   or a case number with its court. SCC, AIR and SCC OnLine citations are refused:
   search for them instead. Read `status` first: `found`, `ambiguous` or
   `not_found`.
 - `list_india_courts` gives the `courtId` values the `court` filter takes.
-- Read in this order: `get_india_case_detail` (what it is), then
-  `get_india_case_body` (the text; check `complete`). `get_india_similar_cases`
+- `get_india_case` says what a judgment is; with `include` set to `body` it adds
+  the text (check `complete`). `get_india_similar_cases`
   is similarity of meaning, not a citator: it never says one judgment follows or
   overrules another.
 
 ## Tribunals, regulators and boards
 - These are records of matters, not judgments: the corpus holds no judgment
-  text. `search_india_tribunal_matters` matches title, petitioner and respondent
-  only, so a miss does not show that a document is silent on a point.
-  `list_india_tribunal_matters` filters by forum, bench, year, date or exact case
-  number.
+  text for most forums. `list_india_tribunal_matters` browses by forum, bench,
+  year, date, judge, party or exact case number, and with `q` searches: `scope`
+  metadata (default) matches title and parties only, so a miss there does not
+  show that a document is silent on a point; `scope` text searches parsed
+  document text where the forum has it.
 - Call `list_india_tribunal_forums` first for the `code` values. Four of the
   fifteen forums are a regulator, a board, an authority and an advance-ruling
   body, and `forumType` says which.
 - `get_india_tribunal_matter` is the authority on `decisionDate`: read
-  `dateQuality` and `dateBasis`. `list_india_tribunal_matter_orders` answers
-  `not_applicable` for forums that keep no order list and `unjoinable` when the
-  key is missing: neither means "no orders".
+  `dateQuality` and `dateBasis`. Its `orders` list is complete where the forum
+  keeps one; an absent order list does not mean "no orders".
 - A record says what a forum published, not whether it is still good law.
 
 ## Filter vocabulary
@@ -274,11 +276,11 @@ not in the vocabulary returns an empty result that reads like a corpus gap.
 ## Enactments are served by reference
 `india_act_record` returns the publisher's plain-text, PDF and HTML links plus a
 section count, not inline prose. To read provisions, use `search_acts` (results
-carry the section text) or `get_act_section_body`.
+carry the section text) or `get_act_section` with `include` set to `body`.
 
 ## Documents
 Source PDFs (judgments, tribunal documents) are not served as tool results. The
-text of a judgment is `get_india_case_body`.
+text of a judgment is `get_india_case` with `include` set to `body`.
 """
 
 _GUIDES = {"US": _GUIDE_US, "IN": _GUIDE_IN}
@@ -311,7 +313,17 @@ def register_resources(
             async def read() -> Any:
                 response = await client.get(path)
                 response.raise_for_status()
-                return response.json()
+                body = response.json()
+                if path.endswith("include=filters"):
+                    # The removed `/acts/filters` answered the vocabulary alone;
+                    # coverage carries it as `filters` (top level in the flat
+                    # envelope, under `data` before it). Serve just that part.
+                    filters = body.get("filters")
+                    if filters is None:
+                        filters = (body.get("data") or {}).get("filters")
+                    if filters is not None:
+                        return filters
+                return body
 
             return read
 

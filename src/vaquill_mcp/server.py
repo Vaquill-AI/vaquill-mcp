@@ -128,10 +128,10 @@ def _derive_mcp_names(spec: dict) -> dict[str, str]:
     entries: list[tuple[str, str, str]] = []  # (operation_id, resource, base_name)
     names: dict[str, str] = {}
     for path, method, op in _published_operations(spec):
-        # The US catalogue is an allow-list: its names are stated there, never derived.
-        us_name = US_TOOL_ROUTES.get((method.upper(), path))
-        if us_name and op.get("operationId"):
-            names[op["operationId"]] = us_name
+        # Both catalogues are allow-lists: their names are stated there, never derived.
+        stated = _ALLOWED_TOOL_ROUTES.get((method.upper(), path))
+        if stated and op.get("operationId"):
+            names[op["operationId"]] = stated
             continue
         segs = [
             s
@@ -245,6 +245,57 @@ US_TOOL_ROUTES: dict[tuple[str, str], str] = {
 
 _US_TOOL_NAMES: frozenset[str] = frozenset(US_TOOL_ROUTES.values())
 
+# ---------------------------------------------------------------------------
+# India catalogue: an ALLOW-list too (2026-12-08)
+# ---------------------------------------------------------------------------
+# The same rule as the US one above, for the in-mcp origin: every India tool generated from the
+# India document is named here, and anything else under `/api/v1/in/` is excluded. Before this
+# India was a deny-list of 33 tools, and the India API consolidation of 2026-12-08 (deprecated
+# routes now answer 410 with a `replacement`) would have left tools calling removed routes.
+#
+# Names are the ones the tools already had wherever the route survived, so a client that kept its
+# tool list keeps working. A tool whose route was removed is answered with its replacement by
+# `retired_tools.RETIRED_TOOLS_BY_CATALOGUE["IN"]`. Left out on purpose: the file routes (PDF,
+# not JSON; see `_ROUTE_MAPS`), translation (a REST product), regulatory publications (reg-mcp),
+# the pricing route (every tool description carries its own price line) and the tribunal benches
+# list (bench names are in each matter record).
+IN_TOOL_ROUTES: dict[tuple[str, str], str] = {
+    # Acts
+    ("POST", "/api/v1/in/acts/search"): "search_acts",
+    ("GET", "/api/v1/in/acts/coverage"): "get_coverage",
+    ("GET", "/api/v1/in/acts/resolve"): "resolve_india_citation",
+    ("POST", "/api/v1/in/acts/resolve"): "resolve_india_citations_batch",
+    ("GET", "/api/v1/in/acts/{act_id}"): "india_act_record",
+    ("GET", "/api/v1/in/acts/{act_id}/sections/{section_number}"): "get_act_section",
+    ("GET", "/api/v1/in/acts/{act_id}/structure"): "get_act_structure",
+    ("GET", "/api/v1/in/acts/{act_id}/definitions"): "india_act_definitions",
+    ("GET", "/api/v1/in/acts/{act_id}/cited-by"): "india_act_cited_by",
+    ("GET", "/api/v1/in/acts/{act_id}/subordinate"): "india_act_subordinate",
+    (
+        "GET",
+        "/api/v1/in/acts/corresponding-provisions/{act_code}",
+    ): "get_corresponding_provisions",
+    ("GET", "/api/v1/in/changes"): "get_changes",
+    # Case law
+    ("GET", "/api/v1/in/cases/search"): "search_india_cases",
+    ("GET", "/api/v1/in/cases/{caseId}"): "get_india_case",
+    ("GET", "/api/v1/in/cases/{caseId}/similar"): "get_india_similar_cases",
+    ("GET", "/api/v1/in/cases/resolve"): "resolve_india_case",
+    ("POST", "/api/v1/in/cases/resolve"): "resolve_india_cases_batch",
+    ("GET", "/api/v1/in/courts"): "list_india_courts",
+    # Tribunals, regulators and boards
+    ("GET", "/api/v1/in/tribunals/forums"): "list_india_tribunal_forums",
+    ("GET", "/api/v1/in/tribunals/matters"): "list_india_tribunal_matters",
+    ("GET", "/api/v1/in/tribunals/matters/{tribunal}/{matterId}"): "get_india_tribunal_matter",
+    # Account
+    ("GET", "/api/v1/in/credits/balance"): "get_india_credit_balance",
+}
+
+_IN_TOOL_NAMES: frozenset[str] = frozenset(IN_TOOL_ROUTES.values())
+
+#: Both allow-lists, for the name lookup: the two documents never share a path.
+_ALLOWED_TOOL_ROUTES: dict[tuple[str, str], str] = {**US_TOOL_ROUTES, **IN_TOOL_ROUTES}
+
 
 def _route_pattern(path: str) -> str:
     """An anchored regex for one OpenAPI path, each `{param}` one path segment."""
@@ -259,66 +310,26 @@ def is_us_path(path: str) -> bool:
 _ROUTE_MAPS: list[RouteMap] = [
     *(
         RouteMap(methods=[method], pattern=_route_pattern(path), mcp_type=MCPType.TOOL)
-        for (method, path) in US_TOOL_ROUTES
+        for (method, path) in (*US_TOOL_ROUTES, *IN_TOOL_ROUTES)
     ),
     # Everything else in the US document. The negative lookahead keeps the India document's
-    # routes out of this rule; they follow the deny-list below.
+    # routes out of this rule; they have their own catch-all below.
     RouteMap(pattern=r"^/api/v1/(?!in/)", mcp_type=MCPType.EXCLUDE),
-    RouteMap(pattern=r".*/ask/stream$", mcp_type=MCPType.EXCLUDE),
-    # India translation, file and regulatory routes: see each entry.
-    # Translation is a REST product, not a tool, a product decision of 2026-11-26 (billed in
-    # pages in INR, ~3,848 tokens of definitions that were really API documentation). One prefix
-    # covers all eight routes, so a new translation route is excluded by default.
-    RouteMap(
-        pattern=r"^/api/v1/in/translation(?:/.*)?$",
-        mcp_type=MCPType.EXCLUDE,
-    ),
-    # The three India file routes return application/pdf, and the generated tool path is
-    # JSON-only: fastmcp's OpenAPITool calls `response.json()` and catches only
-    # `json.JSONDecodeError`, so a PDF body raises UnicodeDecodeError (a tool error, after the
-    # route has already charged) or, if it happened to decode, puts bytes into the model's
-    # context as text. The US catalogue excludes `files/*` for the same reason. The tribunal
-    # matter file has no tool since the standalone tribunals origin was removed (2026-12-08).
-    # `hasFile` stays on the record tools; the REST routes stay live. One alternative per route,
-    # anchored at both ends, so a new sibling is published by default rather than swallowed.
-    RouteMap(
-        pattern=(
-            r"^/api/v1/in/(?:cases/[^/]+/file"
-            r"|tribunals/matters/[^/]+/[^/]+/file"
-            r"|tribunals/matters/[^/]+/[^/]+/orders/[^/]+/file)$"
-        ),
-        mcp_type=MCPType.EXCLUDE,
-    ),
-    # Regulatory publications belong to `reg-mcp.vaquill.ai`, an owner decision
-    # of 2026-11-26 taken when India moved off `mcp.vaquill.ai` to its own
-    # origin. The India origin carries PRIMARY LAW: acts, case law and tribunal
-    # matters. Circulars, orders, notices and press releases from regulators are
-    # a different kind of document (persuasive and administrative, not binding
-    # authority), they are the corpus the regulatory tracker feeds, and they
-    # already have a server of their own.
+    # Everything else in the India document (2026-12-08; a deny-list before). What it holds back,
+    # and why, so nobody re-adds one of these by accident:
     #
-    # This removes a genuine DUPLICATE rather than a capability. Measured
-    # 2026-11-26 by catalogue diff: `reg-mcp` served 5 tools, 4 of them byte-for
-    # byte the same names India published, and the 5th
-    # (`search_regulatory_documents`) was `list_regulatory_documents` renamed.
-    # The same operation under two names on two origins is what makes client
-    # code and docs rot, so one of them had to go.
-    #
-    # `reg-mcp` is NOT affected by this map, and that is worth stating because
-    # the two servers read the SAME India OpenAPI document. `create_regulatory_
-    # server` HAND-WRITES its five tools instead of generating them from the
-    # spec, so no RouteMap of ours can reach them. Verified before this was
-    # added. If regulatory is ever converted to spec generation, this exclusion
-    # becomes load-bearing for it too, and that conversion must re-check it.
-    #
-    # All five routes sit under one prefix (changes, documents,
-    # documents/{id}/detail, documents/{id}/file, sources), so a sixth
-    # regulatory route is excluded by default rather than silently published on
-    # the wrong origin.
-    RouteMap(
-        pattern=r"^/api/v1/in/reg(?:/.*)?$",
-        mcp_type=MCPType.EXCLUDE,
-    ),
+    # - Translation (`/in/translation/*`): a REST product, not a tool, a product decision of
+    #   2026-11-26 (billed in pages in INR; its definitions were API documentation).
+    # - The file routes (`/in/cases/{id}/file`, `/in/tribunals/matters/{t}/{id}/file`): they
+    #   return application/pdf, and fastmcp's generated tool is JSON-only (`response.json()`
+    #   raises UnicodeDecodeError on a PDF after the route has charged). `hasFile` stays on the
+    #   records; the REST routes stay live.
+    # - Regulatory publications (`/in/reg/*`): they belong to `reg-mcp.vaquill.ai` (owner
+    #   decision 2026-11-26). reg-mcp HAND-WRITES its tools in regulatory.py, so no RouteMap
+    #   reaches them; if it is ever converted to spec generation this rule must be re-checked.
+    # - Any route the backend adds later: it needs a curated name and description and a line in
+    #   `IN_TOOL_ROUTES` first, which is what stopped the US surface publishing raw API text.
+    RouteMap(pattern=r"^/api/v1/in/", mcp_type=MCPType.EXCLUDE),
 ]
 
 _HTTP_METHODS = frozenset({"get", "put", "post", "delete", "patch", "head", "options", "trace"})
@@ -826,11 +837,6 @@ def _annotations_for(route: HTTPRoute, name: str | None = None) -> ToolAnnotatio
 # is correct before and after the backend stops publishing them. Restore an entry's parameters by
 # deleting it when the feature is switched on.
 _HIDDEN_PARAMS: dict[str, frozenset[str]] = {
-    # `limit` is a DEPRECATED alias of `pageSize` on these three, kept working for old clients.
-    # Publishing both makes a model choose, and the API says to send one or the other.
-    "india_act_cited_by": frozenset({"limit"}),
-    "india_act_subordinate": frozenset({"limit"}),
-    "india_act_definitions": frozenset({"limit"}),
     "resolve_case_citations": frozenset({"includeStatus"}),
     "get_case_citations": frozenset({"category", "treatment"}),
     "get_opinion_citations": frozenset({"category", "treatment"}),

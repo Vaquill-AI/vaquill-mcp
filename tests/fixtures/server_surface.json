@@ -41,18 +41,6 @@
       {
         "destructiveHint": false,
         "idempotentHint": null,
-        "name": "get_act_amendments",
-        "openWorldHint": false,
-        "readOnlyHint": true,
-        "tags": [
-          "Indian Acts and Legislation",
-          "legal-research",
-          "vaquill"
-        ]
-      },
-      {
-        "destructiveHint": false,
-        "idempotentHint": null,
         "name": "get_act_section",
         "openWorldHint": false,
         "readOnlyHint": true,
@@ -65,31 +53,7 @@
       {
         "destructiveHint": false,
         "idempotentHint": null,
-        "name": "get_act_section_body",
-        "openWorldHint": false,
-        "readOnlyHint": true,
-        "tags": [
-          "Indian Acts and Legislation",
-          "legal-research",
-          "vaquill"
-        ]
-      },
-      {
-        "destructiveHint": false,
-        "idempotentHint": null,
         "name": "get_act_structure",
-        "openWorldHint": false,
-        "readOnlyHint": true,
-        "tags": [
-          "Indian Acts and Legislation",
-          "legal-research",
-          "vaquill"
-        ]
-      },
-      {
-        "destructiveHint": false,
-        "idempotentHint": null,
-        "name": "get_act_versions",
         "openWorldHint": false,
         "readOnlyHint": true,
         "tags": [
@@ -137,19 +101,7 @@
       {
         "destructiveHint": false,
         "idempotentHint": null,
-        "name": "get_india_case_body",
-        "openWorldHint": false,
-        "readOnlyHint": true,
-        "tags": [
-          "Indian Case Law",
-          "legal-research",
-          "vaquill"
-        ]
-      },
-      {
-        "destructiveHint": false,
-        "idempotentHint": null,
-        "name": "get_india_case_detail",
+        "name": "get_india_case",
         "openWorldHint": false,
         "readOnlyHint": true,
         "tags": [
@@ -190,18 +142,6 @@
         "readOnlyHint": true,
         "tags": [
           "Indian Tribunal Matters",
-          "legal-research",
-          "vaquill"
-        ]
-      },
-      {
-        "destructiveHint": false,
-        "idempotentHint": null,
-        "name": "get_pricing_in",
-        "openWorldHint": false,
-        "readOnlyHint": true,
-        "tags": [
-          "India Pricing",
           "legal-research",
           "vaquill"
         ]
@@ -257,30 +197,6 @@
       {
         "destructiveHint": false,
         "idempotentHint": null,
-        "name": "list_acts",
-        "openWorldHint": false,
-        "readOnlyHint": true,
-        "tags": [
-          "Indian Acts and Legislation",
-          "legal-research",
-          "vaquill"
-        ]
-      },
-      {
-        "destructiveHint": false,
-        "idempotentHint": null,
-        "name": "list_india_cases",
-        "openWorldHint": false,
-        "readOnlyHint": true,
-        "tags": [
-          "Indian Case Law",
-          "legal-research",
-          "vaquill"
-        ]
-      },
-      {
-        "destructiveHint": false,
-        "idempotentHint": null,
         "name": "list_india_courts",
         "openWorldHint": false,
         "readOnlyHint": true,
@@ -294,18 +210,6 @@
         "destructiveHint": false,
         "idempotentHint": null,
         "name": "list_india_tribunal_forums",
-        "openWorldHint": false,
-        "readOnlyHint": true,
-        "tags": [
-          "Indian Tribunal Matters",
-          "legal-research",
-          "vaquill"
-        ]
-      },
-      {
-        "destructiveHint": false,
-        "idempotentHint": null,
-        "name": "list_india_tribunal_matter_orders",
         "openWorldHint": false,
         "readOnlyHint": true,
         "tags": [
@@ -402,18 +306,6 @@
         "readOnlyHint": true,
         "tags": [
           "Indian Case Law",
-          "legal-research",
-          "vaquill"
-        ]
-      },
-      {
-        "destructiveHint": false,
-        "idempotentHint": null,
-        "name": "search_india_tribunal_matters",
-        "openWorldHint": false,
-        "readOnlyHint": true,
-        "tags": [
-          "Indian Tribunal Matters",
           "legal-research",
           "vaquill"
         ]
