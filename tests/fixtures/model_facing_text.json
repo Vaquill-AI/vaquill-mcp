@@ -493,7 +493,7 @@
     "tools": {
       "count_statute_sections": {
         "annotationTitle": "Count Sections in a Scope",
-        "description": "Exact section count for a scope (jurisdiction, corpus, code, title, chapter, part) or for a Boolean expression (matchType `boolean`). isExact false means an upper bound.",
+        "description": "Exact section count for a scope (jurisdiction, corpus, code, title, chapter, part) or for a Boolean expression (matchType `boolean`). isExact false means an upper bound. Use it to size a scope; to read sections use search_us_statutes.",
         "schema": {
           "properties.chapter.description": "Chapter identifier.",
           "properties.code.description": "State code identifier, e.g. `tx_26`.",
@@ -530,7 +530,7 @@
       },
       "get_case_citations": {
         "annotationTitle": "Case Citation Graph",
-        "description": "Citation graph of a court decision: the decisions it cites (direction 'cites') or that cite it ('cited_by'). Give case_id for the whole case, or opinion_id for one opinion.",
+        "description": "Citation graph of a court decision: the decisions it cites (direction 'cites') or that cite it ('cited_by'). Give case_id for the whole case, or opinion_id for one opinion. How courts describe the case: get_case_parentheticals.",
         "schema": {
           "properties.case_id.description": "A case_id.",
           "properties.direction.default": "cited_by",
@@ -548,24 +548,36 @@
       },
       "get_case_parentheticals": {
         "annotationTitle": "How Later Cases Describe a Case",
-        "description": "How later decisions describe a case in parentheticals ('holding that ...'), best first, with the citing decision. Page with limit and offset while hasMore.",
-        "schema": {
-          "properties.case_id.description": "The caseId: `USCASE_` and 20 uppercase hex characters.",
-          "properties.limit.default": 20,
-          "properties.limit.description": "Results per page.",
-          "properties.offset.description": "Results to skip."
-        },
-        "title": "How Later Cases Describe a Case"
-      },
-      "get_case_statutes": {
-        "annotationTitle": "Statutes Cited by a Case",
-        "description": "The statutes, regulations and rules a case cites, with mention counts, pinpoints and an actId where it resolved to one section. Page with limit and offset while hasMore.",
+        "description": "How later decisions describe a case in parentheticals ('holding that ...'), best first, with the citing decision. Page with limit and offset while hasMore. Use it to learn what a case stands for; every citing case: get_case_citations (direction 'cited_by').",
         "schema": {
           "properties.case_id.description": "The caseId: `USCASE_` and 20 uppercase hex characters.",
           "properties.limit.default": 20,
           "properties.limit.description": "Results per page.",
           "properties.offset.description": "Results to skip.",
-          "properties.resolvedOnly.description": "Only citations that resolved to exactly one statute section."
+          "properties.response_format.default": "detailed",
+          "properties.response_format.description": "concise drops empty fields, repeated text and extra links; ids stay.",
+          "properties.response_format.enum": [
+            "detailed",
+            "concise"
+          ]
+        },
+        "title": "How Later Cases Describe a Case"
+      },
+      "get_case_statutes": {
+        "annotationTitle": "Statutes Cited by a Case",
+        "description": "The statutes, regulations and rules a case cites, with mention counts, pinpoints and an actId where it resolved to one section. Page with limit and offset while hasMore. Read a section with get_us_statute_section_text.",
+        "schema": {
+          "properties.case_id.description": "The caseId: `USCASE_` and 20 uppercase hex characters.",
+          "properties.limit.default": 20,
+          "properties.limit.description": "Results per page.",
+          "properties.offset.description": "Results to skip.",
+          "properties.resolvedOnly.description": "Only citations that resolved to exactly one statute section.",
+          "properties.response_format.default": "detailed",
+          "properties.response_format.description": "concise drops empty fields, repeated text and extra links; ids stay.",
+          "properties.response_format.enum": [
+            "detailed",
+            "concise"
+          ]
         },
         "title": "Statutes Cited by a Case"
       },
@@ -598,7 +610,7 @@
       },
       "get_local_law_sections": {
         "annotationTitle": "Local Law Sections",
-        "description": "Up to 20 local law sections by id, with text (capped per section, the response says when it is cut), outline, change dates, the state and federal law each cites and the terms it defines.",
+        "description": "Up to 20 local law sections by id, with text (capped per section, the response says when it is cut), outline, change dates, the state and federal law each cites and the terms it defines. Get ids from search_local_law.",
         "schema": {
           "properties.fields.default": "full",
           "properties.fields.description": "`metadata` drops the text, at a lower price.",
@@ -622,7 +634,7 @@
       },
       "get_section_changes": {
         "annotationTitle": "Section Change History",
-        "description": "Changes our refreshes observed on one section (added, amended, removed), newest first. Our capture history: an empty list does not mean the section was never amended.",
+        "description": "Changes our refreshes observed on one section (added, amended, removed), newest first. Our capture history: an empty list does not mean the section was never amended. The acts that amended it: get_section_dossier (enactments).",
         "schema": {
           "properties.act_id.description": "Section id (actId), e.g. `USC_T42_C21_S1983`.",
           "properties.changeKind.description": "Filter to these kinds.",
@@ -632,26 +644,44 @@
             "removed"
           ],
           "properties.limit.default": 50,
-          "properties.limit.description": "Results per page."
+          "properties.limit.description": "Results per page.",
+          "properties.response_format.default": "detailed",
+          "properties.response_format.description": "concise drops empty fields, repeated text and extra links; ids stay.",
+          "properties.response_format.enum": [
+            "detailed",
+            "concise"
+          ]
         },
         "title": "Section Change History"
       },
       "get_section_cross_state": {
         "annotationTitle": "Same Rule in Other States",
-        "description": "Provisions in other states on the same subject as one state statute section, ranked by similarity. For fifty-state surveys.",
+        "description": "Provisions in other states on the same subject as one state statute section, ranked by similarity. For fifty-state surveys; read each hit with get_us_statute_section_text.",
         "schema": {
           "properties.act_id.description": "Section id (actId), e.g. `USC_T42_C21_S1983`.",
           "properties.limit.default": 5,
-          "properties.limit.description": "Results per page."
+          "properties.limit.description": "Results per page.",
+          "properties.response_format.default": "detailed",
+          "properties.response_format.description": "concise drops empty fields, repeated text and extra links; ids stay.",
+          "properties.response_format.enum": [
+            "detailed",
+            "concise"
+          ]
         },
         "title": "Same Rule in Other States"
       },
       "get_section_dossier": {
         "annotationTitle": "Section Dossier",
-        "description": "Everything about one law section in one call: text, defined terms, changes, citing sections and cases, rulemaking, enactments and register notices.",
+        "description": "Everything about one law section in one call: text, defined terms, changes, citing sections and cases, rulemaking, enactments and register notices. Prefer it to several single-purpose calls when the question is about one section.",
         "schema": {
           "properties.act_id.description": "Section id (actId), e.g. `USC_T42_C21_S1983`.",
-          "properties.include.description": "Parts to return (section, body, definitions, changes, citedBy, cases...)."
+          "properties.include.description": "Parts to return (section, body, definitions, changes, citedBy, cases...).",
+          "properties.response_format.default": "detailed",
+          "properties.response_format.description": "concise drops empty fields, repeated text and extra links; ids stay.",
+          "properties.response_format.enum": [
+            "detailed",
+            "concise"
+          ]
         },
         "title": "Section Dossier"
       },
@@ -702,7 +732,7 @@
       },
       "get_us_opinion": {
         "annotationTitle": "US Court Opinion",
-        "description": "The text of one or more court opinions (majority, concurrence, dissent) by opinion_id, from a case record.",
+        "description": "The text of one or more court opinions (majority, concurrence, dissent) by opinion_id, from a case record (get_us_case lists them).",
         "schema": {
           "properties.format.default": "text",
           "properties.format.description": "text is shorter; html marks citations with case ids.",
@@ -716,7 +746,7 @@
       },
       "get_us_oral_argument": {
         "annotationTitle": "Oral Arguments",
-        "description": "Oral argument records of US appellate courts: one by argument_id, or a list filtered by court, docket and date. Records carry the case, date, judges and duration.",
+        "description": "Oral argument records of US appellate courts: one by argument_id, or a list filtered by court, docket and date. Records carry the case, date, judges and duration. The decision itself: get_us_case.",
         "schema": {
           "properties.argument_id.description": "Read this one argument.",
           "properties.court_id.description": "Court id from list_us_courts.",
@@ -739,7 +769,7 @@
       },
       "get_us_statute_section_text": {
         "annotationTitle": "Statute Section Text",
-        "description": "The text of one US law section by actId. format 'markdown' gives one copy with tables and image links. A section printed only as images answers bodyUnavailable: true, not charged.",
+        "description": "The text of one US law section by actId. format 'markdown' gives one copy with tables and image links. A section printed only as images answers bodyUnavailable: true, not charged. Get the actId from search_us_statutes or resolve_citations.",
         "schema": {
           "properties.act_id.description": "Section id (actId), e.g. `USC_T42_C21_S1983`.",
           "properties.asOf.description": "Text as it stood on this date (`YYYY-MM-DD`), same cost.",
@@ -766,7 +796,7 @@
       },
       "list_law_sources": {
         "annotationTitle": "Law Sources and Coverage",
-        "description": "What this server holds: each corpusType and its document count per jurisdiction. Read before saying a source is missing.",
+        "description": "What this server holds: each corpusType and its document count per jurisdiction. Read before saying a source is missing. Its corpusType values filter search_us_statutes.",
         "schema": {
           "properties.state.description": "Only this jurisdiction: a two-letter code or `federal`."
         },
@@ -774,7 +804,7 @@
       },
       "list_session_laws": {
         "annotationTitle": "State Session Laws",
-        "description": "List one state's session laws (acts as enacted) by session, approval date or effective date. jurisdiction is required. hasText=true keeps laws whose text we serve.",
+        "description": "List one state's session laws (acts as enacted) by session, approval date or effective date. jurisdiction is required. hasText=true keeps laws whose text we serve. Open one with get_session_law; for a word or phrase use search_session_laws.",
         "schema": {
           "properties.approvedFrom.description": "Only laws approved (signed) on or after this date, `YYYY-MM-DD`, inclusive.",
           "properties.approvedTo.description": "Only laws approved (signed) on or before this date.",
@@ -793,13 +823,19 @@
             "desc"
           ],
           "properties.q.description": "Title or bill number contains this text.",
+          "properties.response_format.default": "detailed",
+          "properties.response_format.description": "concise drops empty fields, repeated text and extra links; ids stay.",
+          "properties.response_format.enum": [
+            "detailed",
+            "concise"
+          ],
           "properties.session.description": "Session code as session.code reports it, e.g. `2025R`."
         },
         "title": "State Session Laws"
       },
       "list_statute_divisions": {
         "annotationTitle": "Browse Code Structure",
-        "description": "Walk a code's hierarchy one level at a time. Pass each node's identifier back as the parameter named by its kind until isLeaf is true and actId is set.",
+        "description": "Walk a code's hierarchy one level at a time. Pass each node's identifier back as the parameter named by its kind until isLeaf is true and actId is set. Then read it with get_us_statute_section_text.",
         "schema": {
           "properties.act.description": "A `act` node id.",
           "properties.agency.description": "A `agency` node id.",
@@ -863,6 +899,12 @@
           "properties.limit.description": "Results per page.",
           "properties.offset.description": "Results to skip.",
           "properties.q.description": "Words of the court's name or abbreviation, e.g. `ninth`.",
+          "properties.response_format.default": "detailed",
+          "properties.response_format.description": "concise drops empty fields, repeated text and extra links; ids stay.",
+          "properties.response_format.enum": [
+            "detailed",
+            "concise"
+          ],
           "properties.state.description": "Two-letter state or territory code: only that state's courts."
         },
         "title": "US Courts"
@@ -962,6 +1004,12 @@
           "properties.limit.description": "Rows per page (default 20). Use 10 or less.",
           "properties.query.description": "Words to match (any of them, best matches first).",
           "properties.references.description": "Return documents that cite ANY of these references.",
+          "properties.response_format.default": "detailed",
+          "properties.response_format.description": "concise drops empty fields, repeated text and extra links; ids stay.",
+          "properties.response_format.enum": [
+            "detailed",
+            "concise"
+          ],
           "properties.sort.description": "`relevance` (default with `query`), `date_desc` (default without) or `date_asc`.",
           "properties.sort.enum": [
             "relevance",
@@ -1002,13 +1050,19 @@
           ],
           "properties.place.description": "A place id (`md/baltimore`) or an exact place name.",
           "properties.query.description": "Words, a phrase, a Boolean expression or a citation.",
+          "properties.response_format.default": "detailed",
+          "properties.response_format.description": "concise drops empty fields, repeated text and extra links; ids stay.",
+          "properties.response_format.enum": [
+            "detailed",
+            "concise"
+          ],
           "properties.state.description": "`md`, `MD` or `Maryland`; one or a list."
         },
         "title": "Search Local Law"
       },
       "search_session_laws": {
         "annotationTitle": "Search State Session Laws",
-        "description": "Keyword search (not semantic) over the enacted text of state session laws, with the matching passage. Use the act's own words, a quoted phrase, a citation or a bill number.",
+        "description": "Keyword search (not semantic) over the enacted text of state session laws, with the matching passage. Use the act's own words, a quoted phrase, a citation or a bill number. Read a hit with get_session_law_body.",
         "schema": {
           "properties.approvedFrom.description": "Approved on or after this date (YYYY-MM-DD).",
           "properties.approvedTo.description": "Only laws approved on or before this date, `YYYY-MM-DD`, inclusive.",
@@ -1017,6 +1071,12 @@
           "properties.limit.default": 10,
           "properties.limit.description": "Results per page.",
           "properties.query.description": "Words, a quoted phrase, a citation, a code section or a bill number.",
+          "properties.response_format.default": "detailed",
+          "properties.response_format.description": "concise drops empty fields, repeated text and extra links; ids stay.",
+          "properties.response_format.enum": [
+            "detailed",
+            "concise"
+          ],
           "properties.session.description": "One session, by the code `session.code` reports (`2025R`, `2025S1`)."
         },
         "title": "Search State Session Laws"
@@ -1036,6 +1096,12 @@
           "properties.limit.description": "Results per page.",
           "properties.noticeType.description": "The publisher's notice kind, e.g. `Proposed Rules`.",
           "properties.query.description": "Keywords over the notice title, body, agency and cite.",
+          "properties.response_format.default": "detailed",
+          "properties.response_format.description": "concise drops empty fields, repeated text and extra links; ids stay.",
+          "properties.response_format.enum": [
+            "detailed",
+            "concise"
+          ],
           "properties.ruleAction.description": "What the notice does.",
           "properties.ruleAction.enum": [
             "proposed",
@@ -1071,6 +1137,12 @@
           "properties.limit.default": 10,
           "properties.limit.description": "Results per page.",
           "properties.query.description": "Words, a quoted phrase or a bill number.",
+          "properties.response_format.default": "detailed",
+          "properties.response_format.description": "concise drops empty fields, repeated text and extra links; ids stay.",
+          "properties.response_format.enum": [
+            "detailed",
+            "concise"
+          ],
           "properties.session.description": "Session code as `session` reports it, or its `sessionLabel`.",
           "properties.sponsor.description": "Sponsor name contains this text.",
           "properties.state.description": "One two-letter code, or `us`.",
@@ -1133,6 +1205,12 @@
             "relating_to"
           ],
           "properties.query.description": "Plain words (all must appear) and up to 3 quoted phrases; 1 to 1000 characters, at most 50 words. No OR, NOT, leading -, * or w/n.",
+          "properties.response_format.default": "detailed",
+          "properties.response_format.description": "concise drops empty fields, repeated text and extra links; ids stay.",
+          "properties.response_format.enum": [
+            "detailed",
+            "concise"
+          ],
           "properties.sort.default": "relevance",
           "properties.sort.description": "`decision_date` is newest first.",
           "properties.sort.enum": [
@@ -1208,6 +1286,12 @@
           "properties.offset.description": "Results to skip: send the response's nextOffset, never compute it. Ranked modes stop at 70, `boolean` at 10,000.",
           "properties.part.description": "One or more parts within a title, e.g. `240` for 17 C.F.R. Part 240.",
           "properties.query.description": "A question or citation; with matchType `boolean`, an expression.",
+          "properties.response_format.default": "detailed",
+          "properties.response_format.description": "concise drops empty fields, repeated text and extra links; ids stay.",
+          "properties.response_format.enum": [
+            "detailed",
+            "concise"
+          ],
           "properties.state.description": "Jurisdiction.",
           "properties.titleNumber.description": "Filter by USC/CFR title number (e.g., 17 for SEC, 42 for civil rights).",
           "properties.yearFrom.description": "Last amended in or after this year.",

@@ -76,8 +76,8 @@
       }
     ],
     "pricedDescriptions": {
-      "get_us_statute_section_text": "The text of one US law section by actId. format 'markdown' gives one copy with tables and image links. A section printed only as images answers bodyUnavailable: true, not charged. Cost: 1 credit.",
-      "list_law_sources": "What this server holds: each corpusType and its document count per jurisdiction. Read before saying a source is missing. Free.",
+      "get_us_statute_section_text": "The text of one US law section by actId. format 'markdown' gives one copy with tables and image links. A section printed only as images answers bodyUnavailable: true, not charged. Get the actId from search_us_statutes or resolve_citations. Cost: 1 credit.",
+      "list_law_sources": "What this server holds: each corpusType and its document count per jurisdiction. Read before saying a source is missing. Its corpusType values filter search_us_statutes. Free.",
       "resolve_citations": "Resolve statute, regulation and case citations, one per entry ('42 U.S.C. 1983', 'Cal. Civ. Code 1714', '410 U.S. 113'), up to 50 of at most 200 characters; each answer says whether it resolved. For running text use extract_citations. Cost: 0.5 credits.",
       "search_us_cases": "Full-text search over US court opinions, one result per case with a snippet. Common words alone match too much (a 422): add courtIds, state, courtLevel or dateFrom with dateTo. Run case searches one at a time, never in parallel. Court ids: list_us_courts; a known citation: resolve_citations. Cost: 2 credits (1-20 results), 4 credits (21-50 results).",
       "search_us_statutes": "Search US statutes, regulations, constitutions, court rules and agency guidance. Ranks by meaning; matchType 'boolean' takes terms and connectors. For a known citation use resolve_citations. 422: change the request, never resend it unchanged; 503: retry with backoff. Cost: 2 credits."

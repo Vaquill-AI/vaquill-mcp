@@ -1233,19 +1233,23 @@ US_CATALOGUE_DESCRIPTIONS: dict[str, str] = {
     "count_statute_sections": (
         "Exact section count for a scope (jurisdiction, corpus, code, title, chapter, "
         "part) or for a Boolean expression (matchType `boolean`). isExact false means "
-        "an upper bound."
+        "an upper bound. Use it to size a scope; to read sections use"
+        " search_us_statutes."
     ),
     "list_statute_divisions": (
         "Walk a code's hierarchy one level at a time. Pass each node's identifier back"
         " as the parameter named by its kind until isLeaf is true and actId is set."
+        " Then read it with get_us_statute_section_text."
     ),
     "list_session_laws": (
         "List one state's session laws (acts as enacted) by session, approval date or effective "
         "date. jurisdiction is required. hasText=true keeps laws whose text we serve."
+        " Open one with get_session_law; for a word or phrase use search_session_laws."
     ),
     "search_session_laws": (
         "Keyword search (not semantic) over the enacted text of state session laws, with the "
         "matching passage. Use the act's own words, a quoted phrase, a citation or a bill number."
+        " Read a hit with get_session_law_body."
     ),
     "get_session_law_body": (
         "The text of one session law as printed, about 30,000 characters a page; follow "
@@ -1254,14 +1258,18 @@ US_CATALOGUE_DESCRIPTIONS: dict[str, str] = {
     "get_section_changes": (
         "Changes our refreshes observed on one section (added, amended, removed), newest first. "
         "Our capture history: an empty list does not mean the section was never amended."
+        " The acts that amended it: get_section_dossier (enactments)."
     ),
     "get_case_parentheticals": (
         "How later decisions describe a case in parentheticals ('holding that ...'), best first, "
         "with the citing decision. Page with limit and offset while hasMore."
+        " Use it to learn what a case stands for; every citing case: get_case_citations"
+        " (direction 'cited_by')."
     ),
     "get_case_statutes": (
         "The statutes, regulations and rules a case cites, with mention counts, pinpoints and an "
         "actId where it resolved to one section. Page with limit and offset while hasMore."
+        " Read a section with get_us_statute_section_text."
     ),
     "list_us_courts": (
         "US courts with their courtId (for search_us_cases), level, system and state; q matches "
@@ -1276,7 +1284,8 @@ US_CATALOGUE_DESCRIPTIONS: dict[str, str] = {
     "get_us_statute_section_text": (
         "The text of one US law section by actId. format 'markdown' gives one copy "
         "with tables and image links. A section printed only as images answers "
-        "bodyUnavailable: true, not charged."
+        "bodyUnavailable: true, not charged. Get the actId from search_us_statutes or"
+        " resolve_citations."
     ),
     "search_us_cases": (
         "Full-text search over US court opinions, one result per case with a snippet. "
@@ -1292,10 +1301,12 @@ US_CATALOGUE_DESCRIPTIONS: dict[str, str] = {
     "list_law_sources": (
         "What this server holds: each corpusType and its document count per "
         "jurisdiction. Read before saying a source is missing."
+        " Its corpusType values filter search_us_statutes."
     ),
     "get_section_dossier": (
         "Everything about one law section in one call: text, defined terms, changes, "
         "citing sections and cases, rulemaking, enactments and register notices."
+        " Prefer it to several single-purpose calls when the question is about one section."
     ),
     "search_state_registers": (
         "Search state administrative register notices (proposed, adopted, emergency "
@@ -1313,7 +1324,7 @@ US_CATALOGUE_DESCRIPTIONS: dict[str, str] = {
     "get_local_law_sections": (
         "Up to 20 local law sections by id, with text (capped per section, the response says "
         "when it is cut), outline, change dates, the state and federal law each cites and the "
-        "terms it defines."
+        "terms it defines. Get ids from search_local_law."
     ),
     "search_legislative_history": (
         "Search congressional floor debate, committee reports, CRS reports and the other "
@@ -1328,7 +1339,8 @@ US_CATALOGUE_DESCRIPTIONS: dict[str, str] = {
     ),
     "get_section_cross_state": (
         "Provisions in other states on the same subject as one state statute section, "
-        "ranked by similarity. For fifty-state surveys."
+        "ranked by similarity. For fifty-state surveys; read each hit with"
+        " get_us_statute_section_text."
     ),
 }
 

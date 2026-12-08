@@ -322,7 +322,7 @@ def register_us_tools(
     @tool(
         "get_us_opinion",
         "The text of one or more court opinions (majority, concurrence, dissent) by opinion_id, "
-        "from a case record.",
+        "from a case record (get_us_case lists them).",
     )
     async def get_us_opinion(
         opinion_ids: Annotated[
@@ -355,7 +355,8 @@ def register_us_tools(
     @tool(
         "get_case_citations",
         "Citation graph of a court decision: the decisions it cites (direction 'cites') or that "
-        "cite it ('cited_by'). Give case_id for the whole case, or opinion_id for one opinion.",
+        "cite it ('cited_by'). Give case_id for the whole case, or opinion_id for one opinion."
+        " How courts describe the case: get_case_parentheticals.",
     )
     async def get_case_citations(
         case_id: Annotated[str | None, Field(description="A case_id.")] = None,
@@ -388,7 +389,8 @@ def register_us_tools(
     @tool(
         "get_us_oral_argument",
         "Oral argument records of US appellate courts: one by argument_id, or a list filtered "
-        "by court, docket and date. Records carry the case, date, judges and duration.",
+        "by court, docket and date. Records carry the case, date, judges and duration. The"
+        " decision itself: get_us_case.",
     )
     async def get_us_oral_argument(
         argument_id: Annotated[

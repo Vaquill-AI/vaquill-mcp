@@ -39,6 +39,7 @@ from vaquill_mcp.aliases import register_aliases
 from vaquill_mcp.case_search_lock import CaseSearchSerializingTransport
 from vaquill_mcp.observability import ToolCallLog
 from vaquill_mcp.citation_links import CitationReadyResults
+from vaquill_mcp.concise_results import ConciseResults
 from vaquill_mcp.client_identity import make_client_stamp
 from vaquill_mcp.case_law_errors import CaseLawErrorGuidance, StaleNotice
 from vaquill_mcp.config import (
@@ -1155,6 +1156,8 @@ def create_server(jurisdiction: str | None = None) -> FastMCP:
     # Registered LAST so it is the innermost layer: it rebuilds the result from its
     # structured content, which would drop a line StaleNotice appends to `content`.
     if jurisdiction == "US":
+        # Opt-in response_format=concise, inside StaleNotice for the same reason.
+        mcp.add_middleware(ConciseResults())
         mcp.add_middleware(CitationReadyResults())
     # Innermost of all: one log line per call, and it sees upstream errors unrewritten. It
     # leaves the result alone, so CitationReadyResults' rebuild is unaffected.
