@@ -45,6 +45,7 @@ import logging
 import time
 from typing import Any
 
+from fastmcp.server.auth.auth import JWT_BEARER_ASSERTION_TYPE, PrivateKeyJWTClientAuthenticator
 from fastmcp.server.auth.cimd import CIMDDocument, CIMDFetcher, CIMDFetchError
 
 logger = logging.getLogger(__name__)
@@ -132,3 +133,53 @@ def install(proxy: Any) -> bool:
         return True
     manager._fetcher = ResilientCIMDFetcher(timeout=current.timeout)
     return True
+
+
+# ---------------------------------------------------------------------------
+# Public-client token requests from a CIMD client that also offers private_key_jwt
+# ---------------------------------------------------------------------------
+#
+# Measured 2026-12-10 09:01Z on in-mcp, connecting from the OpenAI plugin portal:
+# the client `https://chatgpt.com/oauth/0D0YLSyTpO0d/client.json` declares
+# `token_endpoint_auth_method: private_key_jwt` but also
+# `token_endpoint_auth_methods_supported: ["none", "private_key_jwt"]`, and its
+# token request carried no `client_assertion` (PKCE only). FastMCP reads only the
+# declared method, so it answered 401 "Invalid client_assertion_type" and the
+# portal showed "OAuth completion failed: Internal service error".
+#
+# A CIMD client that sends no assertion is treated as the public client it is
+# acting as. That is exactly how every `none` CIMD client (Claude) authenticates:
+# the authorization code is bound to the client's own redirect URI and to the PKCE
+# challenge, and the SDK token handler requires and checks `code_verifier`. A
+# request that DOES carry an assertion still goes through full private_key_jwt
+# verification, so a bad signature is never downgraded.
+
+_original_authenticate = PrivateKeyJWTClientAuthenticator.authenticate_request
+
+
+async def _authenticate_allowing_public_cimd(self: Any, request: Any) -> Any:
+    form = await request.form()
+    if form.get("client_assertion") is None and form.get("client_assertion_type") is None:
+        client_id = form.get("client_id")
+        if isinstance(client_id, str) and client_id.startswith("https://"):
+            client = await self.provider.get_client(client_id)
+            if (
+                client is not None
+                and getattr(client, "cimd_document", None) is not None
+                and client.token_endpoint_auth_method == "private_key_jwt"
+            ):
+                logger.info("cimd_public_token_request client_id=%.120r", client_id)
+                return client
+    return await _original_authenticate(self, request)
+
+
+def install_public_cimd_token_auth() -> bool:
+    """Let a CIMD client authenticate at /token as a public client. Idempotent."""
+    if PrivateKeyJWTClientAuthenticator.authenticate_request is _authenticate_allowing_public_cimd:
+        return True
+    if JWT_BEARER_ASSERTION_TYPE != "urn:ietf:params:oauth:client-assertion-type:jwt-bearer":
+        logger.warning("cimd_public_token_auth_not_installed (fastmcp internals changed?)")
+        return False
+    PrivateKeyJWTClientAuthenticator.authenticate_request = _authenticate_allowing_public_cimd  # type: ignore[method-assign]
+    return True
+

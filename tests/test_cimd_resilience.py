@@ -139,3 +139,113 @@ def test_install_is_a_no_op_without_cimd() -> None:
         _cimd_manager = None
 
     assert cimd_resilience.install(_NoCimd()) is False
+
+
+# ---------------------------------------------------------------------------
+# 2026-12-10 09:01Z, in-mcp, OpenAI plugin portal: the portal's CIMD client
+# declares private_key_jwt but sent a PKCE-only token request, and FastMCP
+# answered 401 "Invalid client_assertion_type". See cimd_resilience.py.
+# ---------------------------------------------------------------------------
+
+from types import SimpleNamespace  # noqa: E402
+from urllib.parse import urlencode  # noqa: E402
+
+from fastmcp.server.auth.auth import PrivateKeyJWTClientAuthenticator  # noqa: E402
+from mcp.server.auth.middleware.client_auth import AuthenticationError  # noqa: E402
+from starlette.requests import Request  # noqa: E402
+
+_PORTAL = "https://chatgpt.com/oauth/0D0YLSyTpO0d/client.json"
+
+
+def _token_request(form: dict[str, str]) -> Request:
+    body = urlencode(form).encode()
+
+    async def receive() -> dict[str, object]:
+        return {"type": "http.request", "body": body, "more_body": False}
+
+    scope = {
+        "type": "http",
+        "method": "POST",
+        "path": "/token",
+        "headers": [(b"content-type", b"application/x-www-form-urlencoded")],
+    }
+    return Request(scope, receive)
+
+
+class _Manager:
+    def __init__(self) -> None:
+        self.validated = 0
+
+    async def validate_private_key_jwt(self, **_: object) -> None:
+        self.validated += 1
+        raise ValueError("bad signature")
+
+
+def _authenticator(client: object) -> tuple[PrivateKeyJWTClientAuthenticator, _Manager]:
+    async def get_client(_client_id: str) -> object:
+        return client
+
+    manager = _Manager()
+    auth = PrivateKeyJWTClientAuthenticator(
+        provider=SimpleNamespace(get_client=get_client),  # type: ignore[arg-type]
+        cimd_manager=manager,  # type: ignore[arg-type]
+        token_endpoint_url="https://in-mcp.vaquill.ai/token",
+    )
+    return auth, manager
+
+
+_PORTAL_CLIENT = SimpleNamespace(
+    client_id=_PORTAL, token_endpoint_auth_method="private_key_jwt", cimd_document=object()
+)
+_PKCE_FORM = {
+    "grant_type": "authorization_code",
+    "code": "c",
+    "redirect_uri": "https://chatgpt.com/connector/oauth/0D0YLSyTpO0d",
+    "code_verifier": "v" * 43,
+    "client_id": _PORTAL,
+}
+
+
+@pytest.fixture
+def public_cimd_auth():
+    original = PrivateKeyJWTClientAuthenticator.authenticate_request
+    assert cimd_resilience.install_public_cimd_token_auth()
+    yield
+    PrivateKeyJWTClientAuthenticator.authenticate_request = original  # type: ignore[method-assign]
+
+
+async def test_the_portal_pkce_only_token_request_is_accepted(public_cimd_auth: None) -> None:
+    auth, manager = _authenticator(_PORTAL_CLIENT)
+    assert await auth.authenticate_request(_token_request(_PKCE_FORM)) is _PORTAL_CLIENT
+    assert manager.validated == 0
+
+
+async def test_a_bad_assertion_is_still_rejected(public_cimd_auth: None) -> None:
+    auth, manager = _authenticator(_PORTAL_CLIENT)
+    form = {
+        **_PKCE_FORM,
+        "client_assertion_type": "urn:ietf:params:oauth:client-assertion-type:jwt-bearer",
+        "client_assertion": "a.b.c",
+    }
+    with pytest.raises(AuthenticationError):
+        await auth.authenticate_request(_token_request(form))
+    assert manager.validated == 1
+
+
+async def test_without_the_fix_the_portal_request_is_refused() -> None:
+    auth, _ = _authenticator(_PORTAL_CLIENT)
+    with pytest.raises(AuthenticationError, match="client_assertion_type"):
+        # FastMCP's own method, whatever another test installed on the class.
+        await cimd_resilience._original_authenticate(auth, _token_request(_PKCE_FORM))
+
+
+def test_the_live_proxy_installs_the_public_cimd_fallback(monkeypatch: pytest.MonkeyPatch) -> None:
+    original = PrivateKeyJWTClientAuthenticator.authenticate_request
+    try:
+        _provider(monkeypatch)
+        assert (
+            PrivateKeyJWTClientAuthenticator.authenticate_request
+            is cimd_resilience._authenticate_allowing_public_cimd
+        )
+    finally:
+        PrivateKeyJWTClientAuthenticator.authenticate_request = original  # type: ignore[method-assign]

@@ -963,6 +963,8 @@ def build_auth_provider():
     # a one-off 302 from chatgpt.com showed "Client Not Registered" on
     # 2026-12-10. See cimd_resilience.py.
     cimd_resilience.install(proxy)
+    # ChatGPT's portal client sends PKCE-only token requests; see cimd_resilience.py.
+    cimd_resilience.install_public_cimd_token_auth()
     return MultiAuth(server=proxy, verifiers=[RawApiKeyVerifier()])
 
 
