@@ -1,7 +1,19 @@
 {
   "mcpServers": {
     "vaquill": {
-      "url": "https://mcp.vaquill.ai/mcp"
+      "url": "https://mcp.vaquill.ai/mcp",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "authorizationUrl": "https://mcp.vaquill.ai/authorize",
+            "tokenUrl": "https://mcp.vaquill.ai/token",
+            "client": {
+              "mode": "cimd"
+            }
+          }
+        }
+      }
     }
   }
 }

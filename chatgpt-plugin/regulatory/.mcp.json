@@ -1,7 +1,19 @@
 {
   "mcpServers": {
     "vaquill": {
-      "url": "https://reg-mcp.vaquill.ai/mcp"
+      "url": "https://reg-mcp.vaquill.ai/mcp",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "authorizationUrl": "https://reg-mcp.vaquill.ai/authorize",
+            "tokenUrl": "https://reg-mcp.vaquill.ai/token",
+            "client": {
+              "mode": "cimd"
+            }
+          }
+        }
+      }
     }
   }
 }

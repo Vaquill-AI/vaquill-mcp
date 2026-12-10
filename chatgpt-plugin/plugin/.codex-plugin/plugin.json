@@ -25,7 +25,7 @@
   "mcpServers": "./.mcp.json",
   "name": "vaquill-ai-primary-law",
   "skills": "./skills",
-  "version": "1.0.7",
+  "version": "1.0.8",
   "extensions": {
     "com.openai": {
       "review": {

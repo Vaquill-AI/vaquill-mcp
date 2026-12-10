@@ -146,6 +146,18 @@ def problems(app: App) -> list[str]:
     servers = json.loads((app.plugin / ".mcp.json").read_text())["mcpServers"]
     if [s["url"] for s in servers.values()] != [app.server_url]:
         found.append(f".mcp.json must point at {app.server_url} only")
+    # portal (mcp_auth_incomplete): a new public submission declares its auth on the server entry
+    origin = app.server_url.rsplit("/", 1)[0]
+    want_auth = {
+        "type": "oauth",
+        "authorizationUrl": f"{origin}/authorize",
+        "tokenUrl": f"{origin}/token",
+        "client": {"mode": "cimd"},
+    }
+    for name, server in servers.items():
+        auth = server.get("extensions", {}).get("com.openai", {}).get("auth")
+        if auth != want_auth:
+            found.append(f".mcp.json server {name}: extensions.com.openai.auth must be {want_auth}")
     for path in app.plugin.rglob("*"):
         if path.is_file() and path.suffix in {".md", ".json"} and "—" in path.read_text():
             found.append(f"{path.relative_to(HERE)}: em dash")
