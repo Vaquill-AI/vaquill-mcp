@@ -25,7 +25,7 @@
   "mcpServers": "./.mcp.json",
   "name": "vaquill-ai-india-law",
   "skills": "./skills",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "extensions": {
     "com.openai": {
       "review": {
@@ -77,7 +77,7 @@
             }
           ]
         },
-        "demo_recording_url": "TODO-record-demo-video",
+        "demo_recording_url": "https://youtu.be/oqc_AdUWlJM",
         "commerce": false,
         "commerce_description": "The plugin does not sell anything or take payments in ChatGPT. Tool calls draw on the user's existing Vaquill AI account."
       },
