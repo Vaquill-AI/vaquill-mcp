@@ -9,7 +9,7 @@
     "defaultPrompt": [
       "Which section of the Bharatiya Nyaya Sanhita replaced IPC section 420? Quote both.",
       "Find Supreme Court judgments on the right to privacy under Article 21 and summarize the leading one.",
-      "Check these citations: s.302 IPC, O. 39 R. 1 CPC, Art. 21 of the Constitution"
+      "Check these citations: s.302 IPC, s.138 Negotiable Instruments Act"
     ],
     "developerName": "Vaquill AI",
     "displayName": "Vaquill AI India Law",
@@ -25,7 +25,7 @@
   "mcpServers": "./.mcp.json",
   "name": "vaquill-ai-india-law",
   "skills": "./skills",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "extensions": {
     "com.openai": {
       "review": {

@@ -7,8 +7,8 @@
     "capabilities": [],
     "category": "Education & Research",
     "defaultPrompt": [
-      "What has SEBI published on mutual funds in the last month?",
-      "Open the latest RBI circular on digital lending and summarize it.",
+      "Find the SEBI master circular for stock brokers and summarize it.",
+      "Open the RBI directions on peer to peer lending platforms and summarize them.",
       "What new Indian regulatory publications have appeared this week?"
     ],
     "developerName": "Vaquill AI",
@@ -25,7 +25,7 @@
   "mcpServers": "./.mcp.json",
   "name": "vaquill-ai-india-regulatory",
   "skills": "./skills",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "extensions": {
     "com.openai": {
       "review": {
@@ -39,15 +39,15 @@
             },
             {
               "description": "Answer a question by searching regulatory publications.",
-              "prompt": "Find SEBI circulars on mutual fund expense ratios.",
+              "prompt": "Find the SEBI master circulars on mutual funds.",
               "tools_triggered": "search_regulatory_documents",
-              "expected_behavior": "Ranked SEBI circulars with title, publication date, reference number and a link to the publisher's page, with credit to the publisher."
+              "expected_behavior": "Ranked SEBI master circulars on mutual funds with title, publication date and a link to the publisher's page, with credit to the publisher."
             },
             {
               "description": "Find a document and read it in full.",
-              "prompt": "Open the most recent RBI circular on digital lending and summarize it.",
+              "prompt": "Open the RBI directions on peer to peer lending platforms and summarize them.",
               "tools_triggered": "search_regulatory_documents, get_regulatory_document",
-              "expected_behavior": "The circular's title, date and reference number, a summary drawn only from its extracted text, and a link to the publisher's page."
+              "expected_behavior": "The directions' title, date and reference number, a summary drawn only from their extracted text, and a link to the publisher's page."
             },
             {
               "description": "Follow what is new from a date.",

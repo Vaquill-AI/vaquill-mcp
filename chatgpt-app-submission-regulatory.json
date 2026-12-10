@@ -80,18 +80,18 @@
     },
     {
       "description": "Answer a question by searching regulatory publications.",
-      "user_prompt": "Find SEBI circulars on mutual fund expense ratios.",
+      "user_prompt": "Find the SEBI master circulars on mutual funds.",
       "file_attachment_urls": null,
       "tools_triggered": "search_regulatory_documents",
-      "expected_output": "Ranked SEBI circulars with title, publication date, reference number and a link to the publisher's page, with credit to the publisher.",
+      "expected_output": "Ranked SEBI master circulars on mutual funds with title, publication date and a link to the publisher's page, with credit to the publisher.",
       "expected_output_url": null
     },
     {
       "description": "Find a document and read it in full.",
-      "user_prompt": "Open the most recent RBI circular on digital lending and summarize it.",
+      "user_prompt": "Open the RBI directions on peer to peer lending platforms and summarize them.",
       "file_attachment_urls": null,
       "tools_triggered": "search_regulatory_documents, get_regulatory_document",
-      "expected_output": "The circular's title, date and reference number, a summary drawn only from its extracted text, and a link to the publisher's page.",
+      "expected_output": "The directions' title, date and reference number, a summary drawn only from their extracted text, and a link to the publisher's page.",
       "expected_output_url": null
     },
     {
