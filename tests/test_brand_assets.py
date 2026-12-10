@@ -3,7 +3,7 @@
 Asserted on what a client actually receives: the bytes at `/icon.png` must be
 a square PNG under the 10,240-byte ceiling OpenAI's app tooling enforces, the
 favicon must be a real ICO, both must be reachable past the root Mount, and the
-icon list must keep the lockup FIRST so the consent screen is unchanged.
+icon list must put the square icon FIRST, with the lockup second.
 """
 
 from __future__ import annotations
@@ -107,20 +107,26 @@ def test_assets_are_routed_before_the_root_mount(_live_api: None) -> None:
     assert max(asset_positions) < first_mount
 
 
-async def test_lockup_stays_first_and_the_square_icon_follows(
+async def test_square_icon_comes_first_and_the_lockup_follows(
     _live_india: None, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """The consent screen renders icons[0] only, sized for the wide lockup."""
+    """Clients that take icons[0] get the square, same-host icon.
+
+    With the off-host 512x191 lockup first, those clients dropped it and showed
+    no logo (2026-12-10). The consent screen keeps the lockup through the skin
+    (tested in test_remote_mcp_path.py).
+    """
     monkeypatch.setenv("VAQUILL_PUBLIC_URL", "https://mcp.example.test")
     from vaquill_mcp.remote import create_remote_server
 
     for jurisdiction in ("US", "IN"):
         icons = create_remote_server(jurisdiction).icons
-        assert icons[0].src == _LOCKUP, jurisdiction
-        square = icons[1]
+        square = icons[0]
         assert square.src == "https://mcp.example.test/icon.png", jurisdiction
         assert square.mime_type == "image/png"
         assert square.sizes == ["128x128"]
+        assert icons[1].src == _LOCKUP, jurisdiction
+        assert icons[1].sizes == ["512x191"]
 
 
 @pytest.mark.parametrize(

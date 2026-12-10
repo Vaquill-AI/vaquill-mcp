@@ -8,7 +8,8 @@ reach that log, so this server reports them itself:
 * the backend could not be reached at all, or did not answer in time;
 * a 5xx answered by the edge rather than the backend (Traefik, or uvicorn
   shedding load), recognised by the missing `X-Request-ID` the backend's
-  middleware puts on every answer it sends;
+  middleware puts on every answer it sends (why a 504 counts too, see
+  `report_edge_status`);
 * a tool that crashed inside this server, a call that arrived with no key, or a
   call whose arguments failed the tool's schema (FastMCP answers it before any
   request is built, so the backend never logs it).
@@ -164,10 +165,31 @@ def report_transport_failure(request: httpx2.Request, exc: BaseException) -> Non
 
 
 def report_edge_status(request: httpx2.Request, response: httpx2.Response) -> None:
-    """A final 5xx the backend did not send (no X-Request-ID), so it is in no log."""
+    """A final 5xx with no X-Request-ID: the backend never answered, so it is in no log.
+
+    Traefik or uvicorn answered instead (shedding load, or no healthy backend).
+
+    A 504 needs one more fact to mean the same. Cloudflare, which fronts the API,
+    replaces any origin 504 with its own page, dropping the app's JSON body and its
+    X-Request-ID. Measured 2026-12-03 18:51Z: GET /api/v1/us/opinions/{id}/citations
+    hit the case-law statement cap, the backend logged its own 504 and alerted, and
+    this line arrived with no request id saying "not the app". The backend therefore
+    answers its own timeouts (database caps, upstream calls) as 503 `upstream_timeout`
+    on every route this server calls, which Cloudflare passes through intact. With
+    that backend deployed, a 504 with no request id is Traefik timing out. Deploy the
+    backend change BEFORE this line ships, or an app 504 is again labelled the edge.
+    """
     if response.status_code < 500 or response.headers.get("x-request-id"):
         return
     path = _inert(request.url.path)
+    if response.status_code == 504:
+        report(
+            "edge_5xx",
+            f"504|{path}",
+            f":rotating_light: *MCP got HTTP 504 from the edge* (an edge timeout; the app"
+            f" answers its own timeouts as 503) on {request.method} {path}",
+        )
+        return
     report(
         "edge_5xx",
         f"{response.status_code}|{path}",

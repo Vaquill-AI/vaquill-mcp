@@ -53,14 +53,8 @@ _US_HIDDEN: dict[str, frozenset[str]] = {
             "updatedSince", "isLaw",
         }
     ),
-    "search_state_registers": frozenset(
-        {
-            "fields", "states", "page", "docNumber", "volume", "issue", "updatedFrom",
-            "updatedTo", "filingDateFrom", "filingDateTo", "hearingDateFrom", "hearingDateTo",
-            "effectiveDateFrom", "effectiveDateTo", "registerCite", "rulemakingId", "includeBody",
-            "statutoryAuthority", "sort", "commentOpenOn",
-        }
-    ),
+    # `states` is the same filter as `state`; every other API filter is published.
+    "search_state_registers": frozenset({"fields", "states"}),
     "search_local_law": frozenset(
         {"excerptChars", "placeType", "changedSince", "includeBody", "offset", "groupBy"}
     ),
@@ -174,6 +168,69 @@ _US_PARAM_TEXT: dict[tuple[str, str], str] = {
     ): "Words, a quoted phrase, a citation, a code section or a bill number.",
     ("search_session_laws", "state"): "Same as jurisdiction.",
     ("search_state_registers", "agency"): "Agency name contains this text.",
+    ("search_state_registers", "affectedRule"): (
+        "A rule the notice affects, by citation or prefix, e.g. `16 TAC`."
+    ),
+    ("search_state_registers", "statutoryAuthority"): (
+        "Statutory authority citation starts with this text."
+    ),
+    ("search_state_registers", "docNumber"): (
+        "The register's filing or document number, exact match."
+    ),
+    ("search_state_registers", "registerCite"): (
+        "The register's printed cite, exact, e.g. `51 TexReg 7864`."
+    ),
+    ("search_state_registers", "rulemakingId"): (
+        "All notices of one rulemaking, by a hit's `rulemakingId`. Needs one state."
+    ),
+    ("search_state_registers", "volume"): (
+        "Volume as printed. Needs one state."
+    ),
+    ("search_state_registers", "issue"): (
+        "Issue label as printed. Needs one state."
+    ),
+    ("search_state_registers", "page"): (
+        "Printed register page the notice includes. Needs `volume` and one state."
+    ),
+    ("search_state_registers", "commentOpenOn"): (
+        "Comments open on this day, YYYY-MM-DD."
+    ),
+    ("search_state_registers", "commentDeadlineFrom"): (
+        "Comment deadline on or after, YYYY-MM-DD."
+    ),
+    ("search_state_registers", "commentDeadlineTo"): (
+        "Comment deadline on or before, YYYY-MM-DD."
+    ),
+    ("search_state_registers", "effectiveDateFrom"): (
+        "Effective on or after, YYYY-MM-DD."
+    ),
+    ("search_state_registers", "effectiveDateTo"): (
+        "Effective on or before, YYYY-MM-DD."
+    ),
+    ("search_state_registers", "hearingDateFrom"): (
+        "Hearing on or after, YYYY-MM-DD."
+    ),
+    ("search_state_registers", "hearingDateTo"): (
+        "Hearing on or before, YYYY-MM-DD."
+    ),
+    ("search_state_registers", "filingDateFrom"): (
+        "Filed on or after, YYYY-MM-DD."
+    ),
+    ("search_state_registers", "filingDateTo"): (
+        "Filed on or before, YYYY-MM-DD."
+    ),
+    ("search_state_registers", "updatedFrom"): (
+        "Added or changed in our store at or after this ISO 8601 time."
+    ),
+    ("search_state_registers", "updatedTo"): (
+        "Added or changed in our store at or before this ISO 8601 time."
+    ),
+    ("search_state_registers", "includeBody"): (
+        "Add each notice's full text; `limit` at most 20."
+    ),
+    ("search_state_registers", "sort"): (
+        "Default `relevance` with `query`, else `newest`. `effectiveDate` is earliest first."
+    ),
     (
         "search_state_registers",
         "noticeType",

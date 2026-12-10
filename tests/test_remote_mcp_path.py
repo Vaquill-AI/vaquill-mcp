@@ -790,6 +790,42 @@ def test_no_vendor_naming_survives_on_the_consent_screen() -> None:
     assert _skin_html(skinned) == skinned
 
 
+@pytest.mark.parametrize(
+    "icon_url",
+    ["https://mcp.vaquill.ai/icon.png", None],
+    ids=["square-icon-first", "no-server-icon"],
+)
+def test_the_consent_screen_shows_the_lockup_whatever_icons_0_is(icon_url: str | None) -> None:
+    """The consent logo is the wide lockup, though `icons[0]` is now the square icon.
+
+    FastMCP renders `icons[0].src` as the page logo, and the skin sizes `.logo`
+    for the 512x191 lockup. Since 2026-12-10 the square icon leads the list (for
+    clients that take the first icon), so the skin points the logo back at the
+    lockup. With no icon at all FastMCP would show its own logo; that becomes the
+    lockup too.
+    """
+    from fastmcp.server.auth.oauth_proxy.ui import create_consent_html
+
+    from vaquill_mcp.brand_assets import LOCKUP_URL
+    from vaquill_mcp.oauth import _skin_html
+
+    page = create_consent_html(
+        client_id="https://chatgpt.com/oauth/client.json",
+        redirect_uri="https://chatgpt.com/connector_platform_oauth_redirect",
+        scopes=[],
+        txn_id="txn",
+        csrf_token="csrf",
+        client_name="ChatGPT",
+        server_name="Vaquill AI India Law",
+        server_icon_url=icon_url,
+        server_website_url="https://www.vaquill.ai",
+    )
+    skinned = _skin_html(page)
+    assert f'<img src="{LOCKUP_URL}" alt="Vaquill AI India Law" class="logo" />' in skinned
+    assert skinned.count('class="logo"') == 1
+    assert _skin_html(skinned) == skinned
+
+
 def test_the_help_link_swap_bails_on_markup_it_does_not_recognise() -> None:
     """Degrade to the vendor's tooltip, never to a page with a hole in it.
 

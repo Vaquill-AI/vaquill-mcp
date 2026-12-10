@@ -1083,19 +1083,31 @@
       },
       "search_state_registers": {
         "annotationTitle": "Search State Registers",
-        "description": "Search state administrative register notices (proposed, adopted, emergency rules, hearings, comment periods). Open one with get_rulemaking_record.",
+        "description": "Search state administrative register notices (proposed, adopted, emergency rules, hearings, comment periods). Needs `state` or `query`. A comment deadline printed before its own issue date (Oregon misprint) is not in `commentDeadline`; it appears as `details.commentDeadlinePrinted`. Open one with get_rulemaking_record.",
         "schema": {
-          "properties.affectedRule.description": "A rule the notice affects.",
+          "properties.affectedRule.description": "A rule the notice affects, by citation or prefix, e.g. `16 TAC`.",
           "properties.agency.description": "Agency name contains this text.",
-          "properties.commentDeadlineFrom.description": "Comment deadline on or after this day (YYYY-MM-DD), inclusive.",
-          "properties.commentDeadlineTo.description": "Comment deadline on or before this day (YYYY-MM-DD), inclusive.",
+          "properties.commentDeadlineFrom.description": "Comment deadline on or after, YYYY-MM-DD.",
+          "properties.commentDeadlineTo.description": "Comment deadline on or before, YYYY-MM-DD.",
+          "properties.commentOpenOn.description": "Comments open on this day, YYYY-MM-DD.",
           "properties.cursor.description": "nextCursor from the previous page.",
+          "properties.docNumber.description": "The register's filing or document number, exact match.",
+          "properties.effectiveDateFrom.description": "Effective on or after, YYYY-MM-DD.",
+          "properties.effectiveDateTo.description": "Effective on or before, YYYY-MM-DD.",
+          "properties.filingDateFrom.description": "Filed on or after, YYYY-MM-DD.",
+          "properties.filingDateTo.description": "Filed on or before, YYYY-MM-DD.",
+          "properties.hearingDateFrom.description": "Hearing on or after, YYYY-MM-DD.",
+          "properties.hearingDateTo.description": "Hearing on or before, YYYY-MM-DD.",
+          "properties.includeBody.description": "Add each notice's full text; `limit` at most 20.",
+          "properties.issue.description": "Issue label as printed. Needs one state.",
           "properties.issueDateFrom.description": "Register issue date on or after this day (YYYY-MM-DD).",
           "properties.issueDateTo.description": "Register issue date on or before this day (YYYY-MM-DD).",
           "properties.limit.default": 20,
           "properties.limit.description": "Results per page.",
           "properties.noticeType.description": "The publisher's notice kind, e.g. `Proposed Rules`.",
+          "properties.page.description": "Printed register page the notice includes. Needs `volume` and one state.",
           "properties.query.description": "Keywords over the notice title, body, agency and cite.",
+          "properties.registerCite.description": "The register's printed cite, exact, e.g. `51 TexReg 7864`.",
           "properties.response_format.default": "detailed",
           "properties.response_format.description": "concise drops empty fields, repeated text and extra links; ids stay.",
           "properties.response_format.enum": [
@@ -1112,7 +1124,21 @@
             "executive_order",
             "other"
           ],
-          "properties.state.description": "One two-letter code or a list."
+          "properties.rulemakingId.description": "All notices of one rulemaking, by a hit's `rulemakingId`. Needs one state.",
+          "properties.sort.description": "Default `relevance` with `query`, else `newest`. `effectiveDate` is earliest first.",
+          "properties.sort.enum": [
+            "relevance",
+            "newest",
+            "oldest",
+            "commentDeadline",
+            "effectiveDate",
+            "updated"
+          ],
+          "properties.state.description": "One two-letter code or a list.",
+          "properties.statutoryAuthority.description": "Statutory authority citation starts with this text.",
+          "properties.updatedFrom.description": "Added or changed in our store at or after this ISO 8601 time.",
+          "properties.updatedTo.description": "Added or changed in our store at or before this ISO 8601 time.",
+          "properties.volume.description": "Volume as printed. Needs one state."
         },
         "title": "Search State Registers"
       },

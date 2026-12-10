@@ -83,7 +83,6 @@ from fastmcp import FastMCP
 from fastmcp.server.dependencies import get_http_request
 from fastmcp.server.providers.openapi import OpenAPIProvider
 from fastmcp.exceptions import ToolError
-from mcp.types import Icon
 
 from vaquill_mcp.argument_errors import ReadableArgumentErrors
 from vaquill_mcp.credential_errors import CredentialErrors
@@ -91,7 +90,7 @@ from vaquill_mcp import protocol_settings
 from vaquill_mcp import __version__
 from vaquill_mcp.aliases import register_aliases
 from vaquill_mcp.us_tools import register_us_tools
-from vaquill_mcp.brand_assets import square_icon
+from vaquill_mcp.brand_assets import server_icons
 from vaquill_mcp.case_search_lock import CaseSearchSerializingTransport
 from vaquill_mcp.observability import ToolCallLog
 from vaquill_mcp.citation_links import CitationReadyResults
@@ -494,9 +493,10 @@ def create_remote_server(
     # before granting access to their account, and a generic vendor logo there
     # invites exactly the "is this real?" hesitation it exists to resolve.
     #
-    # The lockup stays FIRST because the consent screen reads only `icons[0]`.
-    # The square icon follows it for clients that list apps by a square tile;
-    # see brand_assets.py for why it is served from this host.
+    # The square icon, on this host, comes FIRST: clients that take `icons[0]`
+    # showed no logo while the off-host wide lockup led the list. The consent
+    # screen still shows the lockup (oauth.py points its logo at it); see
+    # brand_assets.py.
     protocol_settings.apply()
     server = FastMCP(
         name,
@@ -504,13 +504,7 @@ def create_remote_server(
         instructions=instructions_for(jurisdiction),
         lifespan=_lifespan,
         auth=auth,
-        icons=[
-            Icon(
-                src="https://www.vaquill.ai/brand/lockup/vaquill-lockup-color-512w.png",
-                mime_type="image/png",
-            ),
-            square_icon(),
-        ],
+        icons=server_icons(),
         website_url="https://www.vaquill.ai",
     )
 

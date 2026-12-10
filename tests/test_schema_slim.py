@@ -33,7 +33,12 @@ from vaquill_mcp.schema_slim import (
     slim_input_schema,
     uncurated_overruns,
 )
-from vaquill_mcp.server import _derive_mcp_names, is_deprecated_operation, is_excluded_route
+from vaquill_mcp.server import (
+    _derive_mcp_names,
+    _hide_params,
+    is_deprecated_operation,
+    is_excluded_route,
+)
 
 _FIXTURES = pathlib.Path(__file__).resolve().parent / "fixtures"
 
@@ -166,6 +171,9 @@ def test_no_uncurated_parameter_exceeds_the_budget(jurisdiction: str, tool: str)
     A new endpoint, or a new filter on an existing one, arrives with whatever
     prose the API reference needed. Without this it ships straight into every
     caller's context on every turn and nothing says so.
+
+    Read on the schema a model receives: a parameter the server hides (such as
+    `Idempotency-Key`, hidden on every tool) costs no tokens, so it needs no entry.
     """
     if jurisdiction == "US":
         # The US catalogue is compacted after slimming (schema_compact.py), which cuts every
@@ -183,7 +191,7 @@ def test_no_uncurated_parameter_exceeds_the_budget(jurisdiction: str, tool: str)
         ]
         assert not long, f"US {tool}: compacted descriptions over budget: {long}"
         return
-    overruns = uncurated_overruns(tool, _CATALOGUES[jurisdiction][tool])
+    overruns = uncurated_overruns(tool, _hide_params(tool, _CATALOGUES[jurisdiction][tool]))
     assert not overruns, (
         f"{jurisdiction} {tool}: parameters inherit descriptions over "
         f"{_DESCRIPTION_BUDGET} chars with no curated entry: {overruns}. Add one to "

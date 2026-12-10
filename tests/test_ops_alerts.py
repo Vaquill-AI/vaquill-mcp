@@ -83,6 +83,32 @@ async def test_an_edge_5xx_is_reported_and_an_app_5xx_is_not(posted: list[str]) 
     assert "secret" not in posted[0]
 
 
+async def test_a_504_without_a_request_id_is_an_edge_timeout(posted: list[str]) -> None:
+    # 2026-12-03 18:51Z: the app's case-law timeout 504 reached the MCP as Cloudflare's
+    # own page (no JSON, no X-Request-ID). The backend now answers its own timeouts as
+    # 503, so a 504 with no request id is the edge, and the line says why.
+    request = httpx2.Request("GET", "https://api.vaquill.ai/api/v1/us/opinions/USOP_X/citations")
+    cloudflare_page = httpx2.Response(
+        504,
+        headers={"Content-Type": "text/html; charset=UTF-8", "Server": "cloudflare"},
+        text="<html><title>api.vaquill.ai | 504: Gateway time-out</title></html>",
+    )
+    ops_alerts.report_edge_status(request, cloudflare_page)
+    # The app's own timeout answer arrives intact with its request id: the backend's to report.
+    app_answer = httpx2.Response(
+        503,
+        headers={"X-Request-ID": "rid-1"},
+        json={"detail": "Query timeout: ...", "code": "upstream_timeout"},
+    )
+    ops_alerts.report_edge_status(request, app_answer)
+    await _drain()
+    assert len(posted) == 1
+    line = posted[0]
+    assert "HTTP 504 from the edge" in line
+    assert "the app answers its own timeouts as 503" in line
+    assert "/api/v1/us/opinions/USOP_X/citations" in line
+
+
 def _client(handler) -> httpx2.AsyncClient:
     return httpx2.AsyncClient(
         transport=_RetryTransport(httpx2.MockTransport(handler)),

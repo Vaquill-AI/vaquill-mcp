@@ -85,6 +85,8 @@ from fastmcp.server.auth import AccessToken, TokenVerifier
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import Response
 
+from vaquill_mcp import cimd_resilience
+from vaquill_mcp.brand_assets import LOCKUP_URL
 from vaquill_mcp.connector_channel import (
     TOKEN_REQUEST,
     classify_client,
@@ -957,6 +959,10 @@ def build_auth_provider():
         # is right.
         require_authorization_consent="remember",
     )
+    # Retry a failed client-metadata fetch and fall back to the last good copy:
+    # a one-off 302 from chatgpt.com showed "Client Not Registered" on
+    # 2026-12-10. See cimd_resilience.py.
+    cimd_resilience.install(proxy)
     return MultiAuth(server=proxy, verifiers=[RawApiKeyVerifier()])
 
 
@@ -1367,6 +1373,18 @@ def _rebrand_help_link(html: str) -> str:
     return html[:start] + _HELP_LINK_HTML + html[end + len("</div>") :]
 
 
+#: FastMCP's one logo image (`fastmcp.utilities.ui.create_logo`). Its `src` is
+#: `icons[0]`, which is now the square icon (brand_assets.py), or FastMCP's own
+#: logo on a page rendered with no server. The skin sizes `.logo` for the wide
+#: lockup, so the page gets the lockup whatever src arrived.
+_LOGO_IMG = re.compile(r'<img src="[^"]*"( alt="[^"]*" class="logo" />)')
+
+
+def _use_lockup_logo(html: str) -> str:
+    """Point the page's logo at the wide lockup. Untouched if there is none."""
+    return _LOGO_IMG.sub(lambda m: f'<img src="{LOCKUP_URL}"{m.group(1)}', html, count=1)
+
+
 def _skin_html(html: str) -> str:
     """Brand one HTML response, whichever of the two shapes it arrives in.
 
@@ -1378,7 +1396,7 @@ def _skin_html(html: str) -> str:
     into a broken authorization.
     """
     if "</style>" in html:
-        return _inject_brand_css(_rebrand_help_link(html))
+        return _inject_brand_css(_rebrand_help_link(_use_lockup_logo(html)))
     if "<html" in html.lower():
         return html
     return _wrap_bare_fragment(html)

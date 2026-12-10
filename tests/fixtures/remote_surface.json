@@ -10,15 +10,17 @@
     "icons": [
       {
         "mimeType": "image/png",
-        "sizes": [],
-        "src": "https://www.vaquill.ai/brand/lockup/vaquill-lockup-color-512w.png"
-      },
-      {
-        "mimeType": "image/png",
         "sizes": [
           "128x128"
         ],
         "src": "https://mcp.vaquill.ai/icon.png"
+      },
+      {
+        "mimeType": "image/png",
+        "sizes": [
+          "512x191"
+        ],
+        "src": "https://www.vaquill.ai/brand/lockup/vaquill-lockup-color-512w.png"
       }
     ],
     "pricedDescriptions": {
@@ -64,15 +66,17 @@
     "icons": [
       {
         "mimeType": "image/png",
-        "sizes": [],
-        "src": "https://www.vaquill.ai/brand/lockup/vaquill-lockup-color-512w.png"
-      },
-      {
-        "mimeType": "image/png",
         "sizes": [
           "128x128"
         ],
         "src": "https://mcp.vaquill.ai/icon.png"
+      },
+      {
+        "mimeType": "image/png",
+        "sizes": [
+          "512x191"
+        ],
+        "src": "https://www.vaquill.ai/brand/lockup/vaquill-lockup-color-512w.png"
       }
     ],
     "pricedDescriptions": {

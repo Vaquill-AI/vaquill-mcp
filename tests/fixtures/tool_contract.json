@@ -1488,7 +1488,37 @@
           "commentDeadlineTo": {
             "type": "string"
           },
+          "commentOpenOn": {
+            "type": "string"
+          },
           "cursor": {
+            "type": "string"
+          },
+          "docNumber": {
+            "type": "string"
+          },
+          "effectiveDateFrom": {
+            "type": "string"
+          },
+          "effectiveDateTo": {
+            "type": "string"
+          },
+          "filingDateFrom": {
+            "type": "string"
+          },
+          "filingDateTo": {
+            "type": "string"
+          },
+          "hearingDateFrom": {
+            "type": "string"
+          },
+          "hearingDateTo": {
+            "type": "string"
+          },
+          "includeBody": {
+            "type": "boolean"
+          },
+          "issue": {
             "type": "string"
           },
           "issueDateFrom": {
@@ -1505,7 +1535,15 @@
           "noticeType": {
             "type": "string"
           },
+          "page": {
+            "maximum": 1000000,
+            "minimum": 1,
+            "type": "integer"
+          },
           "query": {
+            "type": "string"
+          },
+          "registerCite": {
             "type": "string"
           },
           "ruleAction": {
@@ -1520,11 +1558,37 @@
             ],
             "type": "string"
           },
+          "rulemakingId": {
+            "type": "string"
+          },
+          "sort": {
+            "enum": [
+              "relevance",
+              "newest",
+              "oldest",
+              "commentDeadline",
+              "effectiveDate",
+              "updated"
+            ],
+            "type": "string"
+          },
           "state": {
             "items": {
               "type": "string"
             },
             "type": "array"
+          },
+          "statutoryAuthority": {
+            "type": "string"
+          },
+          "updatedFrom": {
+            "type": "string"
+          },
+          "updatedTo": {
+            "type": "string"
+          },
+          "volume": {
+            "type": "string"
           }
         },
         "type": "object"

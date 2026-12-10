@@ -19,13 +19,19 @@ So the square icon is a packaged file served at `/icon.png` on this host,
 128x128 and well under the 10 KB ceiling, and `/favicon.ico` stops 404ing on
 the consent page.
 
-THE LOCKUP STAYS FIRST
-======================
+THE SQUARE ICON COMES FIRST
+===========================
 
-FastMCP's consent screen renders `icons[0]` and nothing else, and the brand
-skin in oauth.py sizes that slot for the wide lockup. The square icon is
-therefore APPENDED. A client choosing by `sizes` finds it; the consent page is
-unchanged.
+Until 2026-12-10 the lockup was `icons[0]` and the square icon was appended,
+because FastMCP's consent screen renders `icons[0]` and the brand skin sizes
+that slot for the wide lockup. Clients that take the first icon (rather than
+choosing by `sizes`) then got the off-host, 37 KB, wide image, dropped it, and
+showed no logo; the owner saw the logo "sometimes" and not others.
+
+So the order is now square first, lockup second (`server_icons`), and the
+consent screen keeps the lockup by a different route: the skin in oauth.py
+points the page's one `class="logo"` image at `LOCKUP_URL`, whatever FastMCP
+put there.
 
 The bytes are read once, at import, because they never change for the life of
 a process and a missing asset should fail the boot rather than the first
@@ -46,6 +52,11 @@ from starlette.routing import Route
 SQUARE_ICON_PATH = "/icon.png"
 FAVICON_PATH = "/favicon.ico"
 SQUARE_ICON_SIZE = "128x128"
+
+# The wide wordmark lockup on the marketing site. Second in the server's icon list
+# and the logo on the consent screen (see the module docstring).
+LOCKUP_URL = "https://www.vaquill.ai/brand/lockup/vaquill-lockup-color-512w.png"
+LOCKUP_SIZE = "512x191"
 
 # The production origin, used only when VAQUILL_PUBLIC_URL is unset (a local
 # checkout). The icon is a public brand asset, so a dev server pointing at the
@@ -82,6 +93,14 @@ def square_icon() -> Icon:
         mime_type="image/png",
         sizes=[SQUARE_ICON_SIZE],
     )
+
+
+def server_icons() -> list[Icon]:
+    """The icon list every hosted server publishes: square first, lockup second."""
+    return [
+        square_icon(),
+        Icon(src=LOCKUP_URL, mime_type="image/png", sizes=[LOCKUP_SIZE]),
+    ]
 
 
 async def _square_icon(_request: Request) -> Response:

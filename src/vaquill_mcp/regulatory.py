@@ -1174,12 +1174,10 @@ def create_regulatory_server(
             finally:
                 await owned.aclose()
 
-    # `icons` and `website_url` are what the OAuth consent screen renders: it
-    # reads `icons[0]` and `website_url` off this object, so without them the
-    # screen a user checks before granting access shows FastMCP's own logo.
-    from mcp.types import Icon
-
-    from vaquill_mcp.brand_assets import square_icon
+    # `icons` and `website_url` are what clients and the OAuth consent screen
+    # render. Square icon first for clients that take `icons[0]`; the consent
+    # screen shows the lockup regardless (oauth.py). See brand_assets.py.
+    from vaquill_mcp.brand_assets import server_icons
 
     protocol_settings.apply()
     mcp = FastMCP(
@@ -1188,13 +1186,7 @@ def create_regulatory_server(
         instructions=instructions_for(CORPUS),
         lifespan=lifespan,
         auth=auth,
-        icons=[
-            Icon(
-                src="https://www.vaquill.ai/brand/lockup/vaquill-lockup-color-512w.png",
-                mime_type="image/png",
-            ),
-            square_icon(),
-        ],
+        icons=server_icons(),
         website_url="https://www.vaquill.ai",
     )
     register_regulatory_tools(mcp, client, costs)

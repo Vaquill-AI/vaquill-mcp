@@ -920,7 +920,8 @@ _HIDDEN_PARAMS: dict[str, frozenset[str]] = {
 # Hidden on EVERY tool. `Idempotency-Key` is owned by the server, never the model: the backend's
 # schema example is a fixed UUID that clients copy verbatim, so one key reached 28 different
 # tools and every call after the first got a 422 (2026-11-16). The hosted transport sends its own
-# fresh key per call (`remote._RetryTransport`).
+# fresh key per call (`remote._RetryTransport`). The local stdio client sends none, because it
+# never retries (see the client built in `create_server`).
 _ALWAYS_HIDDEN_PARAMS: frozenset[str] = frozenset({"Idempotency-Key"})
 
 
@@ -1105,6 +1106,10 @@ def create_server(jurisdiction: str | None = None) -> FastMCP:
         timeout=httpx2.Timeout(timeout, connect=10.0),
         # Parallel case-law searches on one key 429 at the backend; queue them here.
         transport=CaseSearchSerializingTransport(httpx2.AsyncHTTPTransport()),
+        # This transport queues and never retries, so each charged POST is sent exactly
+        # once and needs no `Idempotency-Key` (hidden from the model on every tool). If a
+        # retry is ever added here, set one fresh key per request BEFORE its retry loop,
+        # as `remote._RetryTransport` does, or a retried POST bills twice.
     )
 
     # Lifespan context manager to cleanly close the httpx client on shutdown.

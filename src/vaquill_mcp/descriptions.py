@@ -1092,17 +1092,13 @@ PARAM_DESCRIPTIONS_BY_TOOL: dict[tuple[str, str], str] = {
 }
 
 # Keyed by parameter name alone, applying wherever that name appears, in EVERY
-# jurisdiction. Reserved for parameters that are genuinely THE SAME everywhere,
-# such as `Idempotency-Key`. A name that means one thing in the US and another in
-# India (`act_id`, 2026-11-25) belongs in the tool-scoped table above, never
-# here. A tool-scoped entry above wins.
-PARAM_DESCRIPTIONS: dict[str, str] = {
-    "Idempotency-Key": (
-        "Optional, 16 to 255 visible ASCII characters (a UUIDv4 is ideal). A retry "
-        "with the same key and request replays the original 2xx for 24 hours "
-        "without charging again; the same key with a different request is rejected."
-    ),
-}
+# jurisdiction. Reserved for parameters that are genuinely THE SAME everywhere.
+# A name that means one thing in the US and another in India (`act_id`,
+# 2026-11-25) belongs in the tool-scoped table above, never here. A tool-scoped
+# entry above wins.
+# Empty since 2026-12-03: its one entry described `Idempotency-Key`, which
+# `server._ALWAYS_HIDDEN_PARAMS` removes from every tool, so no model ever saw it.
+PARAM_DESCRIPTIONS: dict[str, str] = {}
 
 
 # ---------------------------------------------------------------------------
@@ -1310,7 +1306,9 @@ US_CATALOGUE_DESCRIPTIONS: dict[str, str] = {
     ),
     "search_state_registers": (
         "Search state administrative register notices (proposed, adopted, emergency "
-        "rules, hearings, comment periods). Open one with get_rulemaking_record."
+        "rules, hearings, comment periods). Needs `state` or `query`. A comment deadline "
+        "printed before its own issue date (Oregon misprint) is not in `commentDeadline`; "
+        "it appears as `details.commentDeadlinePrinted`. Open one with get_rulemaking_record."
     ),
     "search_us_bills": (
         "Keyword search over federal and state bills, one result per bill. Read with "
