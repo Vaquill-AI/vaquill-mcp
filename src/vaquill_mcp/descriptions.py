@@ -216,7 +216,7 @@ TOOL_DESCRIPTIONS: dict[str, str] = {
     ),
     # --- India: case law and tribunals; acts versions and feed ---------------
     "get_changes": (
-        "The act-level change feed of the weekly corpus sync, oldest first: "
+        "The act-level change feed of the nightly corpus sync, oldest first: "
         "acts newly loaded, text replaced, or amendment record updated, each "
         "with its versionId after the change. Use to see what moved since a "
         "date (since, YYYY-MM-DD) or to keep a copy current: pass the last "
@@ -1400,7 +1400,7 @@ IN_CATALOGUE_DESCRIPTIONS: dict[str, str] = {
         "whenever an old criminal section number appears."
     ),
     "get_changes": (
-        "Acts loaded, changed or re-recorded by the weekly sync since a date, oldest first. "
+        "Acts loaded, changed or re-recorded by the nightly sync since a date, oldest first. "
         "actId narrows to one act (its stored states: india_act_record include=versions). "
         "Dates are when the sync saw the change, not legal effective dates."
     ),

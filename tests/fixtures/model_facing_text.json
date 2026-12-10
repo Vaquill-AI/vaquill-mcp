@@ -71,7 +71,7 @@
       },
       "get_changes": {
         "annotationTitle": "Act Change Feed",
-        "description": "Acts loaded, changed or re-recorded by the weekly sync since a date, oldest first. actId narrows to one act (its stored states: india_act_record include=versions). Dates are when the sync saw the change, not legal effective dates.",
+        "description": "Acts loaded, changed or re-recorded by the nightly sync since a date, oldest first. actId narrows to one act (its stored states: india_act_record include=versions). Dates are when the sync saw the change, not legal effective dates.",
         "schema": {
           "properties.actId.description": "Only this act's events.",
           "properties.cursor.description": "nextCursor from the previous page.",
