@@ -154,7 +154,7 @@ def test_the_snapshot_is_not_empty() -> None:
     # US: the 35-tool catalogue, named "Vaquill AI US Law" (owner, 2026-12-07).
     for jurisdiction, minimum, name in (
         ("US", 35, "Vaquill AI US Law"),
-        ("IN", 20, "Vaquill Legal Research"),
+        ("IN", 20, "Vaquill AI India Law"),
     ):
         surface = golden[jurisdiction]
         assert surface["serverName"].startswith(name)

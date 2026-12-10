@@ -480,10 +480,8 @@ def create_remote_server(
             await client.aclose()
             logger.info("Remote MCP server stopped")
 
-    name = (
-        "Vaquill AI US Law"
-        if jurisdiction == "US"
-        else f"Vaquill Legal Research ({jurisdiction})"
+    name = {"US": "Vaquill AI US Law", "IN": "Vaquill AI India Law"}.get(
+        jurisdiction, f"Vaquill Legal Research ({jurisdiction})"
     )
     # `icons` and `website_url` are not decoration. FastMCP's OAuth consent
     # screen reads them off this object (`fastmcp.icons[0].src`,

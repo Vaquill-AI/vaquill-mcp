@@ -1124,10 +1124,8 @@ def create_server(jurisdiction: str | None = None) -> FastMCP:
     # then add the OpenAPI provider for tool generation.
     # The name carries the jurisdiction so a user running both servers can
     # tell them apart in a client that lists them side by side.
-    name = (
-        "Vaquill AI US Law"
-        if jurisdiction == "US"
-        else f"Vaquill Legal Research ({jurisdiction})"
+    name = {"US": "Vaquill AI US Law", "IN": "Vaquill AI India Law"}.get(
+        jurisdiction, f"Vaquill Legal Research ({jurisdiction})"
     )
     protocol_settings.apply()
     mcp = FastMCP(

@@ -28,7 +28,7 @@
         "type": "object"
       }
     },
-    "serverName": "Vaquill Legal Research (IN)",
+    "serverName": "Vaquill AI India Law",
     "tools": [
       {
         "destructiveHint": false,

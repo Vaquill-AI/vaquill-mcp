@@ -30,7 +30,7 @@
     "pricingPathsRequested": [
       "/api/v1/in/api-credits/pricing"
     ],
-    "serverName": "Vaquill Legal Research (IN)",
+    "serverName": "Vaquill AI India Law",
     "toolsWithoutACostLine": [
       "fetch",
       "get_act_section",
