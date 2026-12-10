@@ -9,7 +9,7 @@
     },
     "get_regulatory_coverage": {
       "annotationTitle": "Regulatory Coverage",
-      "description": "What the corpus covers and how fresh each source is. Use it before saying nothing was published. Pass publisherId for one publisher's sources; without it you get one summary row per publisher, and view sources lists every source (large). A stale or failing source means our crawl is behind, not that the publisher stopped: say so. A null time means not yet checked, never fine.",
+      "description": "What the corpus covers and how fresh each source is. Use it before saying nothing was published. Pass publisherId for one publisher's sources; without it you get one summary row per publisher, and view sources lists every source (large). Rows count sources by status and name those not current. A stale or failing source may lack its newest items, so an empty answer from it proves nothing: name that source, not the whole publisher. A null time means not yet checked, never fine.",
       "schema": {
         "properties.includePaused.default": null,
         "properties.includePaused.description": "True to include sources we have paused.",

@@ -1090,9 +1090,14 @@ async def test_unfiltered_coverage_is_a_per_publisher_summary(respx_mock) -> Non
         "sourceCount": 3,
         "documentCount": 1011,
         "worstRetrievalStatus": "stale",
+        "retrievalStatusCounts": {"current": 2, "stale": 1},
+        "sourcesNotCurrent": [{"sourceId": "sebi.orders", "retrievalStatus": "stale"}],
         "latestSourceCheckedAt": "2026-12-01T12:00:00.000Z",
     }
     assert rows["rbi"]["worstRetrievalStatus"] == "failing"
+    assert rows["rbi"]["sourcesNotCurrent"] == [
+        {"sourceId": "rbi.notifications", "retrievalStatus": "failing"}
+    ]
     # Never checked is not fine: no time, and a status that says so.
     assert rows["mca"]["worstRetrievalStatus"] == "never_checked"
     assert rows["mca"]["latestSourceCheckedAt"] is None
@@ -1155,6 +1160,27 @@ def test_a_paused_source_never_hides_a_stale_sibling_and_an_unknown_status_is_lo
         {"sources": [_source("p.1", "p", "paused", 0, None)]}
     )
     assert only_paused["publishers"][0]["worstRetrievalStatus"] == "paused"
+
+
+def test_one_stale_source_is_named_and_counted_not_spread_over_its_publisher() -> None:
+    """2026-12-10: CPCB read `stale` from 1 of its 24 sources, and a model
+    told the user the whole publisher was behind. The row must say how much of
+    the publisher the worst status covers, and paused sources are a decision,
+    not a gap, so they are counted but never named."""
+    sources = [_source(f"cpcb.s{i}", "cpcb", "current", 1, None) for i in range(23)]
+    sources.append(_source("cpcb.guidelines-sops", "cpcb", "stale", 1, None))
+    sources.append(_source("cpcb.off", "cpcb", "paused", 1, None))
+    row = regulatory.summarise_coverage({"sources": sources})["publishers"][0]
+    assert row["worstRetrievalStatus"] == "stale"
+    assert row["retrievalStatusCounts"] == {"current": 23, "stale": 1, "paused": 1}
+    assert row["sourcesNotCurrent"] == [
+        {"sourceId": "cpcb.guidelines-sops", "retrievalStatus": "stale"}
+    ]
+    assert sum(row["retrievalStatusCounts"].values()) == row["sourceCount"]
+    healthy = regulatory.summarise_coverage(
+        {"sources": [_source("x.1", "x", "current", 1, None)]}
+    )["publishers"][0]
+    assert healthy["sourcesNotCurrent"] == []
 
 
 def test_a_body_without_a_sources_list_is_returned_as_it_came() -> None:

@@ -193,9 +193,11 @@ DESCRIPTIONS: dict[str, str] = {
         "What the corpus covers and how fresh each source is. Use it before "
         "saying nothing was published. Pass publisherId for one publisher's "
         "sources; without it you get one summary row per publisher, and view "
-        "sources lists every source (large). A stale or failing source means "
-        "our crawl is behind, not that the publisher stopped: say so. A null "
-        "time means not yet checked, never fine."
+        "sources lists every source (large). Rows count sources by status "
+        "and name those not current. A stale or failing source may lack its "
+        "newest items, so an empty answer from it proves nothing: name that "
+        "source, not the whole publisher. A null time means not yet checked, "
+        "never fine."
     ),
     # The balance text is taken from the shared table rather than restated: it
     # is already written as a cross-surface claim ("shared by the India and
@@ -635,8 +637,16 @@ def summarise_coverage(body: dict[str, Any]) -> dict[str, Any]:
 
     Corpus-level fields (everything but `sources`) pass through unchanged. Each
     row carries `sourceCount`, `documentCount`, `worstRetrievalStatus` (the most
-    severe of its sources) and `latestSourceCheckedAt` (null only when no source
-    has ever been reached, which reads as not yet checked, never as fine). A
+    severe of its sources), `retrievalStatusCounts` (sources per status),
+    `sourcesNotCurrent` (each source that is neither current nor paused, by
+    id and status) and `latestSourceCheckedAt` (null only when no source has
+    ever been reached, which reads as not yet checked, never as fine). A
+
+    ⚠️ THE WORST STATUS ALONE OVERSTATES. On 2026-12-10 six publishers rolled
+    up to `stale` while one sub-source each was the cause (CPCB: 1 of 24), and
+    a model read the row as the whole publisher being behind. The counts and
+    the named sources say how much of the publisher a status covers, so the
+    worst status stays loud without being read as everything.
     body without a `sources` list is returned as it came: there is nothing to
     summarise, and inventing an empty summary would read as an empty corpus.
     """
@@ -658,6 +668,8 @@ def summarise_coverage(body: dict[str, Any]) -> dict[str, Any]:
                 "sourceCount": 0,
                 "documentCount": 0,
                 "worstRetrievalStatus": None,
+                "retrievalStatusCounts": {},
+                "sourcesNotCurrent": [],
                 "latestSourceCheckedAt": None,
             },
         )
@@ -667,6 +679,12 @@ def summarise_coverage(body: dict[str, Any]) -> dict[str, Any]:
             row["documentCount"] += count
         status = source.get("retrievalStatus")
         if isinstance(status, str):
+            counts = row["retrievalStatusCounts"]
+            counts[status] = counts.get(status, 0) + 1
+            if status not in ("current", "paused"):
+                row["sourcesNotCurrent"].append(
+                    {"sourceId": source.get("sourceId"), "retrievalStatus": status}
+                )
             severity = _STATUS_SEVERITY.get(status, _UNKNOWN_SEVERITY)
             worst = row["worstRetrievalStatus"]
             if worst is None or severity > _STATUS_SEVERITY.get(worst, _UNKNOWN_SEVERITY):
