@@ -50,6 +50,7 @@
         "description": "One section of an act. include=body adds its text, as published: amendments are not applied, so read history before calling it current law. version (from include=versions) reads an earlier stored state; its dates are not legal effective dates.",
         "schema": {
           "properties.act_id.description": "Act id from search_acts or resolve_india_citations, e.g. `IND_central_20062`; never a name.",
+          "properties.historyCursor.description": "With include=history: the previous answer's `nextCursor`; omit for page one.",
           "properties.include.description": "`body` (the text), `history` (amendment events), `references` (acts it cites).",
           "properties.include.items.enum": [
             "history",

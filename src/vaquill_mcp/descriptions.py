@@ -429,6 +429,11 @@ PARAM_DESCRIPTIONS_BY_TOOL: dict[tuple[str, str], str] = {
         "carries a `version` block whose dates are when the corpus sync observed the "
         "text, not legal effective dates."
     ),
+    ("get_act_section", "historyCursor"): (
+        "Only with include=history: pass the `nextCursor` from the previous answer to "
+        "read the next page of amendment events. Omit for the first page. A null "
+        "`nextCursor` means the record is complete."
+    ),
     **{
         (tool, "court"): (
             "Restrict to one or more courts by courtId, repeated as `court=a&court=b`, at "

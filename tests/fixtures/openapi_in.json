@@ -485,7 +485,7 @@
         "type": "object"
       },
       "ActListResponse": {
-        "description": "The browse answer of `POST /acts/search` when no `query` is sent.",
+        "description": "The browse answer of `POST /in/acts/search` when no `query` is sent.",
         "properties": {
           "corpusRefreshedAt": {
             "anyOf": [
@@ -496,7 +496,7 @@
                 "type": "null"
               }
             ],
-            "description": "When the weekly sync last finished writing changes into the corpus this API serves (UTC, ISO-8601). Null means the weekly sync has not recorded this yet, which is not the same as checked and unchanged.",
+            "description": "When the nightly sync last finished writing changes into the corpus this API serves (UTC, ISO-8601). Null means the nightly sync has not recorded this yet, which is not the same as checked and unchanged.",
             "examples": [
               "2026-11-09T04:12:55Z"
             ],
@@ -582,7 +582,7 @@
                 "type": "null"
               }
             ],
-            "description": "When the weekly sync last compared the publisher's catalogue with the corpus (UTC, ISO-8601). Text and status served here are current as of this moment, not later. Null means the weekly sync has not recorded this yet, which is not the same as checked and unchanged.",
+            "description": "When the nightly sync last compared the publisher's catalogue with the corpus (UTC, ISO-8601). Text and status served here are current as of this moment, not later. Null means the nightly sync has not recorded this yet, which is not the same as checked and unchanged.",
             "examples": [
               "2026-11-09T02:41:07Z"
             ],
@@ -734,7 +734,7 @@
         "type": "object"
       },
       "ActRecordAmendments": {
-        "description": "`include=amendments`: the publisher's amendment footnotes for this act (formerly `/amendments`).\n\nThese are the footnotes printed under the act's provisions (substitutions, insertions,\nomissions, notes). `effectiveDate` is null unless the footnote itself\nstates one we can read (spelled out, ISO, or a day-first numeric string, see `effectiveDateBasis`), and `byAct` names the amending act only when the\nfootnote does. This is not a dated, applied amendment history, and no date is inferred.\nPage it with `limit` and `cursor`.",
+        "description": "`include=amendments`: the publisher's amendment footnotes for this act.\n\nThese are the footnotes printed under the act's provisions (substitutions, insertions,\nomissions, notes). `effectiveDate` is null unless the footnote itself\nstates one we can read (spelled out, ISO, or a day-first numeric string, see `effectiveDateBasis`), and `byAct` names the amending act only when the\nfootnote does. This is not a dated, applied amendment history, and no date is inferred.\nPage it with `limit` and `cursor`.",
         "properties": {
           "count": {
             "default": 0,
@@ -816,7 +816,7 @@
                 "type": "null"
               }
             ],
-            "description": "Retrieval passages the act is split into (`/text`'s `chunksCount`). A property of how we index the text, not of the act: use `sectionCount` to size a fetch.",
+            "description": "Retrieval passages the act is split into. A property of how we index the text, not of the act: use `sectionCount` to size a fetch.",
             "title": "Passagecount"
           },
           "sectionCount": {
@@ -828,7 +828,7 @@
                 "type": "null"
               }
             ],
-            "description": "Provisions (sections) we hold for this act, from the weekly act index. Null for an act newer than the index. This is NOT the passage count: `/text` called that `chunksCount` and it is several times larger.",
+            "description": "Provisions (sections) we hold for this act, from the nightly act index. Null for an act newer than the index. This is NOT the passage count: that is `chunksCount` and it is several times larger.",
             "title": "Sectioncount"
           },
           "subordinateCount": {
@@ -840,7 +840,7 @@
                 "type": "null"
               }
             ],
-            "description": "Subordinate instruments made under this act: the same number as `total` on `GET /acts/{act_id}/subordinate`. A floor (matched on the parent's title). Null when it could not be counted or the act is retired, never a guessed 0.",
+            "description": "Subordinate instruments made under this act: the same number as `total` on `GET /in/acts/{act_id}/subordinate`. A floor (matched on the parent's title). Null when it could not be counted or the act is retired, never a guessed 0.",
             "title": "Subordinatecount"
           }
         },
@@ -1061,7 +1061,7 @@
         "type": "object"
       },
       "ActRecordLinks": {
-        "description": "Where the act's documents are. Replaces `/text`'s URLs and `/status`'s `provenance`.",
+        "description": "Where the act's documents are.",
         "properties": {
           "htmlUrl": {
             "anyOf": [
@@ -1128,7 +1128,7 @@
         "type": "object"
       },
       "ActRecordResponse": {
-        "description": "`GET /acts/{actId}`: the act under `act`, operational and freshness keys beside it.",
+        "description": "`GET /in/acts/{actId}`: the act under `act`, operational and freshness keys beside it.",
         "properties": {
           "act": {
             "$ref": "#/components/schemas/ActRecord"
@@ -1142,7 +1142,7 @@
                 "type": "null"
               }
             ],
-            "description": "When the weekly sync last finished writing changes into the corpus this API serves (UTC, ISO-8601). Null means the weekly sync has not recorded this yet, which is not the same as checked and unchanged.",
+            "description": "When the nightly sync last finished writing changes into the corpus this API serves (UTC, ISO-8601). Null means the nightly sync has not recorded this yet, which is not the same as checked and unchanged.",
             "examples": [
               "2026-11-09T04:12:55Z"
             ],
@@ -1175,7 +1175,7 @@
                 "type": "null"
               }
             ],
-            "description": "When the weekly sync last compared the publisher's catalogue with the corpus (UTC, ISO-8601). Text and status served here are current as of this moment, not later. Null means the weekly sync has not recorded this yet, which is not the same as checked and unchanged.",
+            "description": "When the nightly sync last compared the publisher's catalogue with the corpus (UTC, ISO-8601). Text and status served here are current as of this moment, not later. Null means the nightly sync has not recorded this yet, which is not the same as checked and unchanged.",
             "examples": [
               "2026-11-09T02:41:07Z"
             ],
@@ -1189,7 +1189,7 @@
         "type": "object"
       },
       "ActRecordVersions": {
-        "description": "`include=versions`: the stored states of this act's text (formerly `/versions`).\n\nMost acts hold ONE synthesized version: `source` is\n`synthesized_from_live_points` and the single row, `initial`, describes the text served\ntoday, dated by the earliest ingest of its passages. Only an act the weekly sync has\nre-observed carries a real history (`source: version_index`). No version is ever invented.",
+        "description": "`include=versions`: the stored states of this act's text.\n\nMost acts hold ONE synthesized version: `source` is\n`synthesized_from_live_points` and the single row, `initial`, describes the text served\ntoday, dated by the earliest ingest of its passages. Only an act the nightly sync has\nre-observed carries a real history (`source: version_index`). No version is ever invented.",
         "properties": {
           "count": {
             "title": "Count",
@@ -1282,7 +1282,7 @@
                 "type": "null"
               }
             ],
-            "description": "Filter by the publisher's lifecycle status. Accepts one value or a list. This is the publisher's claim, not our verdict: see GET /acts/{actId}/status. Values: `in_force`, `repealed`, `superseded`, `spent`.",
+            "description": "Filter by the publisher's lifecycle status. Accepts one value or a list. This is the publisher's claim, not our verdict: see GET /in/acts/{actId}. Values: `in_force`, `repealed`, `superseded`, `spent`.",
             "examples": [
               "repealed"
             ],
@@ -1350,7 +1350,7 @@
                 "type": "null"
               }
             ],
-            "description": "Issuing body. Deliberately NOT an enumerated list: this field holds 943 distinct values and mixes clean regulator slugs (`sebi`, `rbi`, `moefcc`) with free-text state department names (`Law Department`). Read `departments` on the free GET /acts/coverage?include=departments for the complete list.",
+            "description": "Issuing body. Deliberately NOT an enumerated list: this field holds 943 distinct values and mixes clean regulator slugs (`sebi`, `rbi`, `moefcc`) with free-text state department names (`Law Department`). Read `departments` on the free GET /in/acts/coverage?include=departments for the complete list.",
             "examples": [
               "sebi"
             ],
@@ -1542,7 +1542,7 @@
                 "type": "null"
               }
             ],
-            "description": "Filter by exact section number. The publisher's own numbering, which is not an integer: `498A`, `376DA` and `2-A` all occur, and the alphabetic suffix is part of the number rather than a sub-provision. GET /acts/{actId}/structure lists an act's section numbers.",
+            "description": "Filter by exact section number. The publisher's own numbering, which is not an integer: `498A`, `376DA` and `2-A` all occur, and the alphabetic suffix is part of the number rather than a sub-provision. GET /in/acts/{actId}/structure lists an act's section numbers.",
             "examples": [
               "498A"
             ],
@@ -1671,7 +1671,7 @@
                 "type": "null"
               }
             ],
-            "description": "Jurisdiction slug. `central` is a value here, for Union legislation: it matches every act whose `category` is `central` AND the regulator instruments filed under state `central`, so it is the union of the two, never a subset. Live counts per jurisdiction are on GET /acts/coverage.",
+            "description": "Jurisdiction slug. `central` is a value here, for Union legislation: it matches every act whose `category` is `central` AND the regulator instruments filed under state `central`, so it is the union of the two, never a subset. Live counts per jurisdiction are on GET /in/acts/coverage.",
             "examples": [
               "maharashtra"
             ],
@@ -1688,7 +1688,7 @@
                 "type": "null"
               }
             ],
-            "description": "Earliest year of enactment to include, inclusive. Matched against the publisher's own year field, which is occasionally corrupt, so the lower bound is 0 (negative is a 422) and a value below 1800 is a legitimate way to find those rows. A subordinate instrument is often filed under its parent Act's year (see `year`).",
+            "description": "Earliest year of enactment to include, inclusive. Matched against the publisher's own year field, so the lower bound is 0 (negative is a 422). A subordinate instrument is often filed under its parent Act's year (see `year`).",
             "examples": [
               2015
             ],
@@ -2187,7 +2187,7 @@
                 "type": "null"
               }
             ],
-            "description": "Our count of the amendment footnote entries parsed for this provision. \u26a0\ufe0f It does NOT always agree with what we hold: many acts carry a non-zero count with no parseable amendment record behind it. Read GET /acts/{actId}/sections/{n}/history for the events we actually hold, and its `coverage` block for the difference. The corpus-wide gap is `depth.actsClaimingAmendmentsWithoutEvents` on the free GET /acts/coverage.",
+            "description": "Our count of the amendment footnote entries parsed for this provision. \u26a0\ufe0f It does NOT always agree with what we hold: many acts carry a non-zero count with no parseable amendment record behind it. Read `include=history` for the events we actually hold, and its `coverage` block for the difference. The corpus-wide gap is `depth.actsClaimingAmendmentsWithoutEvents` on the free GET /in/acts/coverage.",
             "title": "Amendmentcount"
           },
           "amendmentNotes": {
@@ -2333,7 +2333,7 @@
                 "type": "null"
               }
             ],
-            "description": "Derived currency verdict for the ACT this provision belongs to: `good_law`, `not_good_law` or `unknown`. See GET /acts/{actId}/status for the reason and the underlying claims.",
+            "description": "Derived currency verdict for the ACT this provision belongs to: `good_law`, `not_good_law` or `unknown`. See GET /in/acts/{actId} for the reason and the underlying claims.",
             "examples": [
               "good_law"
             ],
@@ -2348,7 +2348,7 @@
                 "type": "null"
               }
             ],
-            "description": "Present only when `?include=history` was sent. The same facts `GET /acts/{actId}/sections/{n}/history` returns (`events`, `total`, `hasMore`, `offset`, `coverage`), built by the same code, first page of up to 100 events, with no extra charge. If it cannot be built the section is still returned and charged, this field is absent and `includeErrors.history` says why. (The standalone route answers 503 and refunds in that case.) A provision we do not hold is a refunded 404 either way."
+            "description": "Present only when `?include=history` was sent. The same facts `include=history` covers (`events`, `total`, `hasMore`, `offset`, `coverage`), built by the same code, first page of up to 100 events, with no extra charge. If it cannot be built the section is still returned and charged, this field is absent and `includeErrors.history` says why. (The standalone route answers 503 and refunds in that case.) A provision we do not hold is a refunded 404 either way."
           },
           "isSubordinate": {
             "anyOf": [
@@ -2513,7 +2513,7 @@
                 "type": "null"
               }
             ],
-            "description": "Present only when `?include=references` was sent. The same facts `GET /acts/{actId}/sections/{n}/references` returns (`acts` resolved to an `actId` where we serve the act, `sections`, the totals, `truncated`, `matchBasis`, `note`), built by the same code, with no extra charge. If the cited titles cannot be resolved the section is still returned and charged, this field is absent and `includeErrors.references` says why. (The standalone route answers 503 and refunds in that case.) A provision we do not hold is a refunded 404 either way."
+            "description": "Present only when `?include=references` was sent. The same facts `include=references` covers (`acts` resolved to an `actId` where we serve the act, `sections`, the totals, `truncated`, `matchBasis`, `note`), built by the same code, with no extra charge. If the cited titles cannot be resolved the section is still returned and charged, this field is absent and `includeErrors.references` says why. (The standalone route answers 503 and refunds in that case.) A provision we do not hold is a refunded 404 either way."
           },
           "sectionNumber": {
             "anyOf": [
@@ -2669,7 +2669,7 @@
                 "type": "null"
               }
             ],
-            "description": "When the weekly sync last finished writing changes into the corpus this API serves (UTC, ISO-8601). Null means the weekly sync has not recorded this yet, which is not the same as checked and unchanged.",
+            "description": "When the nightly sync last finished writing changes into the corpus this API serves (UTC, ISO-8601). Null means the nightly sync has not recorded this yet, which is not the same as checked and unchanged.",
             "examples": [
               "2026-11-09T04:12:55Z"
             ],
@@ -2731,7 +2731,7 @@
                 "type": "null"
               }
             ],
-            "description": "When the weekly sync last compared the publisher's catalogue with the corpus (UTC, ISO-8601). Text and status served here are current as of this moment, not later. Null means the weekly sync has not recorded this yet, which is not the same as checked and unchanged.",
+            "description": "When the nightly sync last compared the publisher's catalogue with the corpus (UTC, ISO-8601). Text and status served here are current as of this moment, not later. Null means the nightly sync has not recorded this yet, which is not the same as checked and unchanged.",
             "examples": [
               "2026-11-09T02:41:07Z"
             ],
@@ -2774,7 +2774,7 @@
             "title": "Citation"
           },
           "hasHierarchy": {
-            "description": "False when the publisher gives this act no chapter or part divisions, in which case `nodes` is a flat section list. Most served acts carry no hierarchy, so a flat answer is the common case and not an error. `GET /acts/coverage` publishes how many do, as `depth.actsWithStructure`.",
+            "description": "False when the publisher gives this act no chapter or part divisions, in which case `nodes` is a flat section list. Most served acts carry no hierarchy, so a flat answer is the common case and not an error. `GET /in/acts/coverage` publishes how many do, as `depth.actsWithStructure`.",
             "title": "Hashierarchy",
             "type": "boolean"
           },
@@ -3669,7 +3669,7 @@
       "BenchModel": {
         "properties": {
           "bench": {
-            "description": "The value to send as `bench` on `/matters`, exactly.",
+            "description": "The value to send as `bench` on `/in/tribunals/matters`, exactly.",
             "examples": [
               "nclt_ahmedabad"
             ],
@@ -3968,7 +3968,7 @@
                 "type": "null"
               }
             ],
-            "description": "The case number as stored, usually a bare `number/year`. It is not unique across case types or courts. Null for every Supreme Court judgment, and on a `/search` browse (no `q`) for a High Court judgment whose catalogue row lacks it: `GET /cases/{caseId}` and a `/search` with `q` fill it from the stored judgment record when that holds one.",
+            "description": "The case number as stored, usually a bare `number/year`. It is not unique across case types or courts. Null for every Supreme Court judgment, and on a `/search` browse (no `q`) for a High Court judgment whose catalogue row lacks it: `GET /in/cases/{caseId}` and a `/search` with `q` fill it from the stored judgment record when that holds one.",
             "examples": [
               "3729/2016"
             ],
@@ -4234,7 +4234,7 @@
                 "type": "null"
               }
             ],
-            "description": "The case number as stored, usually a bare `number/year`. It is not unique across case types or courts. Null for every Supreme Court judgment, and on a `/search` browse (no `q`) for a High Court judgment whose catalogue row lacks it: `GET /cases/{caseId}` and a `/search` with `q` fill it from the stored judgment record when that holds one.",
+            "description": "The case number as stored, usually a bare `number/year`. It is not unique across case types or courts. Null for every Supreme Court judgment, and on a `/search` browse (no `q`) for a High Court judgment whose catalogue row lacks it: `GET /in/cases/{caseId}` and a `/search` with `q` fill it from the stored judgment record when that holds one.",
             "examples": [
               "3729/2016"
             ],
@@ -4530,7 +4530,7 @@
                 "type": "null"
               }
             ],
-            "description": "The act's current version after this change. Pass to `/versions` and `?version=`.",
+            "description": "The act's current version after this change. Pass as `?version=` on a section.",
             "title": "Versionid"
           }
         },
@@ -4554,7 +4554,7 @@
                 "type": "null"
               }
             ],
-            "description": "When the weekly sync last finished writing changes into the corpus this API serves (UTC, ISO-8601). Null means the weekly sync has not recorded this yet, which is not the same as checked and unchanged.",
+            "description": "When the nightly sync last finished writing changes into the corpus this API serves (UTC, ISO-8601). Null means the nightly sync has not recorded this yet, which is not the same as checked and unchanged.",
             "examples": [
               "2026-11-09T04:12:55Z"
             ],
@@ -4665,7 +4665,7 @@
                 "type": "null"
               }
             ],
-            "description": "When the weekly sync last compared the publisher's catalogue with the corpus (UTC, ISO-8601). Text and status served here are current as of this moment, not later. Null means the weekly sync has not recorded this yet, which is not the same as checked and unchanged.",
+            "description": "When the nightly sync last compared the publisher's catalogue with the corpus (UTC, ISO-8601). Text and status served here are current as of this moment, not later. Null means the nightly sync has not recorded this yet, which is not the same as checked and unchanged.",
             "examples": [
               "2026-11-09T02:41:07Z"
             ],
@@ -4705,7 +4705,7 @@
         "type": "object"
       },
       "Citation": {
-        "description": "How to cite the thing this response is about.\n\nBuilt from the publisher's own title, so where that title carries a defect\nso does the citation: some titles end in a period, which reads as\n`... Act., s. 3`, and some carry no year at all. Those are recorded defects\nrather than reasons to withhold the field. `GET /acts/coverage` publishes\nhow many served acts carry a citation, as `depth.actsWithCitation`.",
+        "description": "How to cite the thing this response is about.\n\nBuilt from the publisher's own title, so where that title carries a defect\nso does the citation: some titles end in a period, which reads as\n`... Act., s. 3`, and some carry no year at all. Those are recorded defects\nrather than reasons to withhold the field. `GET /in/acts/coverage` publishes\nhow many served acts carry a citation, as `depth.actsWithCitation`.",
         "properties": {
           "breadcrumb": {
             "anyOf": [
@@ -5307,7 +5307,7 @@
                 "type": "null"
               }
             ],
-            "description": "Present only when the request carried `include=filters`. Exactly the payload the removed `GET /acts/filters` returned (`categories`, `states`, `departments`, `truncated`), built by the same function from the same one-hour cache that `POST /acts/search` validates against. The key is absent, not null, when `include` is omitted."
+            "description": "Present only when the request carried `include=filters`. The filter values (`categories`, `states`, `departments`, `truncated`), built by the same function from the same one-hour cache that `POST /in/acts/search` validates against. The key is absent, not null, when `include` is omitted."
           },
           "totals": {
             "$ref": "#/components/schemas/CoverageTotals"
@@ -5367,7 +5367,7 @@
                 "type": "null"
               }
             ],
-            "description": "The date the figures in this `depth` block were measured. They need a full scan of every passage, which cannot run inside a request or inside the weekly sync, so they are dated rather than live.",
+            "description": "The date the figures in this `depth` block were measured. They need a full scan of every passage, which cannot run inside a request or inside the nightly sync, so they are dated rather than live.",
             "examples": [
               "2026-09-06"
             ],
@@ -5397,7 +5397,7 @@
                 "type": "null"
               }
             ],
-            "description": "When the weekly sync last finished writing changes into the corpus this API serves (UTC, ISO-8601). Null means the weekly sync has not recorded this yet, which is not the same as checked and unchanged.",
+            "description": "When the nightly sync last finished writing changes into the corpus this API serves (UTC, ISO-8601). Null means the nightly sync has not recorded this yet, which is not the same as checked and unchanged.",
             "examples": [
               "2026-11-09T04:12:55Z"
             ],
@@ -5433,7 +5433,7 @@
                 "type": "null"
               }
             ],
-            "description": "When the weekly sync last compared the publisher's catalogue with the corpus (UTC, ISO-8601). Text and status served here are current as of this moment, not later. Null means the weekly sync has not recorded this yet, which is not the same as checked and unchanged.",
+            "description": "When the nightly sync last compared the publisher's catalogue with the corpus (UTC, ISO-8601). Text and status served here are current as of this moment, not later. Null means the nightly sync has not recorded this yet, which is not the same as checked and unchanged.",
             "examples": [
               "2026-11-09T02:41:07Z"
             ],
@@ -5474,7 +5474,7 @@
           },
           "totalsSource": {
             "default": "baseline",
-            "description": "Where `acts`, `actsRetired` and `sections` came from: `act_index` (the index the weekly sync republishes), `baseline` (a dated one-off scan, used only when the index does not hold the figure) or `mixed` (the index held some of them).",
+            "description": "Where `acts`, `actsRetired` and `sections` came from: `act_index` (the index the nightly sync republishes), `baseline` (a dated one-off scan, used only when the index does not hold the figure) or `mixed` (the index held some of them).",
             "examples": [
               "act_index"
             ],
@@ -6079,7 +6079,7 @@
                 "type": "null"
               }
             ],
-            "description": "Matters with no document location at all. `GET /file` is a settled 404 for these.",
+            "description": "Matters with no document location at all. The `/file` route is a settled 404 for these.",
             "examples": [
               0
             ],
@@ -6109,7 +6109,7 @@
                 "type": "null"
               }
             ],
-            "description": "Matters whose stored location is the publisher's own host rather than our archive. This does NOT mean we lack the file: `GET /file` relays whichever copy is reachable, and a `publisher` location can still be served from our copy. One forum (CAT) accounts for all 117,177 of them.",
+            "description": "Matters whose stored location is the publisher's own host rather than our archive. This does NOT mean we lack the file: the `/file` route relays whichever copy is reachable, and a `publisher` location can still be served from our copy. One forum (CAT) accounts for all 117,177 of them.",
             "examples": [
               0
             ],
@@ -6191,7 +6191,7 @@
             "title": "Firstdecisionyear"
           },
           "forumType": {
-            "description": "`tribunal`, `regulator`, `board`, `authority` or `advance-ruling`. Four of the fifteen entries are not tribunals: the CCI is a regulator, the IBBI a board, RERA an authority and the GST AAR an advance-ruling body. The path is still `/tribunals` for all of them.",
+            "description": "`tribunal`, `regulator`, `board`, `authority` or `advance-ruling`. Four of the fifteen entries are not tribunals: the CCI is a regulator, the IBBI a board, RERA an authority and the GST AAR an advance-ruling body. The path is still `/in/tribunals` for all of them.",
             "examples": [
               "tribunal"
             ],
@@ -6200,7 +6200,7 @@
           },
           "hasOrderList": {
             "default": false,
-            "description": "Whether the `orders` list of `GET /matters/{tribunal}/{matterId}` can carry rows for this forum. True for three of fifteen (CAT CIS, DRT and NCLT). For the other twelve that route answers `status: not_applicable`, which is not an error.",
+            "description": "Whether the `orders` list of `GET /in/tribunals/matters/{tribunal}/{matterId}` can carry rows for this forum. True for three of fifteen (CAT CIS, DRT and NCLT). For the other twelve that route answers `status: not_applicable`, which is not an error.",
             "examples": [
               true
             ],
@@ -6277,7 +6277,7 @@
                 "type": "null"
               }
             ],
-            "description": "DOCUMENTS (not matters) of this forum whose parsed text is in the full-text index. A matter can hold many documents, so this can exceed `recordCount`: CAT CIS keeps about seven order PDFs per matter, so its count is roughly seven times its matters. These are the documents `scope=text` on `GET /matters` searches. Text coverage is partial and grows as documents are parsed, so a text search that finds nothing is not evidence that no document mentions the term. Null when the count could not be read.",
+            "description": "DOCUMENTS (not matters) of this forum whose parsed text is in the full-text index. A matter can hold many documents, so this can exceed `recordCount`: CAT CIS keeps about seven order PDFs per matter, so its count is roughly seven times its matters. These are the documents `scope=text` on `GET /in/tribunals/matters` searches. Text coverage is partial and grows as documents are parsed, so a text search that finds nothing is not evidence that no document mentions the term. Null when the count could not be read.",
             "examples": [
               1250
             ],
@@ -6786,7 +6786,7 @@
         "type": "object"
       },
       "ListResponse": {
-        "description": "The answer to `GET /cases/search` without `q`: a browse by court and date.",
+        "description": "The answer to `GET /in/cases/search` without `q`: a browse by court and date.",
         "properties": {
           "count": {
             "description": "Rows in `results` on this page.",
@@ -6912,7 +6912,7 @@
                 "type": "null"
               }
             ],
-            "description": "Which stored column answered `decisionDate`: `decision_date`, `disposal_date`, `date_of_filing` or `none`; `none` whenever `decisionDate` is null. Served beside `dateQuality` because two values can be equally exact and not equally authoritative. NCLT: a list or search row reads only the stored `decision_date`, so it can say only `decision_date`; `GET /matters/{tribunal}/{matterId}` re-reads the forum's own table, and when the served date is the stored `decision_date` it says `decision_date` too. It says `disposal_date` only when that column supplied a date that differs from the stored one, and then the single-matter route is the authority.",
+            "description": "Which stored column answered `decisionDate`: `decision_date`, `disposal_date`, `date_of_filing` or `none`; `none` whenever `decisionDate` is null. Served beside `dateQuality` because two values can be equally exact and not equally authoritative. NCLT: a list or search row reads only the stored `decision_date`, so it can say only `decision_date`; `GET /in/tribunals/matters/{tribunal}/{matterId}` re-reads the forum's own table, and when the served date is the stored `decision_date` it says `decision_date` too. It says `disposal_date` only when that column supplied a date that differs from the stored one, and then the single-matter route is the authority.",
             "examples": [
               "decision_date"
             ],
@@ -6966,7 +6966,7 @@
                 "type": "null"
               }
             ],
-            "description": "Where the document would come from: `archive` (our copy) or `publisher`. Null means no document is held and `GET /file` is a settled 404. A `publisher` value does NOT mean we lack a copy.",
+            "description": "Where the document would come from: `archive` (our copy) or `publisher`. Null means no document is held and the `/file` route is a settled 404. A `publisher` value does NOT mean we lack a copy.",
             "examples": [
               "archive"
             ],
@@ -7009,7 +7009,7 @@
           },
           "hasFile": {
             "default": false,
-            "description": "Whether `GET /matters/{tribunal}/{matterId}/file` can return a document.",
+            "description": "Whether `GET /in/tribunals/matters/{tribunal}/{matterId}/file` can return a document.",
             "examples": [
               true
             ],
@@ -7017,7 +7017,7 @@
             "type": "boolean"
           },
           "isJudgment": {
-            "description": "Whether the forum classed this as a judgment rather than an order, listing or order sheet. 68.5% true corpus-wide. READ IT PER FORUM: see `files.nonJudgmentsMissing` on `GET /forums`, because `false` means 'a listing with no document' in NCLT and 'an order sheet we hold' in CAT CIS. It is the publisher's classification and NOT a guarantee that the document decides anything. **On CCI it carries no information at all:** it is `true` on all 2,944 CCI matters, including all 530 whose `docType` is `press_releases` (re-measured 2026-11-12), so `tribunal=cci&isJudgment=true` filters nothing out and a press release arrives labelled a judgment. Compare ATFP, where the same flag does discriminate: `true` on its 456 `judgment` matters and `false` on all 2,903 `order` ones. Read `docType` alongside it, and on CCI read `docType` instead.",
+            "description": "Whether the forum classed this as a judgment rather than an order, listing or order sheet. READ IT PER FORUM: see `files.nonJudgmentsMissing` on `GET /in/tribunals/forums`, because `false` means 'a listing with no document' in NCLT and 'an order sheet we hold' in CAT CIS. It is the publisher's classification, not a guarantee that the document decides anything. On CCI it is always `true`, even for press releases: read `docType` there instead.",
             "examples": [
               false
             ],
@@ -7065,7 +7065,7 @@
             "title": "Links"
           },
           "matterId": {
-            "description": "The matter's id within its forum. Pass it unchanged, including its prefix: the prefix is a scraper's naming habit and is never parsed to infer the forum. Named `matterId`, not `caseId`: `caseId` is a court judgment on `/cases`.",
+            "description": "The matter's id within its forum. Pass it unchanged, including its prefix: the prefix is not a forum code and is never parsed to infer the forum. Named `matterId`, not `caseId`: `caseId` is a court judgment on `/in/cases`.",
             "examples": [
               "CAT_CIS_OA7962024_5dd99505"
             ],
@@ -7121,7 +7121,7 @@
                 "type": "null"
               }
             ],
-            "description": "When this record was collected. SCRAPE time, never decision time: APTEL matters decided in 2011 are stamped 2026-03-13. Sort and filter on `decisionDate`.",
+            "description": "When this record was collected. It is not the decision time. Sort and filter on `decisionDate`.",
             "examples": [
               "2026-03-21T09:14:02Z"
             ],
@@ -7259,7 +7259,7 @@
                 "type": "null"
               }
             ],
-            "description": "Which stored column answered `decisionDate`: `decision_date`, `disposal_date`, `date_of_filing` or `none`; `none` whenever `decisionDate` is null. Served beside `dateQuality` because two values can be equally exact and not equally authoritative. NCLT: a list or search row reads only the stored `decision_date`, so it can say only `decision_date`; `GET /matters/{tribunal}/{matterId}` re-reads the forum's own table, and when the served date is the stored `decision_date` it says `decision_date` too. It says `disposal_date` only when that column supplied a date that differs from the stored one, and then the single-matter route is the authority.",
+            "description": "Which stored column answered `decisionDate`: `decision_date`, `disposal_date`, `date_of_filing` or `none`; `none` whenever `decisionDate` is null. Served beside `dateQuality` because two values can be equally exact and not equally authoritative. NCLT: a list or search row reads only the stored `decision_date`, so it can say only `decision_date`; `GET /in/tribunals/matters/{tribunal}/{matterId}` re-reads the forum's own table, and when the served date is the stored `decision_date` it says `decision_date` too. It says `disposal_date` only when that column supplied a date that differs from the stored one, and then the single-matter route is the authority.",
             "examples": [
               "decision_date"
             ],
@@ -7313,7 +7313,7 @@
                 "type": "null"
               }
             ],
-            "description": "Where the document would come from: `archive` (our copy) or `publisher`. Null means no document is held and `GET /file` is a settled 404. A `publisher` value does NOT mean we lack a copy.",
+            "description": "Where the document would come from: `archive` (our copy) or `publisher`. Null means no document is held and the `/file` route is a settled 404. A `publisher` value does NOT mean we lack a copy.",
             "examples": [
               "archive"
             ],
@@ -7321,7 +7321,7 @@
           },
           "hasFile": {
             "default": false,
-            "description": "Whether `GET /matters/{tribunal}/{matterId}/file` can return a document.",
+            "description": "Whether `GET /in/tribunals/matters/{tribunal}/{matterId}/file` can return a document.",
             "examples": [
               true
             ],
@@ -7329,7 +7329,7 @@
             "type": "boolean"
           },
           "isJudgment": {
-            "description": "Whether the forum classed this as a judgment rather than an order, listing or order sheet. 68.5% true corpus-wide. READ IT PER FORUM: see `files.nonJudgmentsMissing` on `GET /forums`, because `false` means 'a listing with no document' in NCLT and 'an order sheet we hold' in CAT CIS. It is the publisher's classification and NOT a guarantee that the document decides anything. **On CCI it carries no information at all:** it is `true` on all 2,944 CCI matters, including all 530 whose `docType` is `press_releases` (re-measured 2026-11-12), so `tribunal=cci&isJudgment=true` filters nothing out and a press release arrives labelled a judgment. Compare ATFP, where the same flag does discriminate: `true` on its 456 `judgment` matters and `false` on all 2,903 `order` ones. Read `docType` alongside it, and on CCI read `docType` instead.",
+            "description": "Whether the forum classed this as a judgment rather than an order, listing or order sheet. READ IT PER FORUM: see `files.nonJudgmentsMissing` on `GET /in/tribunals/forums`, because `false` means 'a listing with no document' in NCLT and 'an order sheet we hold' in CAT CIS. It is the publisher's classification, not a guarantee that the document decides anything. On CCI it is always `true`, even for press releases: read `docType` there instead.",
             "examples": [
               false
             ],
@@ -7377,7 +7377,7 @@
             "title": "Links"
           },
           "matterId": {
-            "description": "The matter's id within its forum. Pass it unchanged, including its prefix: the prefix is a scraper's naming habit and is never parsed to infer the forum. Named `matterId`, not `caseId`: `caseId` is a court judgment on `/cases`.",
+            "description": "The matter's id within its forum. Pass it unchanged, including its prefix: the prefix is not a forum code and is never parsed to infer the forum. Named `matterId`, not `caseId`: `caseId` is a court judgment on `/in/cases`.",
             "examples": [
               "CAT_CIS_OA7962024_5dd99505"
             ],
@@ -7424,7 +7424,7 @@
                 "type": "null"
               }
             ],
-            "description": "When this record was collected. SCRAPE time, never decision time: APTEL matters decided in 2011 are stamped 2026-03-13. Sort and filter on `decisionDate`.",
+            "description": "When this record was collected. It is not the decision time. Sort and filter on `decisionDate`.",
             "examples": [
               "2026-03-21T09:14:02Z"
             ],
@@ -7592,7 +7592,7 @@
           },
           "hasFile": {
             "default": false,
-            "description": "Whether a document is held for THIS order, fetchable at `GET /matters/{tribunal}/{matterId}/file?order={index}`. **The orders are often the real documents.** CAT CIS holds 1,261,877 separate order PDFs across its 181,429 matters, about seven each, and DRT 55,945 more; `GET /file` without `order` serves ONE document per matter, so on those forums it gives you one order sheet and this field tells you where the rest are. Mostly false on DRT, where 886,208 of 942,153 order rows store no document, and always false on NCLT, whose inline history records an encrypted token this service cannot address.",
+            "description": "Whether a document is held for THIS order, fetchable at `GET /in/tribunals/matters/{tribunal}/{matterId}/file?order={index}`. On CAT CIS and DRT each order can have its own PDF, while the `/file` route without `order` serves one document per matter. Mostly false on DRT and always false on NCLT.",
             "examples": [
               true
             ],
@@ -7608,7 +7608,7 @@
                 "type": "null"
               }
             ],
-            "description": "This order's 0-based position in THIS list, and the key `order` parameter of `GET /matters/{tribunal}/{matterId}/file` takes. Stable for a matter: the list is ordered newest first by a total, deterministic clause, and a truncated list drops the OLDEST, so low indexes are the stable end.",
+            "description": "This order's 0-based position in THIS list, and the key `order` parameter of `GET /in/tribunals/matters/{tribunal}/{matterId}/file` takes. Stable for a matter: the list is ordered newest first by a total, deterministic clause, and a truncated list drops the OLDEST, so low indexes are the stable end.",
             "examples": [
               0
             ],
@@ -8075,7 +8075,7 @@
             "description": "The compact document: identity, labels, dates, `sourceUrl`, `hasBody`, `fileAvailability` and `sourceCredit`. Send `include=document` for the full object."
           },
           "documentId": {
-            "description": "The id to fetch with `GET /documents/{id}`.",
+            "description": "The id to fetch with `GET /in/reg/documents/{id}`.",
             "title": "Documentid",
             "type": "integer"
           },
@@ -8098,7 +8098,7 @@
       },
       "RegChangeDocument": {
         "additionalProperties": true,
-        "description": "The compact document on a change item. Fetch `GET /documents/{documentId}` for the rest.",
+        "description": "The compact document on a change item. Fetch `GET /in/reg/documents/{documentId}` for the rest.",
         "properties": {
           "displayTitle": {
             "anyOf": [
@@ -8230,7 +8230,7 @@
           },
           "creditsConsumed": {
             "default": 0.0,
-            "description": "Credits this call cost, after any refund. 0 on `/sources`.",
+            "description": "Credits this call cost, after any refund. 0 on `/in/reg/sources`.",
             "title": "Creditsconsumed",
             "type": "number"
           },
@@ -8328,7 +8328,7 @@
           },
           "creditsConsumed": {
             "default": 0.0,
-            "description": "Credits this call cost, after any refund. 0 on `/sources`.",
+            "description": "Credits this call cost, after any refund. 0 on `/in/reg/sources`.",
             "title": "Creditsconsumed",
             "type": "number"
           },
@@ -9134,7 +9134,7 @@
           },
           "creditsConsumed": {
             "default": 0.0,
-            "description": "Credits this call cost, after any refund. 0 on `/sources`.",
+            "description": "Credits this call cost, after any refund. 0 on `/in/reg/sources`.",
             "title": "Creditsconsumed",
             "type": "number"
           },
@@ -9222,11 +9222,11 @@
       },
       "RegDocumentResponse": {
         "additionalProperties": true,
-        "description": "`GET /documents/{id}`: the record under `document`, the operational keys beside it.",
+        "description": "`GET /in/reg/documents/{id}`: the record under `document`, the operational keys beside it.",
         "properties": {
           "creditsConsumed": {
             "default": 0.0,
-            "description": "Credits this call cost, after any refund. 0 on `/sources`.",
+            "description": "Credits this call cost, after any refund. 0 on `/in/reg/sources`.",
             "title": "Creditsconsumed",
             "type": "number"
           },
@@ -10241,7 +10241,7 @@
                 "type": "null"
               }
             ],
-            "description": "The case number as stored, usually a bare `number/year`. It is not unique across case types or courts. Null for every Supreme Court judgment, and on a `/search` browse (no `q`) for a High Court judgment whose catalogue row lacks it: `GET /cases/{caseId}` and a `/search` with `q` fill it from the stored judgment record when that holds one.",
+            "description": "The case number as stored, usually a bare `number/year`. It is not unique across case types or courts. Null for every Supreme Court judgment, and on a `/search` browse (no `q`) for a High Court judgment whose catalogue row lacks it: `GET /in/cases/{caseId}` and a `/search` with `q` fill it from the stored judgment record when that holds one.",
             "examples": [
               "3729/2016"
             ],
@@ -10462,7 +10462,7 @@
                 "type": "null"
               }
             ],
-            "description": "Which stored column answered `decisionDate`: `decision_date`, `disposal_date`, `date_of_filing` or `none`; `none` whenever `decisionDate` is null. Served beside `dateQuality` because two values can be equally exact and not equally authoritative. NCLT: a list or search row reads only the stored `decision_date`, so it can say only `decision_date`; `GET /matters/{tribunal}/{matterId}` re-reads the forum's own table, and when the served date is the stored `decision_date` it says `decision_date` too. It says `disposal_date` only when that column supplied a date that differs from the stored one, and then the single-matter route is the authority.",
+            "description": "Which stored column answered `decisionDate`: `decision_date`, `disposal_date`, `date_of_filing` or `none`; `none` whenever `decisionDate` is null. Served beside `dateQuality` because two values can be equally exact and not equally authoritative. NCLT: a list or search row reads only the stored `decision_date`, so it can say only `decision_date`; `GET /in/tribunals/matters/{tribunal}/{matterId}` re-reads the forum's own table, and when the served date is the stored `decision_date` it says `decision_date` too. It says `disposal_date` only when that column supplied a date that differs from the stored one, and then the single-matter route is the authority.",
             "examples": [
               "decision_date"
             ],
@@ -10516,7 +10516,7 @@
                 "type": "null"
               }
             ],
-            "description": "Where the document would come from: `archive` (our copy) or `publisher`. Null means no document is held and `GET /file` is a settled 404. A `publisher` value does NOT mean we lack a copy.",
+            "description": "Where the document would come from: `archive` (our copy) or `publisher`. Null means no document is held and the `/file` route is a settled 404. A `publisher` value does NOT mean we lack a copy.",
             "examples": [
               "archive"
             ],
@@ -10524,7 +10524,7 @@
           },
           "hasFile": {
             "default": false,
-            "description": "Whether `GET /matters/{tribunal}/{matterId}/file` can return a document.",
+            "description": "Whether `GET /in/tribunals/matters/{tribunal}/{matterId}/file` can return a document.",
             "examples": [
               true
             ],
@@ -10547,7 +10547,7 @@
             "title": "Hits"
           },
           "isJudgment": {
-            "description": "Whether the forum classed this as a judgment rather than an order, listing or order sheet. 68.5% true corpus-wide. READ IT PER FORUM: see `files.nonJudgmentsMissing` on `GET /forums`, because `false` means 'a listing with no document' in NCLT and 'an order sheet we hold' in CAT CIS. It is the publisher's classification and NOT a guarantee that the document decides anything. **On CCI it carries no information at all:** it is `true` on all 2,944 CCI matters, including all 530 whose `docType` is `press_releases` (re-measured 2026-11-12), so `tribunal=cci&isJudgment=true` filters nothing out and a press release arrives labelled a judgment. Compare ATFP, where the same flag does discriminate: `true` on its 456 `judgment` matters and `false` on all 2,903 `order` ones. Read `docType` alongside it, and on CCI read `docType` instead.",
+            "description": "Whether the forum classed this as a judgment rather than an order, listing or order sheet. READ IT PER FORUM: see `files.nonJudgmentsMissing` on `GET /in/tribunals/forums`, because `false` means 'a listing with no document' in NCLT and 'an order sheet we hold' in CAT CIS. It is the publisher's classification, not a guarantee that the document decides anything. On CCI it is always `true`, even for press releases: read `docType` there instead.",
             "examples": [
               false
             ],
@@ -10616,7 +10616,7 @@
             "title": "Matchedin"
           },
           "matterId": {
-            "description": "The matter's id within its forum. Pass it unchanged, including its prefix: the prefix is a scraper's naming habit and is never parsed to infer the forum. Named `matterId`, not `caseId`: `caseId` is a court judgment on `/cases`.",
+            "description": "The matter's id within its forum. Pass it unchanged, including its prefix: the prefix is not a forum code and is never parsed to infer the forum. Named `matterId`, not `caseId`: `caseId` is a court judgment on `/in/cases`.",
             "examples": [
               "CAT_CIS_OA7962024_5dd99505"
             ],
@@ -10693,7 +10693,7 @@
                 "type": "null"
               }
             ],
-            "description": "When this record was collected. SCRAPE time, never decision time: APTEL matters decided in 2011 are stamped 2026-03-13. Sort and filter on `decisionDate`.",
+            "description": "When this record was collected. It is not the decision time. Sort and filter on `decisionDate`.",
             "examples": [
               "2026-03-21T09:14:02Z"
             ],
@@ -10758,7 +10758,7 @@
         "type": "object"
       },
       "SectionBody": {
-        "description": "`include=body`: the publisher's text for this provision (formerly `/sections/{n}/body`).",
+        "description": "`include=body`: the publisher's text for this provision.",
         "properties": {
           "available": {
             "description": "Whether the provision's text could be reproduced. False with a `note` when we hold the provision and cannot serve its text (`bodyProvenance.integrity` names why). When false the body price is refunded and the section is charged at its own price.",
@@ -10825,7 +10825,7 @@
         "type": "object"
       },
       "SectionHistory": {
-        "description": "The `history` block of a section record: `/history` without its envelope.\n\n`actId`, `sectionNumber`, `citation` and `resolvedFrom` are the\nsection record's own, so they are not repeated here. `asOf` is not offered:\nit answers a dated question, and the section route does not ask one.",
+        "description": "The `history` block of a section record: the recorded amendment events.\n\n`actId`, `sectionNumber`, `citation` and `resolvedFrom` are the\nsection record's own, so they are not repeated here. `asOf` is not offered:\nit answers a dated question, and the section route does not ask one.",
         "properties": {
           "count": {
             "default": 0,
@@ -10882,7 +10882,7 @@
         "type": "object"
       },
       "SectionReferences": {
-        "description": "The `references` block of a section record: `/references` without its envelope.",
+        "description": "The `references` block of a section record: what the provision points at.",
         "properties": {
           "acts": {
             "description": "Other enactments this provision names.",
@@ -12602,7 +12602,7 @@
         "type": "object"
       },
       "VersionBlock": {
-        "description": "Which stored version of an act a section answer was served from.\n\nPresent on `/sections/{n}` and `/sections/{n}/body` when `?version=` is\nsent. The dates are when the corpus sync OBSERVED the publisher's text in\nthis state. They are NOT legal effective dates: a provision may have been in\nforce long before we first saw it.",
+        "description": "Which stored version of an act a section answer was served from.\n\nPresent on `/sections/{n}` when `?version=` is\nsent. The dates are when the corpus sync OBSERVED the publisher's text in\nthis state. They are NOT legal effective dates: a provision may have been in\nforce long before we first saw it.",
         "properties": {
           "isCurrent": {
             "description": "True when this is the version the corpus serves today.",
@@ -12744,7 +12744,7 @@
             "title": "Textsha256"
           },
           "versionId": {
-            "description": "Pass as `?version=` on a section or its body. `initial` is the state held before the weekly sync began recording history.",
+            "description": "Pass as `?version=` on a section or its body. `initial` is the state held before the nightly sync began recording history.",
             "examples": [
               "20261109-1f3a9c2b"
             ],
@@ -13366,7 +13366,7 @@
       "name": "Vaquill API Support",
       "url": "https://www.vaquill.ai"
     },
-    "description": "Public API for Indian law: Central and State Acts, the instruments of the principal regulators, and their individual sections. Also the Anuvad translation API, which translates legal documents between English and the 22 languages of the Eighth Schedule. This document is the India surface only; US statutes are a separate document at `/external/openapi.json`.\n\n**Authentication**: Pass your API key as `Authorization: Bearer vq_key_...` (preferred) or in the `X-API-Key` header. The `api_key` query parameter also works where a header cannot be set, but a URL ends up in logs and browser history. Sending two different keys in one request is rejected with a 401. The same key works against the US API; the two share one credit balance.\n\n**Credits**: Each legal data call costs API credits. See `GET /api/v1/api-credits/pricing` for the full pricing matrix. The `/translation/*` routes are the exception: they bill PAGES from a separate pool sold in INR, not credits. See the Indian Translation API tag.\n\n## Coverage\n\nCentral, State and Union Territory enactments, addressable down to the individual section, plus the instruments of the principal regulators. Regulators covered include SEBI, RBI, MCA, IRDAI, TRAI, DGFT, MOEFCC and CPCB.\n\n`GET /acts/coverage?include=filters` is free and returns the live section count behind every `category`, `state` and `department` value, so read volumes from there rather than from this page.\n\n`sourceUrl` points at the publisher's own document where we hold a live one, and is `null` otherwise (India Code re-minted its identifiers in August 2026, so we return nothing rather than a link that 404s). `pdfUrl` and `textUrl` are served from our own mirror.",
+    "description": "Public API for Indian law: Central and State Acts down to the section, regulator documents, judgments and tribunal matters. Also the Anuvad translation API, which translates legal documents between English and the 22 languages of the Eighth Schedule. This document is the India surface only; US statutes are a separate document at `/external/openapi.json`.\n\n**Authentication**: Pass your API key as `Authorization: Bearer vq_key_...` (preferred) or in the `X-API-Key` header. The `api_key` query parameter also works where a header cannot be set, but a URL ends up in logs and browser history. Sending two different keys in one request is rejected with a 401. The same key works against the US API; the two share one credit balance.\n\n**Credits**: Each legal data call costs API credits. See `GET /api/v1/in/api-credits/pricing` for the full pricing matrix. The `/translation/*` routes are the exception: they bill PAGES from a separate pool sold in INR, not credits. See the Indian Translation API tag.\n\n## Coverage\n\nCentral, State and Union Territory enactments, addressable down to the individual section, plus the instruments of the principal regulators. Regulators covered include SEBI, RBI, MCA, IRDAI, TRAI, DGFT, MOEFCC and CPCB.\n\nAlso Indian judgments, and matters before tribunals and other forums.\n\n`GET /acts/coverage?include=filters` is free and returns the live section count behind every `category`, `state` and `department` value, so read volumes from there rather than from this page.\n\n`sourceUrl` points at the publisher's own document where we hold a live one, and is `null` otherwise (India Code re-minted its identifiers in August 2026, so we return nothing rather than a link that 404s). `pdfUrl` and `textUrl` are served from our own mirror.",
     "license": {
       "name": "Proprietary",
       "url": "https://www.vaquill.ai/terms"
@@ -13602,11 +13602,11 @@
     },
     "/api/v1/in/acts/coverage": {
       "get": {
-        "description": "Describe the corpus behind this API: how many acts and provisions it holds, how\nthey break down by jurisdiction, regulator and status, and how DEEP that holding\ngoes.\n\n**Cost: free.**\n\nRead the `depth` block before building on this API. It answers four independent\nquestions, because \"we hold the act\" and \"we hold what amended it\" are different\nclaims and only one of them is true for most of the corpus:\n\n- `actsWithText` is every act we serve;\n- `actsWithAmendmentEvents` is the much smaller set for which we hold parsed\n  amendment records;\n- `actsClaimingAmendmentsWithoutEvents` is the known gap between them, published\n  so that an empty amendment list is legible as a gap rather than as a claim\n  that nothing ever changed.\n\nTwo different kinds of count appear here and they are labelled. `passages` in\nthe breakdown lists is faceted live and exact right now. `totals.acts`,\n`totals.actsRetired` and `totals.sections` follow the act index that the weekly\nsync republishes (`totals.totalsSource` says so, and `totals.measuredOn` is the\nindex's generation date). The `depth` counts need a full distinct-act scan that\ncannot run inside a request, so they are dated: see `depth.depthMeasuredOn`. Do\nnot divide passages into the act-level counts.\n\n`sourceCheckedAt` says when the weekly sync last compared the publisher\nwith the corpus, and `corpusRefreshedAt` when it last finished writing\nchanges. Null means the sync has not recorded it yet.\n\n**`include=filters`** adds `coverage.filters`: the exact payload of the removed `GET /acts/filters`\n(`categories`, `states`, `departments`, `truncated`), built by the same\nfunction from the same one-hour cache that `POST /acts/search` validates its\nfilter values against. Read `coverage.filters.truncated` before concluding a value\nis not valid: a field named there is a partial list. Without `include`, the\nresponse has no `filters` key. An unrecognised `include` value is a 422.\n\n**`include=departments`** adds `coverage.departments`: EVERY value the `department`\nfilter can match among served acts, each with its act count, busiest first.\nUnlike `coverage.filters.departments` it is not truncated. It is read from the act\nindex behind `POST /acts/search`.",
+        "description": "How many acts and provisions this API holds, by jurisdiction, regulator and status, and how deep\nthat goes.\n\n**Cost: free.**\n\nRead `depth` before you build:\n\n- `actsWithText`: every act we serve.\n- `actsWithAmendmentEvents`: the much smaller set with parsed amendment records.\n- `actsClaimingAmendmentsWithoutEvents`: the known gap. An empty amendment list there does not mean\n  nothing changed.\n\nCounts have different dates, so do not divide one by another: `passages` is current,\n`totals` is dated by `totals.measuredOn`, and `depth` by `depth.depthMeasuredOn`.\n\n`sourceCheckedAt` is when we last compared the publisher with our copy and `corpusRefreshedAt` when\nchanges were last written. Null means not recorded.\n\n| `include` | Adds |\n| --- | --- |\n| `filters` | `coverage.filters`: valid `category`, `state` and `department` values for `POST /in/acts/search`. A field named in `truncated` is a partial list. |\n| `departments` | `coverage.departments`: every `department` value with its act count, never truncated. |\n\nAn unknown `include` value is a 422.",
         "operationId": "get_coverage_api_v1_in_acts_coverage_get",
         "parameters": [
           {
-            "description": "Extras to add to `coverage`. `filters` adds `coverage.filters`, the payload of the removed `GET /acts/filters` (the values `POST /acts/search` accepts for `category`, `state` and `department`, with `truncated` naming any partial list). `departments` adds `coverage.departments`, the complete list of `department` values with act counts. Comma-separated, so more extras can follow without a new parameter. Omit for the census alone. An unknown value is a 422. Values: `filters`, `departments`.",
+            "description": "Extras to add to `coverage`. `filters` adds `coverage.filters`, the filter values (the values `POST /in/acts/search` accepts for `category`, `state` and `department`, with `truncated` naming any partial list). `departments` adds `coverage.departments`, the complete list of `department` values with act counts. Comma-separated, so more extras can follow without a new parameter. Omit for the census alone. An unknown value is a 422. Values: `filters`, `departments`.",
             "in": "query",
             "name": "include",
             "required": false,
@@ -13624,7 +13624,7 @@
                   "type": "null"
                 }
               ],
-              "description": "Extras to add to `coverage`. `filters` adds `coverage.filters`, the payload of the removed `GET /acts/filters` (the values `POST /acts/search` accepts for `category`, `state` and `department`, with `truncated` naming any partial list). `departments` adds `coverage.departments`, the complete list of `department` values with act counts. Comma-separated, so more extras can follow without a new parameter. Omit for the census alone. An unknown value is a 422. Values: `filters`, `departments`.",
+              "description": "Extras to add to `coverage`. `filters` adds `coverage.filters`, the filter values (the values `POST /in/acts/search` accepts for `category`, `state` and `department`, with `truncated` naming any partial list). `departments` adds `coverage.departments`, the complete list of `department` values with act counts. Comma-separated, so more extras can follow without a new parameter. Omit for the census alone. An unknown value is a 422. Values: `filters`, `departments`.",
               "examples": [
                 "filters"
               ],
@@ -14233,7 +14233,7 @@
     },
     "/api/v1/in/acts/search": {
       "post": {
-        "description": "Search every Indian act, regulation and item of legislation we serve, or, with\nno `query`, browse them.\n\n**Two modes, one route.** With a `query` it is a ranked search over provisions\n(`results`, `total`, `lowConfidence`). Without one it enumerates acts over a stable total\norder (`results`, `total`, `note`; one row per act, with `sectionCount` and\n`citation`), filtered by `category`, `state`, `department`, `actStatus`,\n`yearFrom`/`yearTo`, `actTitle`, `hasGazette` and ordered by `sort`. This\nreplaces `GET /acts/list`. A browse costs 1 credit; a search costs 2. Every\nresponse carries `mode` (`search` or `browse`). The browse listing is a dated\nsnapshot; `note` names its build date. Provision-level filters are a 422 when\nbrowsing; `sort` and `hasGazette` are a 422 when searching. The draft\ntranslation of an act is not a separate hit: it is folded into the official\nprovision as `translations` (see the result field).\n`GET /acts/coverage?include=filters` is free and carries the live section count behind each\ncategory, state and department.\n\n**Authentication**: API key via `Authorization: Bearer vq_key_...`\n\n**Cost**: 2 credits\n\nReturns relevant act sections with full metadata: category, state, department,\nprovision type, legal subject, acts referenced, enactment date, and more.\nFilter by category (central, state, regulatory), state, department, and year range.",
+        "description": "Search Indian acts, regulations and other legislation, or browse them when you send no `query`.\n\n| Mode | When | Cost | Returns |\n| --- | --- | --- | --- |\n| `search` | `query` sent | 2 credits | Ranked provisions: `results`, `total`, `lowConfidence` |\n| `browse` | no `query` | 1 credit | One row per act (`sectionCount`, `citation`): `results`, `total`, `note` |\n\n- Every response carries `mode`.\n- Browse filters: `category`, `state`, `department`, `actStatus`, `yearFrom`/`yearTo`,\n  `actTitle`, `hasGazette`. Order with `sort`.\n- Provision-level filters are a 422 when browsing. `sort` and `hasGazette` are a 422 when searching.\n- The browse listing is a dated snapshot; `note` names its build date.\n- A draft translation is not a separate hit. It sits under the official provision as `translations`.\n- Valid `category`, `state` and `department` values: the free\n  `GET /in/acts/coverage?include=filters`.\n\n**Authentication**: API key via `Authorization: Bearer vq_key_...`",
         "operationId": "search_acts_api_v1_in_acts_search_post",
         "parameters": [
           {
@@ -14500,7 +14500,7 @@
     },
     "/api/v1/in/acts/{act_id}": {
       "get": {
-        "description": "One act's record: identity, standing, links to its documents and counts. It\nreplaces `GET /acts/{act_id}/status` and `GET /acts/{act_id}/text`, both removed.\n\n**Cost: 1 credit.** Refunded when the act is not found or our corpus is down. A\nretired act is answered, not refunded: the answer is `servedStatus: retired`\nwith the reason.\n\n**`?include=versions,amendments`** folds in what two removed routes returned, each\ncharged at its old price on top of the record (versions +1, amendments +5) and only\nonce the act is found. An include that cannot be built is refunded on its own and\nnamed in `includeErrors`; the record is still served.\n\n- `versions`: the stored states of the act's text. Most acts hold ONE synthesized\n  version (`source: synthesized_from_live_points`, `changeKind: initial`) describing the\n  text served today; only an act the weekly sync re-observed has a history. Its dates are\n  when the sync observed the text, not legal effective dates. Nothing is invented.\n- `amendments`: the footnotes the publisher prints under the act's provisions. Most carry\n  no date (`effectiveDate` null) and name no amending act (`byAct` null). This is not a\n  dated or applied amendment history. Narrow and page it with `amendmentsSection`,\n  `amendmentsType`, `amendmentsPage` and `amendmentsPageSize`.\n\n- `goodLawStatus`, `publisherStatus`, `servedStatus` and `repealClaim` are the\n  same three separate vocabularies `/status` served, deliberately never\n  collapsed into one verdict. `repealClaim` is the publisher's claim with its\n  source, and we do not verify that the repealing instrument was ever brought\n  into force.\n- `links` holds `textUrl`, `pdfUrl` and `htmlUrl` (the same as `/text`), each the\n  file we hold or null when we hold none, never a guessed address, and the\n  publisher's own `sourceUrl`, with `sourceUrlNote` saying why it is absent.\n  A retired act's documents are withheld.\n- `counts` holds three numbers in three units: `sectionCount` (provisions),\n  `passageCount` (retrieval passages, `/text`'s `chunksCount`) and\n  `subordinateCount` (instruments made under the act, the same number as\n  `total` on `/subordinate`).\n\nFor the provisions themselves use `/structure` and `/sections/{section_number}`.",
+        "description": "One act's record: identity, standing, links to its documents and counts.\n\n**Cost: 1 credit.** Refunded when the act is not found or our corpus is down. A retired act is\nanswered and charged: `servedStatus: retired` with the reason.\n\n| `include` | Extra cost | Adds |\n| --- | --- | --- |\n| `versions` | 1 credit | Stored states of the act's text |\n| `amendments` | 5 credits | Footnotes the publisher prints under the provisions |\n\nAn include is charged only once the act is found. One that cannot be built is refunded and named\nin `includeErrors`; the record is still served.\n\n- `versions`: most acts hold ONE version, the text served today\n  (`source: synthesized_from_live_points`, `changeKind: initial`). Dates are when we observed the\n  text, not legal effective dates.\n- `amendments`: most footnotes carry no date (`effectiveDate` null) and no amending act (`byAct`\n  null). This is not a dated or applied amendment history. Narrow with `amendmentsSection` and\n  `amendmentsType`; page with `limit` and `cursor`.\n\nFields:\n\n- `goodLawStatus`, `publisherStatus`, `servedStatus` and `repealClaim` are separate and are not one\n  verdict. `repealClaim` is the publisher's claim; we do not verify that the repealing instrument\n  came into force.\n- `links`: `textUrl`, `pdfUrl`, `htmlUrl` (null when we hold no file) and the publisher's\n  `sourceUrl`, with `sourceUrlNote` when absent. A retired act's documents are withheld.\n- `counts`: `sectionCount` (provisions), `passageCount` (search passages) and `subordinateCount`\n  (instruments made under the act).\n\nFor the provisions use `/structure` and `/sections/{section_number}`.",
         "operationId": "india_act_record",
         "parameters": [
           {
@@ -15172,7 +15172,7 @@
     },
     "/api/v1/in/acts/{act_id}/sections/{section_number}": {
       "get": {
-        "description": "A single provision with its citation, its position in the act, the structural\nfeatures its text carries, and what it points at.\n\n**Cost: 2 credits.**\n\nThis does not return the provision's text unless you ask: `?include=body` adds it\nas `section.body` and bills **3 credits** (the body price, because it reads the act\ndocument) instead of 2, refunded down to 2 when the text cannot be reproduced. It\nreplaces `GET /acts/{actId}/sections/{n}/body`, removed 2026-12-08.\n\nThe text is sliced out of the act document by the character offsets stored with each\npassage, never assembled from search passages (those carry a retrieval header we\nsynthesized). A provision whose text cannot be shown to be that provision is not served:\n`body.available` is false and `body.bodyProvenance.integrity` names the reason. **The text\nis as the publisher published it; amendments are not applied** (`body.currency`). Use\n`include=history` for the recorded amendments.\n\n`wordCount` is summed across every passage of the provision. `actsReferenced`\nis whitespace-normalised before deduplication, because the publisher's line\nbreaks otherwise make one cited act look like two.\n\n`?version=<versionId>` serves the provision as it stood in a stored version (list\nthem with `GET /acts/{actId}?include=versions`) and adds a `version` block. An unknown\nversion is a 404 with `reason: version_not_found`. Version dates are when the weekly sync\nobserved the publisher's text, not legal effective dates.\n\n`sourceCheckedAt` is when the weekly sync last compared the publisher with\nthe corpus; null means the sync has not recorded it yet.\n\n`?include=history,references` adds `section.history` and `section.references`\n(the amendment events and the outbound references), with no extra charge. Without\n`include` the response is exactly as it was, with the new keys absent. If an include cannot be built the section is still served and\ncharged, the key is absent, and `includeErrors` says why.",
+        "description": "One provision with its citation, its position in the act, features of its text and what it points at.\n\n| Request | Cost |\n| --- | --- |\n| Section record | 2 credits |\n| With `include=body` (the full text, in `section.body`) | 3 credits |\n| With `include=history,references` | no extra charge |\n\n- The text is not returned unless you ask for `include=body`. It drops back to 2 credits when the\n  text cannot be reproduced: `body.available` is false and `body.bodyProvenance.integrity` says why.\n- The text is as the publisher published it. **Amendments are not applied** (`body.currency`). Use\n  `include=history` for recorded amendments.\n- If `history` or `references` cannot be built, the section is still served and charged, and\n  `includeErrors` says why.\n- `?version=<versionId>` serves a stored version (list them with\n  `GET /in/acts/{actId}?include=versions`). An unknown one is a 404 `version_not_found`. Version\n  dates are when we observed the text, not legal effective dates.\n- `sourceCheckedAt` is when we last compared the publisher with our copy; null means not recorded.",
         "operationId": "get_act_section_api_v1_in_acts__act_id__sections__section_number__get",
         "parameters": [
           {
@@ -15210,7 +15210,7 @@
             }
           },
           {
-            "description": "Serve this provision as it stood in a stored version, from `GET /acts/{actId}?include=versions`. Omit for the current text. The response carries a `version` block. Dates on it are when the corpus sync observed the publisher's text, not legal effective dates.",
+            "description": "Serve this provision as it stood in a stored version, from `GET /in/acts/{actId}?include=versions`. Omit for the current text. The response carries a `version` block. Dates on it are when the corpus sync observed the publisher's text, not legal effective dates.",
             "in": "query",
             "name": "version",
             "required": false,
@@ -15224,7 +15224,7 @@
                   "type": "null"
                 }
               ],
-              "description": "Serve this provision as it stood in a stored version, from `GET /acts/{actId}?include=versions`. Omit for the current text. The response carries a `version` block. Dates on it are when the corpus sync observed the publisher's text, not legal effective dates.",
+              "description": "Serve this provision as it stood in a stored version, from `GET /in/acts/{actId}?include=versions`. Omit for the current text. The response carries a `version` block. Dates on it are when the corpus sync observed the publisher's text, not legal effective dates.",
               "examples": [
                 "20261109-1f3a9c2b"
               ],
@@ -15261,6 +15261,28 @@
                 ]
               ],
               "title": "Include"
+            }
+          },
+          {
+            "description": "With `include=history`: the `nextCursor` of the previous page of the amendment record. Omit for the first page.",
+            "in": "query",
+            "name": "historyCursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 512,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "With `include=history`: the `nextCursor` of the previous page of the amendment record. Omit for the first page.",
+              "examples": [
+                "eyJvIjoyMH0"
+              ],
+              "title": "Historycursor"
             }
           },
           {
@@ -15529,7 +15551,7 @@
     },
     "/api/v1/in/acts/{act_id}/structure": {
       "get": {
-        "description": "The act's own shape: its chapters and parts where the publisher gives any, and\nthe provisions under each.\n\n**Cost: 2 credits.**\n\n`hasHierarchy` is false for most acts and that is not an error: the publisher\ngives many acts no chapter or part divisions at all, and for those `nodes` is a\nflat list of sections. The free `GET /acts/coverage` publishes how many acts do\ncarry a hierarchy, as `depth.actsWithStructure`.\n\nSection numbers are sorted numerically with their alphabetic suffixes kept\nattached, so `498A` follows `498` and `10` follows `2`.",
+        "description": "The act's own shape: its chapters and parts where the publisher gives any, and\nthe provisions under each.\n\n**Cost: 2 credits.**\n\n`hasHierarchy` is false for most acts and that is not an error: the publisher\ngives many acts no chapter or part divisions at all, and for those `nodes` is a\nflat list of sections. The free `GET /in/acts/coverage` publishes how many acts do\ncarry a hierarchy, as `depth.actsWithStructure`.\n\nSection numbers are sorted numerically with their alphabetic suffixes kept\nattached, so `498A` follows `498` and `10` follows `2`.",
         "operationId": "get_act_structure_api_v1_in_acts__act_id__structure_get",
         "parameters": [
           {
@@ -16812,12 +16834,12 @@
         "operationId": "get_india_case",
         "parameters": [
           {
-            "description": "The judgment's corpus id, as `GET /cases/search` returns it.",
+            "description": "The judgment's corpus id, as `GET /in/cases/search` returns it.",
             "in": "path",
             "name": "caseId",
             "required": true,
             "schema": {
-              "description": "The judgment's corpus id, as `GET /cases/search` returns it.",
+              "description": "The judgment's corpus id, as `GET /in/cases/search` returns it.",
               "examples": [
                 "2020_INSC_548"
               ],
@@ -17064,16 +17086,16 @@
     },
     "/api/v1/in/cases/{caseId}/file": {
       "get": {
-        "description": "The judgment's archived source document, usually a PDF, as an attachment. Returns\nthe bytes, not JSON. The storage location is never revealed.\n\n**Cost: 1 credit.** Refunded when no such judgment exists, when none is archived\n(404 `case_file_unavailable`), and when the archive cannot be read right now (503).\nA malformed `caseId` is a 404 and is not charged.\n\nCheck `hasFile` on `GET /cases/{caseId}` first.",
+        "description": "The judgment's archived source document, usually a PDF, as an attachment. Returns\nthe bytes, not JSON. The storage location is never revealed.\n\n**Cost: 1 credit.** Refunded when no such judgment exists, when none is archived\n(404 `case_file_unavailable`), and when the archive cannot be read right now (503).\nA malformed `caseId` is a 404 and is not charged.\n\nCheck `hasFile` on `GET /in/cases/{caseId}` first.",
         "operationId": "get_india_case_file",
         "parameters": [
           {
-            "description": "The judgment's corpus id, as `GET /cases/search` returns it.",
+            "description": "The judgment's corpus id, as `GET /in/cases/search` returns it.",
             "in": "path",
             "name": "caseId",
             "required": true,
             "schema": {
-              "description": "The judgment's corpus id, as `GET /cases/search` returns it.",
+              "description": "The judgment's corpus id, as `GET /in/cases/search` returns it.",
               "examples": [
                 "2020_INSC_548"
               ],
@@ -17201,12 +17223,12 @@
         "operationId": "get_india_similar_cases",
         "parameters": [
           {
-            "description": "The judgment to find neighbours of, as `GET /cases/search` returns it.",
+            "description": "The judgment to find neighbours of, as `GET /in/cases/search` returns it.",
             "in": "path",
             "name": "caseId",
             "required": true,
             "schema": {
-              "description": "The judgment to find neighbours of, as `GET /cases/search` returns it.",
+              "description": "The judgment to find neighbours of, as `GET /in/cases/search` returns it.",
               "examples": [
                 "2020_INSC_548"
               ],
@@ -17470,7 +17492,7 @@
     },
     "/api/v1/in/changes": {
       "get": {
-        "description": "The act-level change feed of the weekly corpus sync: which acts were newly\nloaded, had their text replaced, or had their amendment record or metadata\nupdated, run by run, oldest first.\n\n**Cost: 1 credit.** Refunded when the feed cannot be read, and when no run has\npublished one yet.\n\nPage with `cursor`: pass the `nextCursor` of one page as the `cursor` of the\nnext, unchanged. Store the last one you processed and you will see every change\nexactly once. `since` (YYYY-MM-DD) starts the feed at the first run swept on or\nafter that date, and is day-granular.\n\nTo POLL, keep `resumeCursor` rather than `since`. At the head of the feed\n`nextCursor` is null and `hasMore` false, but `resumeCursor` is still set: send\nit as `cursor` on the next poll and you get an empty page until a newer sweep\nlands, then only the rows of that sweep. Re-sending `since=<date>` instead\nre-delivers the whole of the last run, which you would have to dedupe on\n(`runId`, `actId`, `versionId`).\n\nEach `changes` row carries the act's `versionId` after the change; read the\nprior text with `GET /acts/{actId}/versions` and `?version=`.\n\n**One act.** Pass `actId` to keep only that act's rows. Order, `cursor`, `since`\nand `resumeCursor` work exactly as above, and a cursor from the unfiltered feed\nis accepted. `withdrawnCandidates` is always empty under `actId`, because those\nitems carry no act id. An id that is well formed but has no row in the window\nreturns an empty page with a `note`, which is not a statement that the act does\nnot exist; an id that can never be one (it contains a slash, or spaces inside)\nis a 422 that costs nothing. The filter reads every run in the window, so pass\n`since` when the feed is long. This is the act's change EVENTS (runs and\nsweeps, including `amendments` and `metadata`). For the act's stored VERSIONS\n(content hash, passage count, observed end date) use `GET /acts/{actId}/versions`.\n\n`withdrawnCandidates` are items the publisher no longer lists. They are\nreported, never applied: the act is still served until a person decides.\n\nDates are when the sync observed the publisher's text, not legal effective\ndates.",
+        "description": "Act-level change feed of the nightly update, oldest first: acts newly loaded, with replaced text, or\nwith updated amendment records or metadata.\n\n**Cost: 1 credit.** Refunded when the feed cannot be read or nothing is published yet.\n\nPaging and polling:\n\n- Page by sending `nextCursor` back as `cursor`, unchanged.\n- `since` (YYYY-MM-DD) starts at the first run on or after that day.\n- To poll, keep `resumeCursor`, not `since`. It is set even when `nextCursor` is null, and returns\n  only newer rows. Re-sending `since` repeats the whole last run (dedupe on `runId`, `actId`,\n  `versionId`).\n\nOne act (`actId`):\n\n- Same order and paging; a cursor from the full feed works.\n- `withdrawnCandidates` is always empty.\n- No rows gives an empty page with a `note`, which does not mean the act does not exist. A\n  malformed id is a free 422.\n- Pass `since` too when the feed is long.\n\nEach row has the act's `versionId` after the change. List stored versions with\n`GET /in/acts/{actId}?include=versions` and read earlier text with `?version=` on a section.\n\n`withdrawnCandidates` are items the publisher no longer lists. The act is still served.\n\nDates are when we observed the publisher's text, not legal effective dates.",
         "operationId": "get_changes_api_v1_in_changes_get",
         "parameters": [
           {
@@ -17535,7 +17557,7 @@
             }
           },
           {
-            "description": "Only the rows of this act (an id such as `IND_state_20326`, as returned in `actId` on a row or by `GET /acts/resolve`). Same order and paging as the whole feed. `withdrawnCandidates` is empty under this filter. An id with no row in the window gives an empty page and a `note`, not an error.",
+            "description": "Only the rows of this act (an id such as `IND_state_20326`, as returned in `actId` on a row or by `GET /in/acts/resolve`). Same order and paging as the whole feed. `withdrawnCandidates` is empty under this filter. An id with no row in the window gives an empty page and a `note`, not an error.",
             "in": "query",
             "name": "actId",
             "required": false,
@@ -17551,7 +17573,7 @@
                   "type": "null"
                 }
               ],
-              "description": "Only the rows of this act (an id such as `IND_state_20326`, as returned in `actId` on a row or by `GET /acts/resolve`). Same order and paging as the whole feed. `withdrawnCandidates` is empty under this filter. An id with no row in the window gives an empty page and a `note`, not an error.",
+              "description": "Only the rows of this act (an id such as `IND_state_20326`, as returned in `actId` on a row or by `GET /in/acts/resolve`). Same order and paging as the whole feed. `withdrawnCandidates` is empty under this filter. An id with no row in the window gives an empty page and a `note`, not an error.",
               "examples": [
                 "IND_state_20326"
               ],
@@ -17946,7 +17968,7 @@
     },
     "/api/v1/in/reg/changes": {
       "get": {
-        "description": "An append only feed of corpus events: a document we had not seen (`new`), a new\ncapture of one we had (`rechanged`, carrying the current text), or one of OUR OWN\nearlier captures that we withdrew because it was defective (`retracted`, for example\na parse error on our side). A retraction is a statement about our capture. The\npublisher did not withdraw the document, and nothing here says it left its listing.\n\n**Cost: 1 credit.** Refunded when the call fails.\n\nThere are two ways to read it, and they are not interchangeable.\n\n**Newest first, to read history once.** Call with `since=<time>` and no `direction`,\nthen page with `nextCursor` until it is null. This walks backwards from the present.\nIt is not how to stay current.\n\n**Follow the feed, to stay current.** Make the first call with\n`since=<time>&direction=forward`. Every call after that sends\n`cursor=<C>&direction=forward`, where C is the `cursor` field of the LAST ITEM you\nprocessed. Items arrive oldest first. `nextCursor` is null once you reach the newest\nchange, so do not keep it: keep the `cursor` of the last item you handled, and an\ninterrupted walk replays from there. An empty `results` means nothing is new; your\ncursor stays as it is.\n\nNever send `since` together with `cursor` (a 400). Do not resume from `observedAt`:\ntimestamps here are not monotonic, so a timestamp resume can skip rows for good.\n\n`total` is always `null` on this feed. It is walked, not sized, and null is not zero.\n\nMonitoring began 2026-08-23, so nothing earlier exists here, and coverage is not uniform across publishers: read an empty result together with `GET /reg/sources` rather than as 'nothing was published'. Nothing returned states whether a document is in force or superseded.",
+        "description": "An append only feed of corpus events: a document we had not seen (`new`), a new\ncapture of one we had (`rechanged`, carrying the current text), or one of OUR OWN\nearlier captures that we withdrew because it was defective (`retracted`, for example\na parse error on our side). A retraction is a statement about our capture. The\npublisher did not withdraw the document, and nothing here says it left its listing.\n\n**Cost: 1 credit.** Refunded when the call fails.\n\nThere are two ways to read it, and they are not interchangeable.\n\n**Newest first, to read history once.** Call with `since=<time>` and no `direction`,\nthen page with `nextCursor` until it is null. This walks backwards from the present.\nIt is not how to stay current.\n\n**Follow the feed, to stay current.** Make the first call with\n`since=<time>&direction=forward`. Every call after that sends\n`cursor=<C>&direction=forward`, where C is the `cursor` field of the LAST ITEM you\nprocessed. Items arrive oldest first. `nextCursor` is null once you reach the newest\nchange, so do not keep it: keep the `cursor` of the last item you handled, and an\ninterrupted walk replays from there. An empty `results` means nothing is new; your\ncursor stays as it is.\n\nNever send `since` together with `cursor` (a 400). Do not resume from `observedAt`:\ntimestamps here are not monotonic, so a timestamp resume can skip rows for good.\n\n`total` is always `null` on this feed. It is walked, not sized, and null is not zero.\n\nCoverage starts 2026-08-23, so nothing earlier exists here, and coverage is not uniform across publishers: read an empty result together with `GET /in/reg/sources` rather than as 'nothing was published'. Nothing returned states whether a document is in force or superseded.",
         "operationId": "list_regulatory_changes_api_v1_in_reg_changes_get",
         "parameters": [
           {
@@ -17974,7 +17996,7 @@
             }
           },
           {
-            "description": "Restrict to one or more publishers, by the id `GET /sources` reports. Repeat the key for several: `?publisherId=sebi&publisherId=rbi`. A comma list is a 400. The free `GET /reg/sources` lists the valid values as `results[].publisherId`, labelled by `results[].publisherLabel`. An unknown value is a 422 and costs nothing.",
+            "description": "Restrict to one or more publishers, by the id `GET /in/reg/sources` reports. Repeat the key for several: `?publisherId=sebi&publisherId=rbi`. A comma list is a 400. The free `GET /in/reg/sources` lists the valid values as `results[].publisherId`, labelled by `results[].publisherLabel`. An unknown value is a 422 and costs nothing.",
             "explode": true,
             "in": "query",
             "name": "publisherId",
@@ -17993,7 +18015,7 @@
             "style": "form"
           },
           {
-            "description": "Restrict to one or more sources (a publisher's individual listing), by the id `GET /sources` reports. Repeatable. The free `GET /reg/sources` lists the valid values as `results[].sourceId`, labelled by `results[].sourceLabel`. An unknown value is a 422 and costs nothing.",
+            "description": "Restrict to one or more sources (a publisher's individual listing), by the id `GET /in/reg/sources` reports. Repeatable. The free `GET /in/reg/sources` lists the valid values as `results[].sourceId`, labelled by `results[].sourceLabel`. An unknown value is a 422 and costs nothing.",
             "explode": true,
             "in": "query",
             "name": "sourceId",
@@ -18012,7 +18034,7 @@
             "style": "form"
           },
           {
-            "description": "Restrict to one or more document types, such as `circular`, `notification` or `order`. The free `GET /reg/sources` lists the valid values as the distinct `results[].docType` (add `publisherId` for one publisher's types). A value no source carries is a 422 and is not billed. Repeatable.",
+            "description": "Restrict to one or more document types, such as `circular`, `notification` or `order`. The free `GET /in/reg/sources` lists the valid values as the distinct `results[].docType` (add `publisherId` for one publisher's types). A value no source carries is a 422 and is not billed. Repeatable.",
             "explode": true,
             "in": "query",
             "name": "docType",
@@ -18031,7 +18053,7 @@
             "style": "form"
           },
           {
-            "description": "Restrict to one or more lanes, the kind of publication a source carries: `rulebook`, `announcements`, `enforcement`, `transactions`, `pipeline` or `compliance`. `GET /sources` reports each source's `lane`, and each document carries it. Repeatable, up to 10. An unknown value is a 422 that lists the valid ones.",
+            "description": "Restrict to one or more lanes, the kind of publication a source carries: `rulebook`, `announcements`, `enforcement`, `transactions`, `pipeline` or `compliance`. `GET /in/reg/sources` reports each source's `lane`, and each document carries it. Repeatable, up to 10. An unknown value is a 422 that lists the valid ones.",
             "explode": true,
             "in": "query",
             "name": "lane",
@@ -18059,7 +18081,7 @@
             "style": "form"
           },
           {
-            "description": "Full text search, as on `/documents`: keeps the changes whose document's CURRENT capture matches in its title or extracted body. A document with no current capture (every one of its captures retracted) cannot match, so it never appears under `q`.",
+            "description": "Full text search, as on `/in/reg/documents`: keeps the changes whose document's CURRENT capture matches in its title or extracted body. A document with no current capture (every one of its captures retracted) cannot match, so it never appears under `q`.",
             "in": "query",
             "name": "q",
             "required": false,
@@ -18070,7 +18092,7 @@
             }
           },
           {
-            "description": "Only documents that entered the corpus on or before this point. A day (`YYYY-MM-DD`) means through the end of that UTC day, an instant is inclusive. With `firstSeenFrom` it brackets a window. A `firstSeenFrom` later than `firstSeenTo` is not an error: the page is empty. On `/changes` it filters on when the document was first seen, not on when the change was observed.",
+            "description": "Only documents that entered the corpus on or before this point. A day (`YYYY-MM-DD`) means through the end of that UTC day, an instant is inclusive. With `firstSeenFrom` it brackets a window. A `firstSeenFrom` later than `firstSeenTo` is not an error: the page is empty. On `/in/reg/changes` it filters on when the document was first seen, not on when the change was observed.",
             "in": "query",
             "name": "firstSeenTo",
             "required": false,
@@ -18088,7 +18110,7 @@
             }
           },
           {
-            "description": "`document` returns the full document object in each item, as `GET /documents` does. By default `document` is compact and `documentId` names the record to fetch with `GET /documents/{id}`. Repeatable.",
+            "description": "`document` returns the full document object in each item, as `GET /in/reg/documents` does. By default `document` is compact and `documentId` names the record to fetch with `GET /in/reg/documents/{id}`. Repeatable.",
             "explode": true,
             "in": "query",
             "name": "include",
@@ -18261,7 +18283,7 @@
     },
     "/api/v1/in/reg/documents": {
       "get": {
-        "description": "One route for searching and listing. With `q` it runs a full text search over\ntitles and extracted bodies and returns a marked `excerpt`. Without `q` it lists in\ndate order. Scope filters apply with or without `q`.\n\n**Cost: 1 credit.** Refunded when the call fails. Fetch several known documents in\none call with a repeated `id`.\n\n`total` is one of three things: a number (measured), `null` (not measured), or `0`\n(genuinely empty). Null is not zero. Walk with `nextCursor` until `hasMore` is\nfalse.\n\nSend a list as a repeated key (`?publisherId=4&publisherId=7`). A comma separated\nvalue is a 400 and is not charged.\n\nMonitoring began 2026-08-23, so nothing earlier exists here, and coverage is not uniform across publishers: read an empty result together with `GET /reg/sources` rather than as 'nothing was published'. Nothing returned states whether a document is in force or superseded.",
+        "description": "One route for searching and listing. With `q` it runs a full text search over\ntitles and extracted bodies and returns a marked `excerpt`. Without `q` it lists in\ndate order. Scope filters apply with or without `q`.\n\n**Cost: 1 credit.** Refunded when the call fails. Fetch several known documents in\none call with a repeated `id`.\n\n`total` is one of three things: a number (measured), `null` (not measured), or `0`\n(genuinely empty). Null is not zero. Walk with `nextCursor` until `hasMore` is\nfalse.\n\nSend a list as a repeated key (`?publisherId=4&publisherId=7`). A comma separated\nvalue is a 400 and is not charged.\n\nCoverage starts 2026-08-23, so nothing earlier exists here, and coverage is not uniform across publishers: read an empty result together with `GET /in/reg/sources` rather than as 'nothing was published'. Nothing returned states whether a document is in force or superseded.",
         "operationId": "list_regulatory_documents_api_v1_in_reg_documents_get",
         "parameters": [
           {
@@ -18300,7 +18322,7 @@
             }
           },
           {
-            "description": "Restrict to one or more publishers, by the id `GET /sources` reports. Repeat the key for several: `?publisherId=sebi&publisherId=rbi`. A comma list is a 400. The free `GET /reg/sources` lists the valid values as `results[].publisherId`, labelled by `results[].publisherLabel`. An unknown value is a 422 and costs nothing.",
+            "description": "Restrict to one or more publishers, by the id `GET /in/reg/sources` reports. Repeat the key for several: `?publisherId=sebi&publisherId=rbi`. A comma list is a 400. The free `GET /in/reg/sources` lists the valid values as `results[].publisherId`, labelled by `results[].publisherLabel`. An unknown value is a 422 and costs nothing.",
             "explode": true,
             "in": "query",
             "name": "publisherId",
@@ -18319,7 +18341,7 @@
             "style": "form"
           },
           {
-            "description": "Restrict to one or more sources (a publisher's individual listing), by the id `GET /sources` reports. Repeatable. The free `GET /reg/sources` lists the valid values as `results[].sourceId`, labelled by `results[].sourceLabel`. An unknown value is a 422 and costs nothing.",
+            "description": "Restrict to one or more sources (a publisher's individual listing), by the id `GET /in/reg/sources` reports. Repeatable. The free `GET /in/reg/sources` lists the valid values as `results[].sourceId`, labelled by `results[].sourceLabel`. An unknown value is a 422 and costs nothing.",
             "explode": true,
             "in": "query",
             "name": "sourceId",
@@ -18338,7 +18360,7 @@
             "style": "form"
           },
           {
-            "description": "Restrict to one or more document types, such as `circular`, `notification` or `order`. The free `GET /reg/sources` lists the valid values as the distinct `results[].docType` (add `publisherId` for one publisher's types). A value no source carries is a 422 and is not billed. Repeatable.",
+            "description": "Restrict to one or more document types, such as `circular`, `notification` or `order`. The free `GET /in/reg/sources` lists the valid values as the distinct `results[].docType` (add `publisherId` for one publisher's types). A value no source carries is a 422 and is not billed. Repeatable.",
             "explode": true,
             "in": "query",
             "name": "docType",
@@ -18357,7 +18379,7 @@
             "style": "form"
           },
           {
-            "description": "Restrict to one or more lanes, the kind of publication a source carries: `rulebook`, `announcements`, `enforcement`, `transactions`, `pipeline` or `compliance`. `GET /sources` reports each source's `lane`, and each document carries it. Repeatable, up to 10. An unknown value is a 422 that lists the valid ones.",
+            "description": "Restrict to one or more lanes, the kind of publication a source carries: `rulebook`, `announcements`, `enforcement`, `transactions`, `pipeline` or `compliance`. `GET /in/reg/sources` reports each source's `lane`, and each document carries it. Repeatable, up to 10. An unknown value is a 422 that lists the valid ones.",
             "explode": true,
             "in": "query",
             "name": "lane",
@@ -18439,7 +18461,7 @@
             }
           },
           {
-            "description": "Only documents that entered the corpus on or before this point. A day (`YYYY-MM-DD`) means through the end of that UTC day, an instant is inclusive. With `firstSeenFrom` it brackets a window. A `firstSeenFrom` later than `firstSeenTo` is not an error: the page is empty. On `/changes` it filters on when the document was first seen, not on when the change was observed.",
+            "description": "Only documents that entered the corpus on or before this point. A day (`YYYY-MM-DD`) means through the end of that UTC day, an instant is inclusive. With `firstSeenFrom` it brackets a window. A `firstSeenFrom` later than `firstSeenTo` is not an error: the page is empty. On `/in/reg/changes` it filters on when the document was first seen, not on when the change was observed.",
             "in": "query",
             "name": "firstSeenTo",
             "required": false,
@@ -18604,12 +18626,12 @@
         "operationId": "get_regulatory_document_api_v1_in_reg_documents__id__get",
         "parameters": [
           {
-            "description": "The `documentId`, as `GET /reg/documents` reports it.",
+            "description": "The `documentId`, as `GET /in/reg/documents` reports it.",
             "in": "path",
             "name": "id",
             "required": true,
             "schema": {
-              "description": "The `documentId`, as `GET /reg/documents` reports it.",
+              "description": "The `documentId`, as `GET /in/reg/documents` reports it.",
               "examples": [
                 "802299"
               ],
@@ -18799,12 +18821,12 @@
         "operationId": "get_regulatory_document_file_api_v1_in_reg_documents__id__file_get",
         "parameters": [
           {
-            "description": "The `documentId`, as `GET /reg/documents` reports it.",
+            "description": "The `documentId`, as `GET /in/reg/documents` reports it.",
             "in": "path",
             "name": "id",
             "required": true,
             "schema": {
-              "description": "The `documentId`, as `GET /reg/documents` reports it.",
+              "description": "The `documentId`, as `GET /in/reg/documents` reports it.",
               "examples": [
                 "802299"
               ],
@@ -18956,7 +18978,7 @@
     },
     "/api/v1/in/reg/sources": {
       "get": {
-        "description": "Read this before trusting an empty result anywhere else. A search returns nothing\nboth when the publisher published nothing and when we have not reached that\npublisher for a fortnight, and only this route tells those apart.\n\n**Cost: free.** It lists the valid `publisherId`, `sourceId`, `docType` and `lane`\nvalues for every other `/reg` route, as fields of each entry in `results`. Take the\ndistinct values to build a picker. Filtering it by a `publisherId` or `sourceId` no source carries\nis a 422, as on every other `/reg` route.\n\nMonitoring began 2026-08-23, so nothing earlier exists here, and coverage is not uniform across publishers: read an empty result together with `GET /reg/sources` rather than as 'nothing was published'. Nothing returned states whether a document is in force or superseded. A null `sourceCheckedAt` means the source has not been checked yet,\nnever that it was checked and is fine.",
+        "description": "Read this before trusting an empty result anywhere else. A search returns nothing\nboth when the publisher published nothing and when we have not reached that\npublisher for a fortnight, and only this route tells those apart.\n\n**Cost: free.** It lists the valid `publisherId`, `sourceId`, `docType` and `lane`\nvalues for every other `/in/reg` route, as fields of each entry in `results`. Take the\ndistinct values to build a picker. Filtering it by a `publisherId` or `sourceId` no source carries\nis a 422, as on every other `/in/reg` route.\n\nCoverage starts 2026-08-23, so nothing earlier exists here, and coverage is not uniform across publishers: read an empty result together with `GET /in/reg/sources` rather than as 'nothing was published'. Nothing returned states whether a document is in force or superseded. A null `sourceCheckedAt` means the source has not been checked yet,\nnever that it was checked and is fine.",
         "operationId": "get_regulatory_coverage_api_v1_in_reg_sources_get",
         "parameters": [
           {
@@ -19102,7 +19124,7 @@
     },
     "/api/v1/in/translation/balance": {
       "get": {
-        "description": "Returns the translation and OCR pages this API key's account can spend now.\n\n**Free.** Never charged, so you can poll it to drive alerting or a pre-flight\ncheck without the check itself costing you anything. Like the credit balance,\nit is designed to still answer when the answer is \"nothing\": at a zero balance\na metered call 402s and tells you nothing, which is the moment the number\nmatters most.\n\n**Authentication:** a `vq_key_` key holding `translate:read`.\n\n## Pages, not characters\n\nThis product bills physical pages. A page of text is 2,000 characters; a page\nof a document is a page of that document. Nothing here is counted in tokens.\n\n## Two pools, and which one this API spends\n\n`translation` and `ocr` are separate balances, not two views of one number.\n\n**Translating a document, scanned or not, spends translation pages only.**\nReading a scan is included in that price: this API does not charge you OCR\npages for it. Budget from the `translation` pool.\n\nThe `ocr` pool exists for standalone text extraction, which is a separate\noperation this API surface does not currently expose. It is reported here so\nthe figure is visible to an account that holds OCR pages, not because a\ntranslation call will draw on it.\n\n## Your free allowance applies here too\n\nPages are pooled per ACCOUNT, not per credential, so the monthly free allowance\nyour account holds is spendable through the API as well. A charge draws on\n`free` before `paid`, which means the first pages of a month can cost nothing\nand leave `paid` untouched.\n\nBudget from `pagesRemaining`, which is `free` plus `paid`. Budgeting from `paid`\nalone understates what you can spend.\n\n## Separate from API credits\n\nTranslation pages and API credits are different currencies on different\nledgers. `GET /credits/balance` reports credits for the primary-law endpoints\nand says nothing about pages; this endpoint reports pages and says nothing\nabout credits. Neither pays for the other.\n\n## Pages are pooled per organization\n\nIf your key belongs to an organization, these figures are the ORGANIZATION's\npooled balance, not your personal one. Every member spends from the same pool,\nso a colleague's large job changes what you see here.\n\n## Example\n\n```bash\ncurl https://api.vaquill.ai/api/v1/in/translation/balance \\\n  -H \"Authorization: Bearer $VAQUILL_API_KEY\"\n```\n\n```json\n{\n  \"translation\": {\n    \"pagesRemaining\": 1480,\n    \"free\": 0,\n    \"paid\": 1480,\n    \"totalPurchased\": 2000,\n    \"totalConsumed\": 520\n  },\n  \"ocr\": {\n    \"pagesRemaining\": 310,\n    \"free\": 0,\n    \"paid\": 310,\n    \"totalPurchased\": 500,\n    \"totalConsumed\": 190\n  },\n  \"pagesArePhysical\": true,\n  \"asOf\": \"2026-11-01T12:34:56Z\"\n}\n```",
+        "description": "Returns the translation and OCR pages this API key's account can spend now.\n\n**Free.** Never charged, so you can poll it to drive alerting or a pre-flight\ncheck without the check itself costing you anything. Like the credit balance,\nit is designed to still answer when the answer is \"nothing\": at a zero balance\na metered call 402s and tells you nothing, which is the moment the number\nmatters most.\n\n**Authentication:** a `vq_key_` key holding `translate:read`.\n\n## Pages, not characters\n\nThis product bills physical pages. A page of text is 2,000 characters; a page\nof a document is a page of that document. Nothing here is counted in tokens.\n\n## Two pools, and which one this API spends\n\n`translation` and `ocr` are separate balances, not two views of one number.\n\n**Translating a document, scanned or not, spends translation pages only.**\nReading a scan is included in that price: this API does not charge you OCR\npages for it. Budget from the `translation` pool.\n\nThe `ocr` pool exists for standalone text extraction, which is a separate\noperation this API surface does not currently expose. It is reported here so\nthe figure is visible to an account that holds OCR pages, not because a\ntranslation call will draw on it.\n\n## Your free allowance applies here too\n\nPages are pooled per ACCOUNT, not per credential, so the monthly free allowance\nyour account holds is spendable through the API as well. A charge draws on\n`free` before `paid`, which means the first pages of a month can cost nothing\nand leave `paid` untouched.\n\nBudget from `pagesRemaining`, which is `free` plus `paid`. Budgeting from `paid`\nalone understates what you can spend.\n\n## Separate from API credits\n\nTranslation pages and API credits are different currencies on different\nledgers. `GET /in/credits/balance` reports credits for the primary-law endpoints\nand says nothing about pages; this endpoint reports pages and says nothing\nabout credits. Neither pays for the other.\n\n## Pages are pooled per organization\n\nIf your key belongs to an organization, these figures are the ORGANIZATION's\npooled balance, not your personal one. Every member spends from the same pool,\nso a colleague's large job changes what you see here.\n\n## Example\n\n```bash\ncurl https://api.vaquill.ai/api/v1/in/translation/balance \\\n  -H \"Authorization: Bearer $VAQUILL_API_KEY\"\n```\n\n```json\n{\n  \"translation\": {\n    \"pagesRemaining\": 1480,\n    \"free\": 0,\n    \"paid\": 1480,\n    \"totalPurchased\": 2000,\n    \"totalConsumed\": 520\n  },\n  \"ocr\": {\n    \"pagesRemaining\": 310,\n    \"free\": 0,\n    \"paid\": 310,\n    \"totalPurchased\": 500,\n    \"totalConsumed\": 190\n  },\n  \"pagesArePhysical\": true,\n  \"asOf\": \"2026-11-01T12:34:56Z\"\n}\n```",
         "operationId": "get_page_balance_api_v1_in_translation_balance_get",
         "responses": {
           "200": {
@@ -19172,7 +19194,7 @@
     },
     "/api/v1/in/translation/documents": {
       "get": {
-        "description": "Lists the document translation jobs created by your account, newest first.\nUse it to recover a `documentId` you did not store, for example after a crash\nbetween the `202` and saving the id.\n\n**Free.** Never charged.\n\n**Authentication:** a `vq_key_` key holding `translate:read`.\n\n## Ownership\n\nYou only ever see jobs created by your own account (and organisation, when your\nkey belongs to one). Other accounts' jobs are never listed.\n\n## Retention\n\nRecords are kept for 7 days by default, so the list only shows recent work. A\njob older than the retention window is gone from both this list and\n`GET /documents/{id}`.\n\n## Pagination\n\n`limit` (1 to 100, default 20) and `offset` (default 0). `hasMore` is `true`\nwhen another page follows: request it with `offset` plus `limit`.\n\n## Filtering\n\n`status` accepts `pending`, `processing`, `completed` or `failed`.\n\n## Example\n\n```bash\ncurl \"https://api.vaquill.ai/api/v1/in/translation/documents?status=completed&limit=20\" \\\n  -H \"Authorization: Bearer $VAQUILL_API_KEY\"\n```",
+        "description": "Lists the document translation jobs created by your account, newest first.\nUse it to recover a `documentId` you did not store, for example after a crash\nbetween the `202` and saving the id.\n\n**Free.** Never charged.\n\n**Authentication:** a `vq_key_` key holding `translate:read`.\n\n## Ownership\n\nYou only ever see jobs created by your own account (and organisation, when your\nkey belongs to one). Other accounts' jobs are never listed.\n\n## Retention\n\nRecords are kept for 7 days by default, so the list only shows recent work. A\njob older than the retention window is gone from both this list and\n`GET /in/translation/documents/{id}`.\n\n## Pagination\n\n`limit` (1 to 100, default 20) and `offset` (default 0). `hasMore` is `true`\nwhen another page follows: request it with `offset` plus `limit`.\n\n## Filtering\n\n`status` accepts `pending`, `processing`, `completed` or `failed`.\n\n## Example\n\n```bash\ncurl \"https://api.vaquill.ai/api/v1/in/translation/documents?status=completed&limit=20\" \\\n  -H \"Authorization: Bearer $VAQUILL_API_KEY\"\n```",
         "operationId": "list_documents_api_v1_in_translation_documents_get",
         "parameters": [
           {
@@ -19285,7 +19307,7 @@
         ]
       },
       "post": {
-        "description": "Starts translating a file you uploaded with `POST /in/translation/files`.\n\n**Charged in pages, when the translation finishes.** Submitting costs nothing.\nThe job spends one translation page per physical page of the document, once, on\ncompletion, and a job that fails spends nothing.\n\n**Authentication:** a `vq_key_` key holding `translate:write`. A wildcard (`*`)\nkey includes it.\n\n## Asynchronous\n\nYou get `202 Accepted`, a `documentId` and a `Location` header. Poll\n`GET /in/translation/documents/{id}` until `status` is `completed` (or `failed`),\nthen download with `GET /in/translation/documents/{id}/content`. Documents take\nfrom seconds to several minutes depending on length.\n\n## Lifecycle, deadlines and retention\n\n`completed` and `failed` are the terminal states a waiting client stops on. A\n`failed` job may be retried, in which case it re-enters `pending`, so a client\nthat wants certainty should re-read the status rather than cache a `failed`.\nTreat any status you do not recognise as non-terminal and keep polling until\nyour own deadline.\n\nA single attempt is limited to about 35 minutes. With automatic retries a job\ncan take up to about 2 hours in the worst case. There is no cancel route, so\napply your own deadline and stop waiting when it passes.\n\nA finished document is retained for 7 days by default. The period is set per\naccount and can be 1, 7, 30 or 90 days. When it ends, the stored files (source,\ntranslated and certified) AND the job record are deleted, so the document id\nthen returns 404. Download what you need rather than relying on this API as\nstorage.\n\n## What is checked before the job is queued\n\nEverything refusable is refused before anything is queued: an unsupported\nlanguage (read `GET /in/translation/languages`), an unknown `outputFormat`,\n`courtStyle` or `engine`, an unknown or foreign `fileId` (404) and an\ninsufficient balance (402).\n\nThe balance check uses the page count recorded at upload. For `pdf` and `docx`\n(and `doc`) that is the exact physical page count, so a balance that is short\nis refused here with `402` before anything is queued. For images and plain text\nthe count is not known until the job runs, so for those the check is only a\nlower bound of one page: it confirms you hold at least one page, nothing more.\n\n**A job can therefore fail late.** The real charge is taken once, when the job\ncompletes. If the final page count is higher than your balance at that moment\n(an image or text file larger than the lower bound, or a balance spent by other\njobs while this one ran), the job ends with `status: failed` and\n`error.code: INSUFFICIENT_TRANSLATION_PAGES`. That code is how you tell \"you ran\nout of pages\" apart from `TRANSLATION_FAILED`. No pages are consumed when it\nhappens. Top up and resubmit.\n\nReading a scanned document is included in those translation pages: this route\nnever spends pages from the separate OCR pool.\n\n## Formatting the output\n\n`courtStyle` renders the translation to an Indian court's mandated paper, font,\nmargins and line spacing (Supreme Court and nine High Courts). Omit it for the\ncompact reader-friendly layout, which is about 45% fewer pages. The font mandate\napplies when `targetLanguage` is English; an Indic target is always set in Noto\nSans, because the mandated Latin faces carry no Devanagari, while paper size,\nmargins and spacing still apply.\n\nTables, figures and document structure are preserved on every job. That is the\ndefault path, not an option, so there is no flag to set.\n\n`handwritten: true` routes extraction through a vision model that reads\nhandwriting far better than the default OCR, at a higher cost per page to us.\nPage billing is unchanged either way. Leave it false for born-digital or clean\ntyped documents, where the default is both cheaper and as accurate.\n\n`engine` selects the translation model: omit it for `gpt54` (recommended),\n`gpt54mini` for cheaper and faster work on simple text, `sarvam` for Indic\nlanguages. Billing does not change with the engine.\n\n## Removing stamps and signatures\n\nStamp, seal and signature images can be dropped from the rendered output. This\nis an ACCOUNT setting rather than a per-job field, so it applies to every job\nthis account submits, through the API and the web app alike. Set it once in your\nAnuvad profile and this route honours it. Images are classified and only removed\nabove a confidence threshold, so an unclear mark is kept rather than guessed\naway.\n\n## No URLs\n\nThis route does not accept a URL, only a `fileId`. A `sourceFileUrl` field is\na 422.\n\n## Duplicates and safe retries\n\nSubmitting the same `fileId` with the same languages and format again while the\nfirst job is still running returns that job (still `202`) instead of starting a\nsecond one.\n\nOnce that job has FINISHED, the same request is treated as a deliberate new\nsubmission and is billed again. That is the right behaviour for a resubmit and\nthe wrong one for a retry whose first response you never received, so the two\nare told apart by a header rather than guessed at.\n\n**Send an `Idempotency-Key` whenever you retry.** A repeat with the same key\nreturns the original job, at any point in the next 24 hours, finished or not,\nand is never billed twice. Use a fresh key when you genuinely want the document\ntranslated again. Keys are scoped to your account.",
+        "description": "Starts translating a file you uploaded with `POST /in/translation/files`.\n\n**Charged in pages, when the translation finishes.** Submitting costs nothing.\nThe job spends one translation page per physical page of the document, once, on\ncompletion, and a job that fails spends nothing.\n\n**Authentication:** a `vq_key_` key holding `translate:write`. A wildcard (`*`)\nkey includes it.\n\n## Asynchronous\n\nYou get `202 Accepted`, a `documentId` and a `Location` header. Poll\n`GET /in/translation/documents/{id}` until `status` is `completed` (or `failed`),\nthen download with `GET /in/translation/documents/{id}/content`. Documents take\nfrom seconds to several minutes depending on length.\n\n## Lifecycle, deadlines and retention\n\n`completed` and `failed` are the terminal states a waiting client stops on. A\n`failed` job may be retried, in which case it re-enters `pending`, so a client\nthat wants certainty should re-read the status rather than cache a `failed`.\nTreat any status you do not recognise as non-terminal and keep polling until\nyour own deadline.\n\nA single attempt is limited to about 35 minutes. With automatic retries a job\ncan take up to about 2 hours in the worst case. There is no cancel route, so\napply your own deadline and stop waiting when it passes.\n\nA finished document is retained for 7 days by default. The period is set per\naccount and can be 1, 7, 30 or 90 days. When it ends, the stored files (source,\ntranslated and certified) AND the job record are deleted, so the document id\nthen returns 404. Download what you need rather than relying on this API as\nstorage.\n\n## What is checked before the job is queued\n\nEverything refusable is refused before anything is queued: an unsupported\nlanguage (read `GET /in/translation/languages`), an unknown `outputFormat`,\n`courtStyle` or `engine`, an unknown or foreign `fileId` (404) and an\ninsufficient balance (402).\n\nThe balance check uses the page count recorded at upload. For `pdf` and `docx`\nthat is the exact physical page count, so a balance that is short\nis refused here with `402` before anything is queued. For images and plain text\nthe count is not known until the job runs, so for those the check is only a\nlower bound of one page: it confirms you hold at least one page, nothing more.\n\n**A job can therefore fail late.** The real charge is taken once, when the job\ncompletes. If the final page count is higher than your balance at that moment\n(an image or text file larger than the lower bound, or a balance spent by other\njobs while this one ran), the job ends with `status: failed` and\n`error.code: INSUFFICIENT_TRANSLATION_PAGES`. That code is how you tell \"you ran\nout of pages\" apart from `TRANSLATION_FAILED`. No pages are consumed when it\nhappens. Top up and resubmit.\n\nReading a scanned document is included in those translation pages: this route\nnever spends pages from the separate OCR pool.\n\n## Formatting the output\n\n`courtStyle` renders the translation to an Indian court's mandated paper, font,\nmargins and line spacing (Supreme Court and nine High Courts). Omit it for the\ncompact reader-friendly layout, which is about 45% fewer pages. The font mandate\napplies when `targetLanguage` is English; an Indic target is always set in Noto\nSans, because the mandated Latin faces carry no Devanagari, while paper size,\nmargins and spacing still apply.\n\nTables, figures and document structure are preserved on every job. That is the\ndefault path, not an option, so there is no flag to set.\n\n`handwritten: true` routes extraction through a vision model that reads\nhandwriting far better than the default OCR, at a higher cost per page to us.\nPage billing is unchanged either way. Leave it false for born-digital or clean\ntyped documents, where the default is both cheaper and as accurate.\n\n`engine` selects the translation model: omit it for `gpt54` (recommended),\n`gpt54mini` for cheaper and faster work on simple text, `sarvam` for Indic\nlanguages. Billing does not change with the engine.\n\n## Removing stamps and signatures\n\nStamp, seal and signature images can be dropped from the rendered output. This\nis an ACCOUNT setting rather than a per-job field, so it applies to every job\nthis account submits, through the API and the web app alike. Set it once in your\nAnuvad profile and this route honours it. Images are classified and only removed\nabove a confidence threshold, so an unclear mark is kept rather than guessed\naway.\n\n## No URLs\n\nThis route does not accept a URL, only a `fileId`. A `sourceFileUrl` field is\na 422.\n\n## Duplicates and safe retries\n\nSubmitting the same `fileId` with the same languages and format again while the\nfirst job is still running returns that job (still `202`) instead of starting a\nsecond one.\n\nOnce that job has FINISHED, the same request is treated as a deliberate new\nsubmission and is billed again. That is the right behaviour for a resubmit and\nthe wrong one for a retry whose first response you never received, so the two\nare told apart by a header rather than guessed at.\n\n**Send an `Idempotency-Key` whenever you retry.** A repeat with the same key\nreturns the original job, at any point in the next 24 hours, finished or not,\nand is never billed twice. Use a fresh key when you genuinely want the document\ntranslated again. Keys are scoped to your account.",
         "operationId": "create_document_api_v1_in_translation_documents_post",
         "parameters": [
           {
@@ -19645,7 +19667,7 @@
     },
     "/api/v1/in/translation/files": {
       "post": {
-        "description": "Uploads a source file and returns a `fileId` to translate it with.\n\n**Free.** Never charged: pages are spent when a translation finishes, not on\nupload or retrieval, so a file you never translate costs nothing.\n\n**Authentication:** a `vq_key_` key holding `translate:write`. A wildcard (`*`)\nkey includes it.\n\n## Why this route exists\n\n`POST /in/translation/documents` does not accept a URL. It accepts the `fileId`\nreturned here, which refers to a file this API stored for your account. That is\ndeliberate: the API never fetches an address you name, so it cannot be pointed\nat an internal service or at someone else's document. A `fileId` from another\naccount is a 404.\n\n## Limits\n\n- Types: `pdf`, `docx`, `txt`, `jpg`, `jpeg`, `png`, `tif`, `tiff`, `webp`, `bmp`.\n- Size: at most 150 MB, and not empty.\n- A `fileId` is valid for 24 hours. You can translate one file into several\n  languages by posting `/documents` more than once with the same `fileId`.\n\n## `pageCount`\n\nPhysical pages for `pdf` and `docx`, which is what you will be charged. For\nimages and plain text it is `null`: their page count is only known when the job\nruns, and `POST /documents` can then only check you hold at least one page.\n\n## Example\n\n```bash\ncurl -X POST https://api.vaquill.ai/api/v1/in/translation/files \\\n  -H \"Authorization: Bearer $VAQUILL_API_KEY\" \\\n  -F \"file=@petition.pdf\"\n```\n\n```json\n{\n  \"fileId\": \"3f2c9a52-8d2e-4a43-9e0b-5b6a1c7d9f10\",\n  \"filename\": \"petition.pdf\",\n  \"sizeBytes\": 482113,\n  \"pageCount\": 12,\n  \"expiresAt\": \"2026-11-02T12:34:56Z\"\n}\n```",
+        "description": "Uploads a source file and returns a `fileId` to translate it with.\n\n**Free.** Never charged: pages are spent when a translation finishes, not on\nupload or retrieval, so a file you never translate costs nothing.\n\n**Authentication:** a `vq_key_` key holding `translate:write`. A wildcard (`*`)\nkey includes it.\n\n## Why this route exists\n\n`POST /in/translation/documents` does not accept a URL. It accepts the `fileId`\nreturned here, which refers to a file this API stored for your account. That is\ndeliberate: the API never fetches an address you name, so it cannot be pointed\nat an internal service or at someone else's document. A `fileId` from another\naccount is a 404.\n\n## Limits\n\n- Types: `pdf`, `docx`, `txt`, `jpg`, `jpeg`, `png`, `tif`, `tiff`, `webp`, `bmp`.\n- Size: at most 150 MB, and not empty.\n- A `fileId` is valid for 24 hours. You can translate one file into several\n  languages by posting `/in/translation/documents` more than once with the same `fileId`.\n\n## `pageCount`\n\nPhysical pages for `pdf` and `docx`, which is what you will be charged. For\nimages and plain text it is `null`: their page count is only known when the job\nruns, and `POST /in/translation/documents` can then only check you hold at least one page.\n\n## Example\n\n```bash\ncurl -X POST https://api.vaquill.ai/api/v1/in/translation/files \\\n  -H \"Authorization: Bearer $VAQUILL_API_KEY\" \\\n  -F \"file=@petition.pdf\"\n```\n\n```json\n{\n  \"fileId\": \"3f2c9a52-8d2e-4a43-9e0b-5b6a1c7d9f10\",\n  \"filename\": \"petition.pdf\",\n  \"sizeBytes\": 482113,\n  \"pageCount\": 12,\n  \"expiresAt\": \"2026-11-02T12:34:56Z\"\n}\n```",
         "operationId": "upload_file_api_v1_in_translation_files_post",
         "requestBody": {
           "content": {
@@ -20020,7 +20042,7 @@
     },
     "/api/v1/in/tribunals/forums": {
       "get": {
-        "description": "The fifteen forums whose matters we hold, each with its record count, the span of decisions, how\nmany of its matters are judgments, and how many of its documents we actually have.\n\n**Free.** Call it first: it carries the `code` every other route on this surface takes.\n\nFour of the fifteen entries are not tribunals. The CCI is a regulator, the IBBI a board, RERA an\nauthority and the GST AAR an advance-ruling body; `forumType` says which is which, and the path\nis `/tribunals` for all of them because splitting it would mean a caller has to know a body's\nconstitutional character before they can look up a matter.\n\n`recordCount` is live from the publisher's own statistics table for the forums that have a row\nthere, and our measured figure, with `countedAt` null, for the forums that do not. If that table\ncannot be read at all this endpoint answers `503` rather than serving the measured figures as if\nthey were live. `files` is per forum on purpose:\ndocument coverage ranges from complete to 43% missing depending on the forum, so one\ncorpus-wide number would mislead every caller it reached.",
+        "description": "The fifteen forums held, each with its record count, decision span, judgment count and document\ncoverage.\n\n**Free.** Call it first: it gives the `code` every other tribunal route takes.\n\n- CCI, IBBI, RERA and GST AAR are not tribunals; `forumType` says what each is.\n- `recordCount` is from the publisher's statistics where it has them (`countedAt` set), else our own\n  count (`countedAt` null). A 503 means the statistics could not be read.\n- Document coverage (`files`) differs widely between forums.",
         "operationId": "list_india_tribunal_forums",
         "responses": {
           "200": {
@@ -20112,7 +20134,7 @@
     },
     "/api/v1/in/tribunals/forums/{tribunal}/benches": {
       "get": {
-        "description": "The bench (seat) values one forum's matters carry, each with its matter count, busiest first.\n\n**Free.** Send a `bench` from this list to `GET /matters`: the filter\nmatches the value exactly, and most forums spell a bench as a slug (`nclt_ahmedabad`), so a name you\ncompose will match nothing. An unknown `tribunal` is a 400 `unknown_tribunal`. Responses carry\n`cache-control: private, max-age=300`.",
+        "description": "The bench (seat) values one forum's matters carry, each with its matter count, busiest first.\n\n**Free.** Send a `bench` from this list to `GET /in/tribunals/matters`: the filter\nmatches the value exactly, and most forums spell a bench as a slug (`nclt_ahmedabad`), so a name you\ncompose will match nothing. An unknown `tribunal` is a 400 `unknown_tribunal`. Responses carry\n`cache-control: private, max-age=300`.",
         "operationId": "list_india_tribunal_benches",
         "parameters": [
           {
@@ -20238,11 +20260,11 @@
     },
     "/api/v1/in/tribunals/matters": {
       "get": {
-        "description": "Matters by forum, bench, year, decision date, judge, party or exact case number, or, with `q`,\na ranked search. One route: `q` decides which.\n\n**Browse (no `q`): 1 credit per page.** Newest decision first (`sort=oldest` for ascending),\nthen `matterId`, undated matters last. **Do not sort on `scrapedAt`**: it is when we collected the\nrecord, not when the matter was decided. `caseNumber` matches exactly and needs a `tribunal`.\n`judge` and `party` are case-insensitive substrings (`judge` is read from the `judges` list, which\nonly CAT and DRT hold; `party` is the petitioner or the respondent). Take `bench` values from\n`GET /forums/{tribunal}/benches`. `total` is null: use `hasMore` and\n`nextCursor`, and `GET /forums` for per-forum counts.\n\n**Search (`q`): 2 credits per page for `scope=metadata` (default); 3 credits for `scope=text` and\n`scope=all`.** `metadata` matches **title, petitioner, respondent or case number**; `text` matches\nthe **parsed document text**; `all` both. Ranked by BM25 relevance (`sort=newest` or `oldest`\nalso work), narrowed by the same filters as a browse, paged with a cursor. Omit `tribunal` to\nsearch every forum at once. Text search returns matters, not documents: per matter the best\nmatching documents (`hits`, up to 3, with `ref`, `kind`, `score`, `textVersion`, `quality` and\nhighlighted `snippets` carrying a 1-based `page`), `moreHits` for the rest and `matchedIn`.\n`kind`, `dateFrom`, `dateTo`, `stemming` and `snippets` refine it. Read a hit with\n`GET /matters/{tribunal}/{matterId}/file?format=text&ref=...`. Paging reaches at most 1,000\ncandidate documents; `truncated` says when that cap was hit. `judge`, `party` and `isJudgment` do\nnot apply to text scopes and are refused.\n\n**Query syntax.** `q` is plain words, matched as whole words in any order, all of them required:\n`union india` finds `Union of India`. Wrap words in double quotes to require them adjacent and in\norder: `\"union of india\" tax` (up to three phrases). Nothing else is syntax. Matching is by word,\nnot by prefix.\n\n**Refused free, before any charge:** an unknown forum, a contradictory filter, a bad cursor, a\nsearch-only parameter (`scope`, `kind`, `dateFrom`, `dateTo`, `stemming`, `snippets`,\n`sort=relevance`) without `q`, and `caseNumber` together with `q`. The cursor is bound to `q`, the\nfilters and the sort: change any of them and send no cursor (400 `invalid_cursor`).\n\n`scope=metadata` does not read judgment text, and text coverage is partial. Every search response\nstates what it searched in `searchScope` and `searchedFields`, and text scopes report\n`textCoverage`: an empty text result is not evidence that no document mentions the term.\n**NGT has no party names** (its `title` holds only a case label), CCI and IBBI have no\n`petitioner` or `respondent`, and GST AAR and APTEL have no `respondent`.\n\nResponses carry `x-credits-charged` and `cache-control: private, max-age=60`.",
+        "description": "Browse matters, or search them when you send `q`.\n\n| Mode | Cost per page | Matches |\n| --- | --- | --- |\n| Browse (no `q`) | 1 credit | Filters only |\n| `q`, `scope=metadata` (default) | 2 credits | Title, petitioner, respondent, case number |\n| `q`, `scope=text` | 3 credits | Parsed document text |\n| `q`, `scope=all` | 3 credits | Both |\n\nBrowse:\n\n- Newest decision first (`sort=oldest` for ascending), undated matters last. Do not sort on\n  `scrapedAt`: it is when we collected the record.\n- `caseNumber` matches exactly and needs `tribunal`.\n- `judge` and `party` match whole words, any case. Judges are recorded by CAT, DRT, TDSAT and some\n  RERA matters. `party` is the petitioner or respondent.\n- Take `bench` values from `GET /in/tribunals/forums/{tribunal}/benches`.\n- `total` is null: use `hasMore` and `nextCursor`.\n\nSearch:\n\n- `q` is plain words, whole words, any order, all required. Double quotes require adjacent words\n  (up to three phrases). Nothing else is syntax.\n- Ranked by relevance; `sort=newest` or `oldest` also work. Omit `tribunal` to search every forum.\n- Text search returns matters, each with up to 3 `hits` (`ref`, `snippets` with a 1-based `page`).\n  Read one with `GET /in/tribunals/matters/{tribunal}/{matterId}/file?format=text&ref=...`.\n- Text paging reaches at most 1,000 documents; `truncated` says when.\n- `judge`, `party` and `isJudgment` are refused on text scopes.\n\nRefused free: unknown forum, contradictory filter, bad cursor, a search-only parameter (`scope`,\n`kind`, `dateFrom`, `dateTo`, `stemming`, `snippets`, `sort=relevance`) without `q`, and\n`caseNumber` with `q`. A cursor belongs to its `q`, filters and sort (400 `invalid_cursor`).\n\nCoverage limits:\n\n- Text coverage is partial (see `textCoverage`): an empty text result does not prove no document\n  mentions the term.\n- NGT has no party names. CCI and IBBI have no `petitioner` or `respondent`. GST AAR and APTEL have\n  no `respondent`.",
         "operationId": "list_india_tribunal_matters",
         "parameters": [
           {
-            "description": "Narrow to one forum, by the `code` from `GET /in/tribunals/forums`. An unknown code is a 400 `unknown_tribunal` and is NOT charged: a typo must never be answered as a forum that holds nothing. Optional: omit it to cover every forum. Required on `/matters` whenever `caseNumber` is sent, because that exact lookup has no index across forums; it is refused with a free 400.",
+            "description": "Narrow to one forum, by the `code` from `GET /in/tribunals/forums`. An unknown code is a 400 `unknown_tribunal` and is NOT charged: a typo must never be answered as a forum that holds nothing. Optional: omit it to cover every forum. Required on `/in/tribunals/matters` whenever `caseNumber` is sent, because that exact lookup has no index across forums; it is refused with a free 400.",
             "in": "query",
             "name": "tribunal",
             "required": false,
@@ -20274,7 +20296,7 @@
                   "type": "null"
                 }
               ],
-              "description": "Narrow to one forum, by the `code` from `GET /in/tribunals/forums`. An unknown code is a 400 `unknown_tribunal` and is NOT charged: a typo must never be answered as a forum that holds nothing. Optional: omit it to cover every forum. Required on `/matters` whenever `caseNumber` is sent, because that exact lookup has no index across forums; it is refused with a free 400.",
+              "description": "Narrow to one forum, by the `code` from `GET /in/tribunals/forums`. An unknown code is a 400 `unknown_tribunal` and is NOT charged: a typo must never be answered as a forum that holds nothing. Optional: omit it to cover every forum. Required on `/in/tribunals/matters` whenever `caseNumber` is sent, because that exact lookup has no index across forums; it is refused with a free 400.",
               "examples": [
                 "cat_cis"
               ],
@@ -20282,7 +20304,7 @@
             }
           },
           {
-            "description": "The decision year. Matches the stored `year` column, which is NOT derived from `decisionDate` and can outlive it: 3,437 matters carry a year while serving `decisionDate: null` (2,033 of APTEL's 2,707, and 1,404 CAT; measured 2026-11-11), so `tribunal=aptel&year=2019` returns rows with no date at all. Read `dateQuality` on each matter rather than assuming a filtered row carries a date.",
+            "description": "The decision year as the forum stores it. It is not derived from `decisionDate`, so a matter can match a year and still have `decisionDate: null` (common in APTEL). Read `dateQuality` on each matter.",
             "in": "query",
             "name": "year",
             "required": false,
@@ -20297,7 +20319,7 @@
                   "type": "null"
                 }
               ],
-              "description": "The decision year. Matches the stored `year` column, which is NOT derived from `decisionDate` and can outlive it: 3,437 matters carry a year while serving `decisionDate: null` (2,033 of APTEL's 2,707, and 1,404 CAT; measured 2026-11-11), so `tribunal=aptel&year=2019` returns rows with no date at all. Read `dateQuality` on each matter rather than assuming a filtered row carries a date.",
+              "description": "The decision year as the forum stores it. It is not derived from `decisionDate`, so a matter can match a year and still have `decisionDate: null` (common in APTEL). Read `dateQuality` on each matter.",
               "examples": [
                 2024
               ],
@@ -20305,7 +20327,7 @@
             }
           },
           {
-            "description": "Earliest decision date, inclusive, as YYYY-MM-DD. A bare number is a 422, never a UNIX timestamp. Below 1800-01-01 is a 400: the two corrupt rows in the corpus are dated 0019 and 0209, and they are deliberately unreachable by a date they do not really have.",
+            "description": "Earliest decision date, inclusive, as YYYY-MM-DD. A bare number is a 422, never a UNIX timestamp. Below 1800-01-01 is a 400.",
             "in": "query",
             "name": "decidedFrom",
             "required": false,
@@ -20319,7 +20341,7 @@
                   "type": "null"
                 }
               ],
-              "description": "Earliest decision date, inclusive, as YYYY-MM-DD. A bare number is a 422, never a UNIX timestamp. Below 1800-01-01 is a 400: the two corrupt rows in the corpus are dated 0019 and 0209, and they are deliberately unreachable by a date they do not really have.",
+              "description": "Earliest decision date, inclusive, as YYYY-MM-DD. A bare number is a 422, never a UNIX timestamp. Below 1800-01-01 is a 400.",
               "examples": [
                 "2024-01-01"
               ],
@@ -20349,7 +20371,7 @@
             }
           },
           {
-            "description": "Narrow to judgments (`true`) or to everything else (`false`). READ PER FORUM: `false` means 'a case listing with no document' in NCLT and 'an order sheet we hold' in CAT CIS. See `files.nonJudgmentsMissing` on `GET /forums`.",
+            "description": "Narrow to judgments (`true`) or to everything else (`false`). READ PER FORUM: `false` means 'a case listing with no document' in NCLT and 'an order sheet we hold' in CAT CIS. See `files.nonJudgmentsMissing` on `GET /in/tribunals/forums`.",
             "in": "query",
             "name": "isJudgment",
             "required": false,
@@ -20362,7 +20384,7 @@
                   "type": "null"
                 }
               ],
-              "description": "Narrow to judgments (`true`) or to everything else (`false`). READ PER FORUM: `false` means 'a case listing with no document' in NCLT and 'an order sheet we hold' in CAT CIS. See `files.nonJudgmentsMissing` on `GET /forums`.",
+              "description": "Narrow to judgments (`true`) or to everything else (`false`). READ PER FORUM: `false` means 'a case listing with no document' in NCLT and 'an order sheet we hold' in CAT CIS. See `files.nonJudgmentsMissing` on `GET /in/tribunals/forums`.",
               "examples": [
                 true
               ],
@@ -20462,13 +20484,13 @@
             }
           },
           {
-            "description": "What to search. `metadata` (default, 2 credits): title, parties and case number. `text` (3 credits): the parsed text of documents, grouped by matter, with highlighted snippets and page numbers; `tribunal` is optional. `all` (3 credits): both, text-hit matters first. Text coverage is partial (`textCoverage` and `textIndexedCount` on `/forums`).",
+            "description": "What to search. `metadata` (default, 2 credits): title, parties and case number. `text` (3 credits): the parsed text of documents, grouped by matter, with highlighted snippets and page numbers; `tribunal` is optional. `all` (3 credits): both, text-hit matters first. Text coverage is partial (`textCoverage` and `textIndexedCount` on `/in/tribunals/forums`).",
             "in": "query",
             "name": "scope",
             "required": false,
             "schema": {
               "default": "metadata",
-              "description": "What to search. `metadata` (default, 2 credits): title, parties and case number. `text` (3 credits): the parsed text of documents, grouped by matter, with highlighted snippets and page numbers; `tribunal` is optional. `all` (3 credits): both, text-hit matters first. Text coverage is partial (`textCoverage` and `textIndexedCount` on `/forums`).",
+              "description": "What to search. `metadata` (default, 2 credits): title, parties and case number. `text` (3 credits): the parsed text of documents, grouped by matter, with highlighted snippets and page numbers; `tribunal` is optional. `all` (3 credits): both, text-hit matters first. Text coverage is partial (`textCoverage` and `textIndexedCount` on `/in/tribunals/forums`).",
               "enum": [
                 "metadata",
                 "text",
@@ -20812,7 +20834,7 @@
     },
     "/api/v1/in/tribunals/matters/{tribunal}/{matterId}": {
       "get": {
-        "description": "Everything held about one matter: title, parties, bench, members, case number, decision date and\nits quality, document availability, the forum's own link, and the COMPLETE order list where the\nforum keeps one (`orders`: CAT CIS, DRT and NCLT; see `hasOrderList` on `GET /forums`).\n\n**Cost: 1 credit.** Refunded when no such matter exists in that forum or a backend fails. An\nunknown forum code is a free 400.\n\n**This route is the authority on `decisionDate`, and it can differ from the same matter's date in\na list or search response.** For NCLT it re-reads the forum's own table, which carries\n`date_of_filing` and `disposal_date` where the shared view does not, and applies the rule those\ncolumns make possible: prefer a real disposal date, and withhold a \"decision date\" that is merely\nthe filing date repeated. 36.8% of NCLT matters are that case. `dateQuality` and `dateBasis` tell\nyou which answer you are holding; a list row says `decision_date` because the view it came from\ncannot see the difference.\n\n**Orders.** `orders.status` is the field to read before the list: `listed` (the lookup ran; the\nlist may be empty), `not_applicable` (this forum publishes no order list) or `unjoinable` (the key\nneeded to find the orders is missing, so whether orders exist is **unknown**; never \"no orders\").\nThe list is newest first and is returned whole, up to a ceiling no real matter has reached (CAT CIS\n100, DRT 50, NCLT 100); there is no paging because a matter has about seven orders. `truncated`\nsays when the ceiling or the forum's own history cut it, and `omitted` says by how many where the\nforum reports a count: NCLT keeps the final orders only, so `forumAttributes.orderCount` 6 can list\n1. An order with `hasFile: true` has `links.file`, which is `/file?order={index}`.\n\nIt makes **no claim about whether the matter is still good law** and none about treatment: this is\na record of what a forum published, not a citator.",
+        "description": "Everything held about one matter: title, parties, bench, members, case number, decision date and its\nquality, documents, the forum's link, and the order list where the forum keeps one (CAT CIS, DRT,\nNCLT).\n\n**Cost: 1 credit.** Refunded when the matter does not exist or a backend fails. An unknown forum is\na free 400.\n\n- `decisionDate` here is the authority and can differ from a list or search row, mainly for NCLT,\n  where a date that only repeats the filing date is withheld. Read `dateQuality` and `dateBasis`.\n- Read `orders.status` first: `listed` (may be empty), `not_applicable` (no order list) or\n  `unjoinable` (unknown whether orders exist; never read it as none).\n- Orders are newest first, not paged. `truncated` and `omitted` say when some are missing; NCLT\n  keeps final orders only.\n- An order with `hasFile: true` has `links.file` (`/file?order={index}`).\n- This is what the forum published. It does not say whether the matter is still good law.",
         "operationId": "get_india_tribunal_matter",
         "parameters": [
           {
@@ -20987,7 +21009,7 @@
     },
     "/api/v1/in/tribunals/matters/{tribunal}/{matterId}/file": {
       "get": {
-        "description": "One route for every document of a matter.\n\n- **No parameters:** the matter's own document, as an attachment (bytes, not JSON). **1 credit.**\n- **`order=<index>`:** one ORDER's own document, as an attachment. **1 credit.** `index` is the\n  `index` of an entry in the matter's `orders.orders`; read `hasFile` on it first (false on 886,208\n  of DRT's 942,153 order rows and on every NCLT order). On CAT CIS a matter has about seven orders,\n  each a separate PDF (1,261,877 across 181,429 matters); DRT adds 55,945. The index is a position\n  in a newest-first list, not a permanent id: if a forum publishes a new order, indexes shift.\n- **`format=text`:** the parsed text of one ledger document (`ref`, default `main`) as JSON, for a\n  window of pages (`pageFrom`, `pageTo`, 1-based, inclusive). `text` joins the pages with a form\n  feed and `pages` gives each page's span, so a search hit's `page` can be read in place. At most\n  **50 pages or 200,000 characters** per call; `truncated` is true when the window was cut: ask\n  again from `pageTo + 1`. **3 credits.** `quality`, `qualityFlags` and `textVersion` describe the\n  text. Coverage is partial: `textDocuments` on the matter lists the documents that have text.\n\nThe storage location is never revealed and this route never redirects. Refunded when no such\nmatter exists, when no document is held (404 `matter_file_unavailable`), when `order` names no\norder (404 `order_not_found`, whose message gives the valid range), when no parsed text is held\n(404 `text_not_available`) and when a backend fails (503). Contradictory parameters (`order` with\n`format=text`, `ref`/`pageFrom`/`pageTo` without `format=text`) are a free 400.\n\nCheck `hasFile` on the matter first. \"Not held\" is routine for NCLT (27,407 of 63,487 matters have\nno document) and rare elsewhere (3.5% corpus-wide). A `fileSource` of `publisher` does not mean we\nlack a copy; it records where the scraper found the document.\n\n**On NGT the archived document can be an older order than the one `decisionDate` and `sourceUrl`\nname.** NGT keys a matter on the case, and we serve the copy archived when the matter was first\nseen. Treat `sourceUrl` as the authority for the matter's latest order.",
+        "description": "Download or read one document of a matter.\n\n| Parameters | Returns | Cost |\n| --- | --- | --- |\n| none | The matter's document (bytes) | 1 credit |\n| `order=<index>` | One order's document (bytes) | 1 credit |\n| `format=text` | Parsed text of one document (`ref`, default `main`) as JSON | 3 credits |\n\n- Check `hasFile` on the matter, or on the order, first. Many NCLT matters and most DRT orders have\n  no file.\n- `index` is a position in a newest-first list, so it shifts when a new order is published.\n- Text: choose pages with `pageFrom` and `pageTo` (1-based, inclusive). At most 50 pages or 200,000\n  characters; when `truncated`, ask again from `pageTo + 1`. Text coverage is partial: see\n  `textDocuments` on the matter.\n- Refunded on 404 (`matter_file_unavailable`, `order_not_found`, `text_not_available`, no such\n  matter) and on 503. Contradictory parameters are a free 400.\n- On NGT the file can be an older order than `decisionDate` names. Use `sourceUrl` for the latest.",
         "operationId": "get_india_tribunal_matter_file",
         "parameters": [
           {
@@ -21290,19 +21312,19 @@
   ],
   "tags": [
     {
-      "description": "Indian Acts and legislation.",
+      "description": "Search and read Indian Acts, resolve citations, and follow definitions, subordinate legislation and changes.",
       "name": "Indian Acts and Legislation"
     },
     {
-      "description": "Indian regulatory documents.",
+      "description": "Search, read and download documents published by Indian regulators, and follow what changed.",
       "name": "Indian Regulatory Documents"
     },
     {
-      "description": "Indian case law.",
+      "description": "Search and read Indian judgments, resolve citations and case numbers, and find similar judgments.",
       "name": "Indian Case Law"
     },
     {
-      "description": "Indian tribunal matters.",
+      "description": "Browse matters before Indian tribunals and other forums, and read their documents.",
       "name": "Indian Tribunal Matters"
     },
     {

@@ -306,6 +306,9 @@ _IN_PARAM_TEXT: dict[tuple[str, str], str] = {
     ("get_act_section", "include"): (
         "`body` (the text), `history` (amendment events), `references` (acts it cites)."
     ),
+    ("get_act_section", "historyCursor"): (
+        "With include=history: the previous answer's `nextCursor`; omit for page one."
+    ),
     ("get_act_section", "section_number"): "As the publisher writes it, e.g. `302` or `498A`.",
     ("get_act_section", "version"): (
         "A versionId from india_act_record include=versions; omit for the current text."

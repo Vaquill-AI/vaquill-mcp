@@ -6,6 +6,9 @@
           "act_id": {
             "type": "string"
           },
+          "historyCursor": {
+            "type": "string"
+          },
           "include": {
             "items": {
               "enum": [
