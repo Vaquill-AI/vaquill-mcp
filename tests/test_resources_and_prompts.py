@@ -23,13 +23,13 @@ import httpx
 import pytest
 from fastmcp import FastMCP
 
+from tests.surface_helpers import spec_documents
 from vaquill_mcp.prompts import register_prompts
 from vaquill_mcp.resources import guide_for, reference_uris
 from vaquill_mcp.server import create_server
 
 _FIXTURES = pathlib.Path(__file__).resolve().parent / "fixtures"
 _BASE = "https://api.vaquill.ai"
-_SPEC_PATH = {"US": "/external/openapi.json", "IN": "/in/openapi.json"}
 
 
 def _spec(jurisdiction: str) -> dict:
@@ -39,16 +39,15 @@ def _spec(jurisdiction: str) -> dict:
 def _server(jurisdiction: str, monkeypatch: pytest.MonkeyPatch, respx_mock) -> FastMCP:
     monkeypatch.setenv("VAQUILL_API_KEY", "vq_key_test")
     monkeypatch.setenv("VAQUILL_BASE_URL", _BASE)
-    respx_mock.get(f"{_BASE}{_SPEC_PATH[jurisdiction]}").mock(
-        return_value=httpx.Response(200, json=_spec(jurisdiction))
-    )
-    respx_mock.get(url__regex=rf"{_BASE}/api/v1(/in)?/api-credits/pricing/all$").mock(
+    for path, document in spec_documents(jurisdiction, _spec):
+        respx_mock.get(f"{_BASE}{path}").mock(return_value=httpx.Response(200, json=document))
+    respx_mock.get(url__regex=rf"{_BASE}/api/v1(/in|/ae)?/api-credits/pricing/all$").mock(
         return_value=httpx.Response(200, json={"costs": []})
     )
     return create_server(jurisdiction)
 
 
-@pytest.mark.parametrize("jurisdiction", ["US", "IN"])
+@pytest.mark.parametrize("jurisdiction", ["US", "IN", "GCC"])
 async def test_the_server_publishes_more_than_tools(
     jurisdiction: str, monkeypatch: pytest.MonkeyPatch, respx_mock
 ) -> None:
@@ -59,7 +58,7 @@ async def test_the_server_publishes_more_than_tools(
     assert await server.list_prompts(), f"{jurisdiction} publishes no prompts"
 
 
-@pytest.mark.parametrize("jurisdiction", ["US", "IN"])
+@pytest.mark.parametrize("jurisdiction", ["US", "IN", "GCC"])
 async def test_the_guide_and_reference_resources_are_published(
     jurisdiction: str, monkeypatch: pytest.MonkeyPatch, respx_mock
 ) -> None:
@@ -69,16 +68,18 @@ async def test_the_guide_and_reference_resources_are_published(
     assert set(reference_uris(jurisdiction)) <= uris
 
 
-@pytest.mark.parametrize("jurisdiction", ["US", "IN"])
+@pytest.mark.parametrize("jurisdiction", ["US", "IN", "GCC"])
 async def test_a_reference_resource_reads_live_json(
     jurisdiction: str, monkeypatch: pytest.MonkeyPatch, respx_mock
 ) -> None:
     """A resource that cannot be read is decoration."""
     server = _server(jurisdiction, monkeypatch, respx_mock)
-    respx_mock.get(url__regex=rf"{_BASE}/api/v1(/in)?/api-credits/pricing$").mock(
+    respx_mock.get(url__regex=rf"{_BASE}/api/v1(/in|/ae)?/api-credits/pricing$").mock(
         return_value=httpx.Response(200, json={"costs": [{"endpoint": "/x", "credits": 1}]})
     )
-    result = await server.read_resource("vaquill://pricing")
+    # The GCC server has one price list per country, the UAE's first.
+    uri = "vaquill://ae/pricing" if jurisdiction == "GCC" else "vaquill://pricing"
+    result = await server.read_resource(uri)
     assert "costs" in str(result.contents)
 
 
@@ -89,6 +90,7 @@ async def test_a_reference_resource_reads_live_json(
         # drops one, the guide has stopped earning its place.
         ("US", ("goodLawStatus", "unknown", "act_id", "404", "24 months")),
         ("IN", ("BNS", "1 July 2024", "get_corresponding_provisions", "RECORDED")),
+        ("GCC", ("Arabic", "translation", "files", "14 bis", "duplicateNumber", "Dubai")),
     ],
 )
 def test_the_guide_carries_the_traps_it_exists_for(
@@ -131,7 +133,7 @@ async def _prompt_texts(server: FastMCP) -> dict[str, str]:
     return rendered
 
 
-@pytest.mark.parametrize("jurisdiction", ["US", "IN"])
+@pytest.mark.parametrize("jurisdiction", ["US", "IN", "GCC"])
 async def test_no_prompt_tells_the_agent_to_call_a_nonexistent_tool(
     jurisdiction: str, monkeypatch: pytest.MonkeyPatch, respx_mock
 ) -> None:
@@ -159,7 +161,7 @@ async def test_no_prompt_tells_the_agent_to_call_a_nonexistent_tool(
     )
 
 
-@pytest.mark.parametrize("jurisdiction", ["US", "IN"])
+@pytest.mark.parametrize("jurisdiction", ["US", "IN", "GCC"])
 async def test_prompts_interpolate_their_arguments(
     jurisdiction: str, monkeypatch: pytest.MonkeyPatch, respx_mock
 ) -> None:
@@ -179,7 +181,7 @@ def test_prompts_register_nothing_for_an_unknown_jurisdiction() -> None:
     assert server is not None  # no exception, and nothing registered
 
 
-@pytest.mark.parametrize("jurisdiction", ["US", "IN"])
+@pytest.mark.parametrize("jurisdiction", ["US", "IN", "GCC"])
 async def test_prompts_do_not_inflate_the_tool_budget(
     jurisdiction: str, monkeypatch: pytest.MonkeyPatch, respx_mock
 ) -> None:
@@ -206,5 +208,7 @@ async def test_prompts_do_not_inflate_the_tool_budget(
     # test_remote_dual_mount for the arithmetic).
     # India: 22 since 0.10.0 (2026-12-08): the 20-route allow-list (server.IN_TOOL_ROUTES)
     # plus `search` and `fetch`.
-    expected = 35 if jurisdiction == "US" else 22
+    # GCC: 11 since 2026-12-15, the UAE's 9-route allow-list (gcc.GCC_TOOL_ROUTES) plus
+    # `search` and `fetch`; each new country adds its own routes.
+    expected = {"US": 35, "IN": 22, "GCC": 11}[jurisdiction]
     assert len(await server.list_tools()) == expected

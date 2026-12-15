@@ -34,6 +34,8 @@ from typing import Any
 import httpx2
 from fastmcp import FastMCP
 
+from vaquill_mcp.gcc import GCC_COUNTRIES
+
 # The reference endpoints, per jurisdiction. All three are priced FREE, which is
 # why they are safe to expose as resources: a client that eagerly reads every
 # resource cannot run up a bill.
@@ -58,6 +60,20 @@ _REFERENCE: dict[str, tuple[tuple[str, str, str, str], ...]] = {
                 "(1 credit = $0.01 USD). Free, no authentication."
             ),
         ),
+    ),
+    # One price list per live GCC country, each its own resource. The URI names the
+    # country so a later country's list sits beside it rather than replacing it.
+    "GCC": tuple(
+        (
+            f"vaquill://{country.segment}/pricing",
+            f"{country.pricing_prefix}/api-credits/pricing",
+            f"{country.name} API credit pricing",
+            (
+                f"Per-endpoint credit costs for the {country.name} endpoints, and the "
+                "credit-to-currency rate (1 credit = $0.01 USD). Free, no authentication."
+            ),
+        )
+        for country in GCC_COUNTRIES
     ),
     "IN": (
         (
@@ -283,7 +299,56 @@ Source PDFs (judgments, tribunal documents) are not served as tool results. The
 text of a judgment is `get_india_case` with `include` set to `body`.
 """
 
-_GUIDES = {"US": _GUIDE_US, "IN": _GUIDE_IN}
+_GUIDE_GCC = """\
+# Using the Vaquill GCC corpus
+
+## What is here
+United Arab Emirates federal legislation from the federal legislation publisher:
+federal laws, decree-laws, Cabinet and ministerial decisions and executive
+regulations, tax law included. More Gulf countries join this server as their
+data is published; `get_uae_coverage` says what the UAE part holds today.
+
+Not here: emirate law (Dubai, Abu Dhabi, DIFC, ADGM) and court decisions. Say so
+rather than answering from memory.
+
+## Which text is the law
+For federal legislation the Arabic text is the official text. The English text
+is the publisher's translation, served where the publisher gives one; each text
+says whether it is binding. Quote the Arabic when the exact wording matters, and
+label any translation of your own as yours. Federal Tax Authority and Ministry of
+Finance documents, where served, are served as published, without an
+official-text claim.
+
+Some instruments are published as files only (`hasText` false): their record
+lists the publisher's files, and there is no article text to quote.
+
+## Identifiers
+`legislationId` (e.g. `AE_UAELEG_1227`, Federal Decree-Law No. 8 of 2017 on VAT)
+names an instrument; `provisionId` (e.g. `AE_UAELEG_1227_M14036`) names one
+article and carries its instrument. Both come from the publisher's own ids. Take
+them from `resolve_uae_citations`, `search_uae_legislation` or
+`list_uae_provisions`; do not build one from a citation.
+
+## Article numbers
+`number` is the article number as printed, so `14 bis` and `14 مكرراً` are the
+same article. Two articles of one instrument may print the same number
+(`duplicateNumber` true): use the provision id, not the number, to tell them
+apart.
+
+## Status and history
+`status` is what the publisher says (`in_force`, `repealed`, ...). An amended
+article may carry its earlier wordings (`expand` set to `history`), and
+`list_uae_related_legislation` lists the amending instruments and the
+regulations and decisions issued under an instrument.
+
+## Cost
+Every tool description ends with its price. `view` set to `full` on
+`list_uae_provisions` is priced per article returned, so keep `limit` small or
+read single articles with `get_uae_provision`. `maxCredits` refuses a call,
+free, whose worst case costs more.
+"""
+
+_GUIDES = {"US": _GUIDE_US, "IN": _GUIDE_IN, "GCC": _GUIDE_GCC}
 
 
 def register_resources(

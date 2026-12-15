@@ -109,6 +109,7 @@ from vaquill_mcp.server import (
     _build_tool_costs,
     hand_written_costs,
     _derive_mcp_names,
+    SERVER_NAMES,
     _fetch_openapi_spec,
     _fetch_public_costs,
     _make_customize_component,
@@ -480,9 +481,7 @@ def create_remote_server(
             await client.aclose()
             logger.info("Remote MCP server stopped")
 
-    name = {"US": "Vaquill AI US Law", "IN": "Vaquill AI India Law"}.get(
-        jurisdiction, f"Vaquill Legal Research ({jurisdiction})"
-    )
+    name = SERVER_NAMES.get(jurisdiction, f"Vaquill Legal Research ({jurisdiction})")
     # `icons` and `website_url` are not decoration. FastMCP's OAuth consent
     # screen reads them off this object (`fastmcp.icons[0].src`,
     # `fastmcp.website_url`) to render the page a user sees mid-sign-in, and

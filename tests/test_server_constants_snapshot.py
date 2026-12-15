@@ -99,7 +99,7 @@ def test_the_snapshot_is_not_empty() -> None:
     golden = json.loads(_GOLDEN.read_text())
     assert len(golden["_FUNC_OVERRIDES"]) >= 10 and golden["_ROUTE_MAPS"]
     assert golden["_READ_ONLY_POSTS"] and golden["_HIDDEN_PARAMS"]
-    assert set(golden["_SPEC_PATHS"]) == {"IN", "US"}
+    assert set(golden["_SPEC_PATHS"]) == {"GCC", "IN", "US"}
     # The measurement must be able to tell skipped from kept.
     assert "api" in golden["ignoredSegments"]
     assert "statutes" not in golden["ignoredSegments"]

@@ -32,7 +32,7 @@ def main() -> None:
         choices=sorted(_SPEC_PATHS),
         default=None,
         help=(
-            "Which corpus to serve: US (default) or IN. Falls back to "
+            "Which corpus to serve: US (default), IN or GCC. Falls back to "
             "VAQUILL_JURISDICTION, then to US."
         ),
     )

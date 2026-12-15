@@ -86,7 +86,7 @@ async def _model_facing(server: FastMCP, jurisdiction: str) -> dict:
     }
 
 
-@pytest.mark.parametrize("jurisdiction", ["US", "IN"])
+@pytest.mark.parametrize("jurisdiction", ["US", "IN", "GCC"])
 async def test_the_text_a_model_reads_matches_the_snapshot(
     jurisdiction: str, monkeypatch: pytest.MonkeyPatch, respx_mock
 ) -> None:

@@ -1,4 +1,47 @@
 {
+  "GCC": {
+    "prompts": {
+      "uae_provision_check": {
+        "full": {
+          "arguments": {
+            "question": "What is the corporate tax rate on taxable income above the threshold?"
+          },
+          "messages": [
+            {
+              "role": "user",
+              "text": "Answer this question against the Vaquill UAE corpus: **What is the corporate tax rate on taxable income above the threshold?**\n\n1. If the question names an instrument or an article, resolve it first with\n   `resolve_uae_citations` (Arabic or English forms both work).\n2. Otherwise read `get_uae_coverage` for the docType, status and taxTopic values,\n   then `search_uae_legislation` with the closest filters. Search in Arabic as well\n   as English: some instruments have Arabic text only.\n3. `get_uae_provision` with `language` set to `both` for each article you rely on.\n   The Arabic text is the official text; the English is the publisher's\n   translation where it publishes one. Quote the Arabic for exact wording, and if\n   you translate it yourself, say the translation is yours.\n4. `get_uae_legislation` for the instrument's status, Official Gazette issue and\n   dates, and `list_uae_related_legislation` for its executive regulation and any\n   amending instrument. `expand` set to `history` on `get_uae_provision` shows the\n   earlier wordings of an amended article.\n\nAn instrument published as files only (`hasText` false) has no article text here:\npoint to the publisher's file rather than describing its content. This corpus is\nUAE federal legislation: emirate law (Dubai, Abu Dhabi, DIFC, ADGM) and court\ndecisions are not in it, so say so rather than answering from memory. Cite the\ninstrument, the article number and the publisher's page."
+            }
+          ]
+        }
+      }
+    },
+    "resources": {
+      "vaquill://ae/pricing": {
+        "contents": [
+          {
+            "body": "{\"costs\": [{\"endpoint\": \"/ae/legislation/search\", \"operation\": \"AE Legislation Search\", \"credits\": 4}], \"dollarPerCredit\": 0.01}",
+            "mimeType": "application/json"
+          }
+        ],
+        "upstream": [
+          {
+            "method": "GET",
+            "path": "/api/v1/ae/api-credits/pricing",
+            "query": ""
+          }
+        ]
+      },
+      "vaquill://guide": {
+        "contents": [
+          {
+            "body": "# Using the Vaquill GCC corpus\n\n## What is here\nUnited Arab Emirates federal legislation from the federal legislation publisher:\nfederal laws, decree-laws, Cabinet and ministerial decisions and executive\nregulations, tax law included. More Gulf countries join this server as their\ndata is published; `get_uae_coverage` says what the UAE part holds today.\n\nNot here: emirate law (Dubai, Abu Dhabi, DIFC, ADGM) and court decisions. Say so\nrather than answering from memory.\n\n## Which text is the law\nFor federal legislation the Arabic text is the official text. The English text\nis the publisher's translation, served where the publisher gives one; each text\nsays whether it is binding. Quote the Arabic when the exact wording matters, and\nlabel any translation of your own as yours. Federal Tax Authority and Ministry of\nFinance documents, where served, are served as published, without an\nofficial-text claim.\n\nSome instruments are published as files only (`hasText` false): their record\nlists the publisher's files, and there is no article text to quote.\n\n## Identifiers\n`legislationId` (e.g. `AE_UAELEG_1227`, Federal Decree-Law No. 8 of 2017 on VAT)\nnames an instrument; `provisionId` (e.g. `AE_UAELEG_1227_M14036`) names one\narticle and carries its instrument. Both come from the publisher's own ids. Take\nthem from `resolve_uae_citations`, `search_uae_legislation` or\n`list_uae_provisions`; do not build one from a citation.\n\n## Article numbers\n`number` is the article number as printed, so `14 bis` and `14 مكرراً` are the\nsame article. Two articles of one instrument may print the same number\n(`duplicateNumber` true): use the provision id, not the number, to tell them\napart.\n\n## Status and history\n`status` is what the publisher says (`in_force`, `repealed`, ...). An amended\narticle may carry its earlier wordings (`expand` set to `history`), and\n`list_uae_related_legislation` lists the amending instruments and the\nregulations and decisions issued under an instrument.\n\n## Cost\nEvery tool description ends with its price. `view` set to `full` on\n`list_uae_provisions` is priced per article returned, so keep `limit` small or\nread single articles with `get_uae_provision`. `maxCredits` refuses a call,\nfree, whose worst case costs more.\n",
+            "mimeType": "text/markdown"
+          }
+        ],
+        "upstream": []
+      }
+    }
+  },
   "IN": {
     "prompts": {
       "indian_case_law_research": {

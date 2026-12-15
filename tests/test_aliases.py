@@ -17,6 +17,7 @@ import httpx
 import pytest
 from fastmcp import FastMCP
 
+from tests.surface_helpers import spec_documents
 from vaquill_mcp.aliases import _coerce_act_id, register_aliases
 from vaquill_mcp.ordering import DeterministicToolOrder
 from vaquill_mcp.server import _FUNC_OVERRIDES, create_server, published_tool_names
@@ -38,11 +39,9 @@ def _mount(jurisdiction: str, monkeypatch: pytest.MonkeyPatch, respx_mock) -> Fa
     """
     monkeypatch.setenv("VAQUILL_API_KEY", "vq_key_test")
     monkeypatch.setenv("VAQUILL_BASE_URL", _BASE)
-    path = "/external/openapi.json" if jurisdiction == "US" else "/in/openapi.json"
-    respx_mock.get(f"{_BASE}{path}").mock(
-        return_value=httpx.Response(200, json=_spec(jurisdiction))
-    )
-    respx_mock.get(url__regex=rf"{_BASE}/api/v1(/in)?/api-credits/pricing/all$").mock(
+    for path, document in spec_documents(jurisdiction, _spec):
+        respx_mock.get(f"{_BASE}{path}").mock(return_value=httpx.Response(200, json=document))
+    respx_mock.get(url__regex=rf"{_BASE}/api/v1(/in|/ae)?/api-credits/pricing/all$").mock(
         return_value=httpx.Response(200, json={"costs": []})
     )
     return create_server(jurisdiction)
@@ -53,7 +52,7 @@ def _mount(jurisdiction: str, monkeypatch: pytest.MonkeyPatch, respx_mock) -> Fa
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("jurisdiction", ["US", "IN"])
+@pytest.mark.parametrize("jurisdiction", ["US", "IN", "GCC"])
 async def test_catalogue_gains_exactly_the_two_aliases(
     jurisdiction: str, monkeypatch: pytest.MonkeyPatch, respx_mock
 ) -> None:
@@ -75,7 +74,7 @@ async def test_catalogue_gains_exactly_the_two_aliases(
     assert published == expected
 
 
-@pytest.mark.parametrize("jurisdiction", ["US", "IN"])
+@pytest.mark.parametrize("jurisdiction", ["US", "IN", "GCC"])
 async def test_tools_list_is_sorted(
     jurisdiction: str, monkeypatch: pytest.MonkeyPatch, respx_mock
 ) -> None:
@@ -95,7 +94,7 @@ async def test_every_tool_carries_a_read_or_write_annotation(
         assert tool.annotations.read_only_hint is not None, tool.name
 
 
-@pytest.mark.parametrize("jurisdiction", ["US", "IN"])
+@pytest.mark.parametrize("jurisdiction", ["US", "IN", "GCC"])
 async def test_every_published_tool_is_a_read(
     jurisdiction: str, monkeypatch: pytest.MonkeyPatch, respx_mock
 ) -> None:

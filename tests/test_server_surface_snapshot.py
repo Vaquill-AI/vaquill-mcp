@@ -91,7 +91,7 @@ async def _surface(server: FastMCP) -> dict:
     }
 
 
-@pytest.mark.parametrize("jurisdiction", ["US", "IN"])
+@pytest.mark.parametrize("jurisdiction", ["US", "IN", "GCC"])
 async def test_the_published_surface_matches_the_snapshot(
     jurisdiction: str, monkeypatch: pytest.MonkeyPatch, respx_mock
 ) -> None:
@@ -150,7 +150,7 @@ async def test_the_published_surface_matches_the_snapshot(
 def test_the_snapshot_is_not_empty() -> None:
     """A truncated golden would make the parametrized test vacuous."""
     golden = json.loads(_GOLDEN.read_text())
-    assert set(golden) == {"US", "IN"}
+    assert set(golden) == {"US", "IN", "GCC"}
     # US: the 35-tool catalogue, named "Vaquill AI US Law" (owner, 2026-12-07).
     for jurisdiction, minimum, name in (
         ("US", 35, "Vaquill AI US Law"),

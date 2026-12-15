@@ -1,4 +1,16 @@
 {
+  "GCC": {
+    "costs": [
+      {"credits": 1, "endpoint": "/ae/legislation", "operation": "AE Legislation"},
+      {"credits": 1, "endpoint": "/ae/legislation/provisions", "operation": "AE Legislation Provisions"},
+      {"credits": 6, "endpoint": "/ae/provisions", "operation": "AE Provision"},
+      {"credits": 2, "endpoint": "/ae/legislation/relations", "operation": "AE Legislation Relations"},
+      {"credits": 4, "endpoint": "/ae/legislation/search", "operation": "AE Legislation Search"},
+      {"credits": 2, "endpoint": "/ae/resolve", "operation": "AE Resolve"},
+      {"credits": 0, "endpoint": "/ae/coverage", "operation": "AE Coverage"},
+      {"credits": 0, "endpoint": "/ae/credits/balance", "operation": "AE Credit Balance"}
+    ]
+  },
   "IN": {
     "costs": [
       {"credits": 2, "endpoint": "/in/acts/search", "operation": "India Acts Search"},

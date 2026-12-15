@@ -36,6 +36,8 @@
     ]
   },
   "_READ_ONLY_POSTS": [
+    "/ae/legislation/search",
+    "/ae/resolve",
     "/in/acts/resolve",
     "/in/acts/search",
     "/in/cases/resolve",
@@ -430,9 +432,90 @@
     },
     {
       "mcpTags": [],
+      "mcpType": "TOOL",
+      "methods": [
+        "POST"
+      ],
+      "pattern": "^/api/v1/ae/legislation/search$",
+      "tags": []
+    },
+    {
+      "mcpTags": [],
+      "mcpType": "TOOL",
+      "methods": [
+        "GET"
+      ],
+      "pattern": "^/api/v1/ae/legislation$",
+      "tags": []
+    },
+    {
+      "mcpTags": [],
+      "mcpType": "TOOL",
+      "methods": [
+        "GET"
+      ],
+      "pattern": "^/api/v1/ae/legislation/\\{[^/}]+\\}$",
+      "tags": []
+    },
+    {
+      "mcpTags": [],
+      "mcpType": "TOOL",
+      "methods": [
+        "GET"
+      ],
+      "pattern": "^/api/v1/ae/legislation/\\{[^/}]+\\}/provisions$",
+      "tags": []
+    },
+    {
+      "mcpTags": [],
+      "mcpType": "TOOL",
+      "methods": [
+        "GET"
+      ],
+      "pattern": "^/api/v1/ae/provisions/\\{[^/}]+\\}$",
+      "tags": []
+    },
+    {
+      "mcpTags": [],
+      "mcpType": "TOOL",
+      "methods": [
+        "GET"
+      ],
+      "pattern": "^/api/v1/ae/legislation/\\{[^/}]+\\}/relations$",
+      "tags": []
+    },
+    {
+      "mcpTags": [],
+      "mcpType": "TOOL",
+      "methods": [
+        "POST"
+      ],
+      "pattern": "^/api/v1/ae/resolve$",
+      "tags": []
+    },
+    {
+      "mcpTags": [],
+      "mcpType": "TOOL",
+      "methods": [
+        "GET"
+      ],
+      "pattern": "^/api/v1/ae/coverage$",
+      "tags": []
+    },
+    {
+      "mcpTags": [],
+      "mcpType": "TOOL",
+      "methods": [
+        "GET"
+      ],
+      "pattern": "^/api/v1/ae/credits/balance$",
+      "tags": []
+    },
+    {
+      "mcpTags": [],
       "mcpType": "EXCLUDE",
       "methods": "*",
-      "pattern": "^/api/v1/(?!in/)",
+      "pattern": "^/api/v1/(?!(?:in|ae|sa|qa|om|bh|kw)/)",
       "tags": []
     },
     {
@@ -441,11 +524,25 @@
       "methods": "*",
       "pattern": "^/api/v1/in/",
       "tags": []
+    },
+    {
+      "mcpTags": [],
+      "mcpType": "EXCLUDE",
+      "methods": "*",
+      "pattern": "^/api/v1/(?:ae|sa|qa|om|bh|kw)/",
+      "tags": []
     }
   ],
   "_SPEC_PATHS": {
-    "IN": "/in/openapi.json",
-    "US": "/external/openapi.json"
+    "GCC": [
+      "/ae/openapi.json"
+    ],
+    "IN": [
+      "/in/openapi.json"
+    ],
+    "US": [
+      "/external/openapi.json"
+    ]
   },
   "ignoredSegments": [
     "api",

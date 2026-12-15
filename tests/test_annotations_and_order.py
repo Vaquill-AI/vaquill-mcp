@@ -173,6 +173,7 @@ def test_read_only_post_list_has_no_dead_entries() -> None:
     """A stale allow-list entry is how this silently starts lying."""
     live = {_pricing_endpoint_for_route(path) for _, path, _ in _routes("US")}
     live |= {_pricing_endpoint_for_route(path) for _, path, _ in _routes("IN")}
+    live |= {_pricing_endpoint_for_route(path) for _, path, _ in _routes("GCC")}
     for name, listed in (
         ("_READ_ONLY_POSTS", _READ_ONLY_POSTS),
         ("_ACKNOWLEDGED_WRITE_POSTS", _ACKNOWLEDGED_WRITE_POSTS),
@@ -264,7 +265,7 @@ def _built_tools(jurisdiction: str):
     return asyncio.run(server._list_tools())
 
 
-@pytest.mark.parametrize("jurisdiction", ["US", "IN"])
+@pytest.mark.parametrize("jurisdiction", ["US", "IN", "GCC"])
 def test_every_tool_has_a_title_and_no_mangled_acronym(jurisdiction: str) -> None:
     """The connector directory REQUIRES a title on every tool, and shows it.
 

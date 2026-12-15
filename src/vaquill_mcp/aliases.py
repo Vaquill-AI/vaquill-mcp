@@ -376,7 +376,212 @@ def _register_in(mcp: FastMCP, client: httpx2.AsyncClient, base_url: str) -> Non
         }
 
 
-_REGISTRARS = {"US": _register_us, "IN": _register_in}
+# A GCC id names its country first (`AE_UAELEG_1227`), then the source and the publisher's id.
+# A provision id adds one more segment (`AE_UAELEG_1227_M14036`). Built from publisher ids,
+# never minted, so the shape is stable (docs/uae/prd/PRD-02 in the backend repo).
+_GCC_LEGISLATION_ID_RE = re.compile(r"^([A-Z]{2})_[A-Z0-9]+_[A-Za-z0-9.-]+$")
+_GCC_PROVISION_ID_RE = re.compile(r"^([A-Z]{2})_[A-Z0-9]+_[A-Za-z0-9.-]+_[A-Za-z0-9.-]+$")
+
+
+def _gcc_country_prefix(gcc_id: str) -> str | None:
+    """The API prefix of the live country a GCC id names (`/api/v1/ae`), or None."""
+    from vaquill_mcp.gcc import GCC_COUNTRIES
+
+    code = gcc_id.split("_", 1)[0]
+    for country in GCC_COUNTRIES:
+        if country.code == code:
+            return country.api_prefix
+    return None
+
+
+def _gcc_title(legislation: dict[str, Any], language: str | None, number: Any) -> str:
+    """`<instrument name>, Article <n>` in the language of the text, else the other one."""
+    names = (
+        (legislation.get("nameAr"), legislation.get("nameEn"))
+        if language == "ar"
+        else (legislation.get("nameEn"), legislation.get("nameAr"))
+    )
+    name = _first_url(*names, legislation.get("numberText"), legislation.get("legislationId"))
+    if number:
+        return f"{name}, Article {number}" if name else f"Article {number}"
+    return name or ""
+
+
+def _register_gcc(mcp: FastMCP, client: httpx2.AsyncClient, base_url: str) -> None:
+    """`search` / `fetch` over GCC legislation, article by article. UAE only, for now."""
+    from vaquill_mcp.gcc import UAE
+
+    def _canonical_url(path: str) -> str:
+        return f"{base_url.rstrip('/')}{path}"
+
+    @mcp.tool(
+        name="search",
+        title=TOOL_TITLES["search_gcc"],
+        description=(
+            "Search the article text of GCC legislation (today, UAE federal legislation) in "
+            "Arabic or English, returning {id, title, url} records; read one with fetch. "
+            "search_uae_legislation adds filters."
+        ),
+        annotations={
+            "readOnlyHint": True,
+            "destructiveHint": False,
+            "openWorldHint": False,
+            "title": TOOL_TITLES["search_gcc"]},
+    )
+    async def search(
+        query: Annotated[
+            str, Field(description="Words in Arabic or English, as an article would say them.")
+        ],
+    ) -> dict[str, list[dict[str, str]]]:
+        """Search GCC legislation article text."""
+        response = await client.post(
+            f"{UAE.api_prefix}/legislation/search",
+            json={"query": query, "limit": _SEARCH_LIMIT},
+        )
+        response.raise_for_status()
+        results = []
+        for hit in response.json().get("results") or []:
+            provision_id = hit.get("provisionId")
+            if not provision_id:
+                continue
+            legislation = hit.get("legislation") or {}
+            results.append(
+                {
+                    "id": provision_id,
+                    "title": _gcc_title(legislation, hit.get("language"), hit.get("number"))
+                    or provision_id,
+                    # Never null: a null url renders no citation at all.
+                    "url": _canonical_url(f"{UAE.api_prefix}/provisions/{provision_id}"),
+                    "snippet": hit.get("excerpt") or "",
+                }
+            )
+        return {"results": results}
+
+    @mcp.tool(
+        name="fetch",
+        title=TOOL_TITLES["fetch_gcc"],
+        description=(
+            "The text of one GCC article by the id from a search result, or by a citation "
+            "('Article 14 of Federal Decree-Law No. 8 of 2017'), in Arabic (the official "
+            "text) and English (the publisher's translation, where published)."
+        ),
+        annotations={
+            "readOnlyHint": True,
+            "destructiveHint": False,
+            "openWorldHint": False,
+            "title": TOOL_TITLES["fetch_gcc"]},
+    )
+    async def fetch(  # the spec names it `id`
+        id: Annotated[
+            str, Field(description="The id from a search result, or a citation.")
+        ],  # noqa: A002
+    ) -> dict[str, Any]:
+        """Retrieve one GCC article (or an instrument's record) by id, URL or citation."""
+        text = (id or "").strip().strip("<>").strip()
+        if text.startswith(("http://", "https://")):
+            text = urlparse(text).path or text
+        if "/" in text:
+            text = next((seg for seg in reversed(text.split("/")) if seg), text)
+
+        provision_id = text if _GCC_PROVISION_ID_RE.match(text) else None
+        legislation_id = text if _GCC_LEGISLATION_ID_RE.match(text) else None
+        if provision_id is None and legislation_id is None and text:
+            resolved = await client.post(
+                f"{UAE.api_prefix}/resolve", json={"citations": [text]}
+            )
+            resolved.raise_for_status()
+            first = next(iter(resolved.json().get("results") or []), {})
+            if first.get("status") == "resolved":
+                provision_id = (first.get("provision") or {}).get("provisionId")
+                legislation_id = (first.get("legislation") or {}).get("legislationId")
+
+        target = provision_id or legislation_id
+        prefix = _gcc_country_prefix(target) if target else None
+        if not target or prefix is None:
+            raise ValueError(
+                f"Could not resolve {id!r} to a GCC article. Pass an `id` from a `search` "
+                "result, or a citation such as 'Article 14 of Federal Decree-Law No. 8 of 2017'."
+            )
+
+        if provision_id:
+            response = await client.get(
+                f"{prefix}/provisions/{provision_id}", params={"language": "both"}
+            )
+            response.raise_for_status()
+            body = response.json()
+            provision = body.get("provision") or {}
+            legislation = body.get("legislation") or {}
+            texts = sorted(
+                provision.get("texts") or [],
+                key=lambda t: (t.get("language") != "ar", t.get("ordinal") or 0),
+            )
+            parts = []
+            for entry in texts:
+                if not entry.get("text"):
+                    continue  # a language with no article text (published as a file only)
+                label = "Arabic, official text" if entry.get("language") == "ar" else (
+                    "English, the publisher's translation"
+                    if not entry.get("binding")
+                    else "English, official text"
+                )
+                heading = entry.get("heading") or ""
+                parts.append(
+                    "\n".join(p for p in (f"[{label}]", heading, entry.get("text") or "") if p)
+                )
+            return {
+                "id": provision_id,
+                "title": _gcc_title(legislation, "en", provision.get("number")) or provision_id,
+                "text": "\n\n".join(parts)
+                or (
+                    "The publisher gives no article text for this provision. The instrument "
+                    "is published as files; get_uae_legislation lists them."
+                ),
+                "url": _first_url((body.get("provenance") or {}).get("sourceUrl"))
+                or _canonical_url(f"{prefix}/provisions/{provision_id}"),
+                "metadata": {
+                    key: str(value)
+                    for key, value in (
+                        ("legislationId", legislation.get("legislationId")),
+                        ("docType", legislation.get("docType")),
+                        ("year", legislation.get("year")),
+                        ("status", legislation.get("status")),
+                        ("number", provision.get("number")),
+                    )
+                    if value
+                },
+            }
+
+        response = await client.get(f"{prefix}/legislation/{legislation_id}")
+        response.raise_for_status()
+        body = response.json()
+        record = body.get("legislation") or body
+        title = _gcc_title(record, "en", None) or str(legislation_id)
+        return {
+            "id": legislation_id,
+            "title": title,
+            # A whole instrument has no single text: say where its articles are rather than
+            # returning "" and looking like an empty document.
+            "text": (
+                f"{title}. This id names a whole instrument; its articles are listed by "
+                "list_uae_provisions, and each one is read with fetch on its provision id."
+            ),
+            "url": _first_url(
+                record.get("sourceUrl"), (record.get("provenance") or {}).get("sourceUrl")
+            )
+            or _canonical_url(f"{prefix}/legislation/{legislation_id}"),
+            "metadata": {
+                key: str(value)
+                for key, value in (
+                    ("docType", record.get("docType")),
+                    ("year", record.get("year")),
+                    ("status", record.get("status")),
+                )
+                if value
+            },
+        }
+
+
+_REGISTRARS = {"US": _register_us, "IN": _register_in, "GCC": _register_gcc}
 
 
 def register_aliases(

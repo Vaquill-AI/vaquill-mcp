@@ -127,6 +127,17 @@ def _india_tool_names() -> set[str]:
     return published_tool_names(spec)
 
 
+def _gcc_tool_names() -> set[str]:
+    """Tool names the merged GCC document publishes (one fixture per country, merged)."""
+    import json
+    import pathlib
+
+    spec = json.loads(
+        (pathlib.Path(__file__).parent / "fixtures" / "openapi_gcc.json").read_text()
+    )
+    return published_tool_names(spec)
+
+
 # The production pricing matrix, as endpoint -> credits. Mirrors
 # GET /api/v1/api-credits/pricing/all. Only the endpoint strings are
 # load-bearing here; the numbers are illustrative and are NOT asserted against
@@ -311,10 +322,11 @@ class TestRouteExclusion:
         """TOOL maps come first and are exactly the allow-list; every later map excludes."""
         from fastmcp.server.providers.openapi import MCPType
 
+        from vaquill_mcp.gcc import GCC_TOOL_ROUTES
         from vaquill_mcp.server import IN_TOOL_ROUTES
 
         tools = [m for m in _ROUTE_MAPS if m.mcp_type == MCPType.TOOL]
-        assert len(tools) == len(US_TOOL_ROUTES) + len(IN_TOOL_ROUTES)
+        assert len(tools) == len(US_TOOL_ROUTES) + len(IN_TOOL_ROUTES) + len(GCC_TOOL_ROUTES)
         assert _ROUTE_MAPS[: len(tools)] == tools
         for route_map in _ROUTE_MAPS[len(tools) :]:
             assert route_map.mcp_type == MCPType.EXCLUDE
@@ -434,7 +446,7 @@ class TestDescriptions:
         Every key must be reachable either from the OpenAPI surface (the stdio
         server) or from a hand-declared tool in remote.py (the hosted server).
         """
-        known = _production_tool_names() | _india_tool_names()
+        known = _production_tool_names() | _india_tool_names() | _gcc_tool_names()
         orphans = sorted(set(TOOL_DESCRIPTIONS) - known)
         assert not orphans, (
             f"descriptions.py describes tools that no longer exist: {orphans}"

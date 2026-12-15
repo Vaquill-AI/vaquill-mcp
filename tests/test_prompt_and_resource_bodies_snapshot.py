@@ -76,6 +76,11 @@ _PROMPT_ARGUMENTS: dict[str, dict[str, dict[str, dict[str, str]]]] = {
             "full": {"question": "Is a delay in filing an FIR fatal to the prosecution case?"}
         },
     },
+    "GCC": {
+        "uae_provision_check": {
+            "full": {"question": "What is the corporate tax rate on taxable income above the threshold?"}
+        },
+    },
 }
 
 # What the fixed upstream answers with, by path. A path not listed here answers
@@ -103,6 +108,11 @@ _UPSTREAM: dict[str, dict] = {
     "/api/v1/in/api-credits/pricing": {
         "costs": [{"endpoint": "/in/acts/search", "operation": "India Acts Search", "credits": 2}],
         "creditRateUsd": 0.01,
+    },
+    # Each GCC country's pricing resource reads that country's route only.
+    "/api/v1/ae/api-credits/pricing": {
+        "costs": [{"endpoint": "/ae/legislation/search", "operation": "AE Legislation Search", "credits": 4}],
+        "dollarPerCredit": 0.01,
     },
 }
 
@@ -184,7 +194,7 @@ async def _resources(server: FastMCP, respx_mock) -> dict:
     return out
 
 
-@pytest.mark.parametrize("jurisdiction", ["US", "IN"])
+@pytest.mark.parametrize("jurisdiction", ["US", "IN", "GCC"])
 async def test_prompt_bodies_and_resource_contents_match_the_snapshot(
     jurisdiction: str, monkeypatch: pytest.MonkeyPatch, respx_mock
 ) -> None:
@@ -236,10 +246,12 @@ async def test_prompt_bodies_and_resource_contents_match_the_snapshot(
 def test_the_snapshot_is_not_empty() -> None:
     """A truncated golden would make the parametrized test vacuous."""
     golden = json.loads(_GOLDEN.read_text())
-    assert set(golden) == {"US", "IN"}
-    for jurisdiction in ("US", "IN"):
+    assert set(golden) == {"US", "IN", "GCC"}
+    # The GCC server has one price list per country (`vaquill://ae/pricing`, ...).
+    pricing = {"US": "vaquill://pricing", "IN": "vaquill://pricing", "GCC": "vaquill://ae/pricing"}
+    for jurisdiction in ("US", "IN", "GCC"):
         resources = golden[jurisdiction]["resources"]
-        assert "vaquill://guide" in resources and "vaquill://pricing" in resources
+        assert "vaquill://guide" in resources and pricing[jurisdiction] in resources
         assert resources["vaquill://guide"]["upstream"] == []
         assert all(
             m["text"]

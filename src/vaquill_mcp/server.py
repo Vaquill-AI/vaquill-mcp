@@ -46,10 +46,17 @@ from vaquill_mcp.config import (
     get_api_key,
     get_base_url,
     get_jurisdiction,
-    get_spec_url,
+    get_spec_urls,
     get_timeout,
 )
 from vaquill_mcp.descriptions import TOOL_DESCRIPTIONS, TOOL_TITLES
+from vaquill_mcp.gcc import (
+    GCC_COUNTRIES,
+    GCC_READ_ONLY_POSTS,
+    GCC_SEGMENTS,
+    GCC_TOOL_ROUTES,
+    merge_country_documents,
+)
 from vaquill_mcp.instructions import instructions_for
 from vaquill_mcp.ordering import DeterministicToolOrder
 from vaquill_mcp.prompts import register_prompts
@@ -295,8 +302,29 @@ IN_TOOL_ROUTES: dict[tuple[str, str], str] = {
 
 _IN_TOOL_NAMES: frozenset[str] = frozenset(IN_TOOL_ROUTES.values())
 
-#: Both allow-lists, for the name lookup: the two documents never share a path.
-_ALLOWED_TOOL_ROUTES: dict[tuple[str, str], str] = {**US_TOOL_ROUTES, **IN_TOOL_ROUTES}
+# GCC catalogue: an allow-list per country (2026-12-15), declared beside each country in
+# `gcc.GCC_COUNTRIES` so adding a country is one row there. Same rule as the two above.
+_GCC_TOOL_NAMES: frozenset[str] = frozenset(GCC_TOOL_ROUTES.values())
+
+#: Every allow-list, for the name lookup: the documents never share a path.
+_ALLOWED_TOOL_ROUTES: dict[tuple[str, str], str] = {
+    **US_TOOL_ROUTES,
+    **IN_TOOL_ROUTES,
+    **GCC_TOOL_ROUTES,
+}
+
+#: The allow-listed tools whose input schemas `compact_us_schema` compacts (all of them).
+_COMPACTED_TOOL_NAMES: frozenset[str] = _US_TOOL_NAMES | _IN_TOOL_NAMES | _GCC_TOOL_NAMES
+
+#: The display name of each jurisdiction's server, shared by the stdio and hosted entry points.
+SERVER_NAMES: dict[str, str] = {
+    "US": "Vaquill AI US Law",
+    "IN": "Vaquill AI India Law",
+    "GCC": "Vaquill AI GCC Law",
+}
+
+# `(?:ae|sa|...)`: every GCC segment, live or reserved. See `gcc.GCC_SEGMENTS`.
+_GCC_SEGMENT_ALTERNATION = "|".join(GCC_SEGMENTS)
 
 
 def _route_pattern(path: str) -> str:
@@ -313,18 +341,21 @@ def _route_pattern(path: str) -> str:
 
 
 def is_us_path(path: str) -> bool:
-    """Whether a path belongs to the US document (everything that is not `/api/v1/in/...`)."""
-    return not path.startswith("/api/v1/in/")
+    """Whether a path belongs to the US document: not India's `/api/v1/in/` or a GCC country's."""
+    return re.match(rf"^/api/v1/(?:in|{_GCC_SEGMENT_ALTERNATION})/", path) is None
 
 
 _ROUTE_MAPS: list[RouteMap] = [
     *(
         RouteMap(methods=[method], pattern=_route_pattern(path), mcp_type=MCPType.TOOL)
-        for (method, path) in (*US_TOOL_ROUTES, *IN_TOOL_ROUTES)
+        for (method, path) in (*US_TOOL_ROUTES, *IN_TOOL_ROUTES, *GCC_TOOL_ROUTES)
     ),
-    # Everything else in the US document. The negative lookahead keeps the India document's
-    # routes out of this rule; they have their own catch-all below.
-    RouteMap(pattern=r"^/api/v1/(?!in/)", mcp_type=MCPType.EXCLUDE),
+    # Everything else in the US document. The negative lookahead keeps the India and GCC
+    # documents' routes out of this rule; they have their own catch-alls below.
+    RouteMap(
+        pattern=rf"^/api/v1/(?!(?:in|{_GCC_SEGMENT_ALTERNATION})/)",
+        mcp_type=MCPType.EXCLUDE,
+    ),
     # Everything else in the India document (2026-12-08; a deny-list before). What it holds back,
     # and why, so nobody re-adds one of these by accident:
     #
@@ -340,6 +371,11 @@ _ROUTE_MAPS: list[RouteMap] = [
     # - Any route the backend adds later: it needs a curated name and description and a line in
     #   `IN_TOOL_ROUTES` first, which is what stopped the US surface publishing raw API text.
     RouteMap(pattern=r"^/api/v1/in/", mcp_type=MCPType.EXCLUDE),
+    # Everything else in a GCC country's document (2026-12-15): the pricing route (each tool
+    # description carries its own price line), a later country's balance route (one shared
+    # pool, published once as `get_credit_balance`) and any route the backend adds before it is
+    # named in `gcc.GCC_COUNTRIES`. Reserved segments are covered before their country is live.
+    RouteMap(pattern=rf"^/api/v1/(?:{_GCC_SEGMENT_ALTERNATION})/", mcp_type=MCPType.EXCLUDE),
 ]
 
 _HTTP_METHODS = frozenset({"get", "put", "post", "delete", "patch", "head", "options", "trace"})
@@ -648,23 +684,44 @@ def _alias_prices(entries: list[dict]) -> dict[str, str]:
     return out
 
 
-def _pricing_url(base_url: str, jurisdiction: str, *, full: bool) -> str:
-    """The pricing route that belongs to ONE jurisdiction, and only that one.
+def _pricing_urls(base_url: str, jurisdiction: str, *, full: bool) -> tuple[str, ...]:
+    """The pricing routes that belong to ONE jurisdiction, and only that one.
 
     US prices are read from `/api/v1/api-credits/pricing`, India prices from
-    `/api/v1/in/api-credits/pricing`. Each route serves only its own country's
-    rows, so a server never sees the other country's prices. No `region` query
-    parameter is ever sent: the route is the jurisdiction. An unknown
-    jurisdiction raises rather than defaulting to US, because a silent default
-    is the exact mistake that labelled India tools with United States prices.
+    `/api/v1/in/api-credits/pricing`, and the GCC server reads one route per live
+    country (`/api/v1/ae/api-credits/pricing`, ...), whose rows never overlap
+    because each endpoint carries its country segment. Each route serves only its
+    own country's rows, so a server never sees another jurisdiction's prices. No
+    `region` query parameter is ever sent: the route is the jurisdiction. An
+    unknown jurisdiction raises rather than defaulting to US, because a silent
+    default is the exact mistake that labelled India tools with United States
+    prices.
     """
     if jurisdiction == "US":
-        prefix = "/api/v1"
+        prefixes: tuple[str, ...] = ("/api/v1",)
     elif jurisdiction == "IN":
-        prefix = "/api/v1/in"
+        prefixes = ("/api/v1/in",)
+    elif jurisdiction == "GCC":
+        prefixes = tuple(country.pricing_prefix for country in GCC_COUNTRIES)
     else:
-        raise ValueError(f"jurisdiction must be 'US' or 'IN', got {jurisdiction!r}")
-    return f"{base_url}{prefix}/api-credits/pricing{'/all' if full else ''}"
+        raise ValueError(f"jurisdiction must be 'US', 'IN' or 'GCC', got {jurisdiction!r}")
+    suffix = "/all" if full else ""
+    return tuple(f"{base_url}{prefix}/api-credits/pricing{suffix}" for prefix in prefixes)
+
+
+def _pricing_url(base_url: str, jurisdiction: str, *, full: bool) -> str:
+    """The ONE pricing route of a single-document jurisdiction (US, IN)."""
+    urls = _pricing_urls(base_url, jurisdiction, full=full)
+    if len(urls) != 1:
+        raise ValueError(f"jurisdiction {jurisdiction!r} has {len(urls)} pricing routes")
+    return urls[0]
+
+
+def _get_costs(url: str, headers: dict[str, str] | None = None) -> list[dict]:
+    """The `costs` rows of one pricing route. Raises on any HTTP or JSON failure."""
+    response = httpx2.get(url, headers=headers, timeout=15.0)
+    response.raise_for_status()
+    return response.json().get("costs", [])
 
 
 def _fetch_public_costs(base_url: str, jurisdiction: str) -> list[dict]:
@@ -683,19 +740,20 @@ def _fetch_public_costs(base_url: str, jurisdiction: str) -> list[dict]:
     No cross-country `region` is ever sent, so a US server cannot see India
     prices and an India server cannot see US prices.
     """
-    url = _pricing_url(base_url, jurisdiction, full=False)
-    try:
-        response = httpx2.get(url, timeout=15.0)
-        response.raise_for_status()
-        return response.json().get("costs", [])
-    except (httpx2.HTTPError, ValueError) as exc:
-        logger.warning(
-            "Could not fetch public credit pricing from %s; tool descriptions "
-            "will omit cost lines this session: %s",
-            url,
-            exc,
-        )
-        return []
+    rows: list[dict] = []
+    for url in _pricing_urls(base_url, jurisdiction, full=False):
+        try:
+            rows.extend(_get_costs(url))
+        except (httpx2.HTTPError, ValueError) as exc:
+            # One GCC country's price list failing leaves ITS tools without a cost line;
+            # the other countries' rows are still right, so they are kept.
+            logger.warning(
+                "Could not fetch public credit pricing from %s; tool descriptions "
+                "will omit those cost lines this session: %s",
+                url,
+                exc,
+            )
+    return rows
 
 
 def _fetch_full_costs(base_url: str, api_key: str, jurisdiction: str) -> list[dict]:
@@ -705,37 +763,44 @@ def _fetch_full_costs(base_url: str, api_key: str, jurisdiction: str) -> list[di
     scope), never the other country's. Best-effort: any failure returns an
     empty list, and tools then carry no cost line rather than a stale one.
 
-    India falls back to its own PUBLIC route when `/in/api-credits/pricing/all`
-    fails for any reason (a 404 before the backend serves it, or any HTTP
-    error). That is safe for the reason `_fetch_public_costs` gives: nothing is
-    hidden, so the public and full matrices are the same set. The fallback never
-    touches a US URL.
+    India and the GCC countries fall back to their own PUBLIC route when
+    `/api-credits/pricing/all` fails for any reason (a 404 before the backend
+    serves it, or any HTTP error). That is safe for the reason
+    `_fetch_public_costs` gives: nothing is hidden, so the public and full
+    matrices are the same set. The fallback never touches a US URL.
     """
-    url = _pricing_url(base_url, jurisdiction, full=True)
-    try:
-        response = httpx2.get(
-            url,
-            headers={"Authorization": f"Bearer {api_key}"},
-            timeout=15.0,
-        )
-        response.raise_for_status()
-        return response.json().get("costs", [])
-    except (httpx2.HTTPError, ValueError) as exc:
-        if jurisdiction == "IN":
+    full_urls = _pricing_urls(base_url, jurisdiction, full=True)
+    public_urls = _pricing_urls(base_url, jurisdiction, full=False)
+    rows: list[dict] = []
+    for url, public_url in zip(full_urls, public_urls, strict=True):
+        try:
+            rows.extend(_get_costs(url, headers={"Authorization": f"Bearer {api_key}"}))
+            continue
+        except (httpx2.HTTPError, ValueError) as exc:
+            if jurisdiction == "US":
+                logger.warning(
+                    "Could not fetch credit pricing from %s; tool descriptions will "
+                    "omit cost lines this session: %s",
+                    url,
+                    exc,
+                )
+                continue
             logger.info(
-                "India full pricing at %s is unavailable (%s); reading the India "
-                "public pricing route instead",
+                "Full pricing at %s is unavailable (%s); reading the public route %s instead",
                 url,
                 exc,
+                public_url,
             )
-            return _fetch_public_costs(base_url, jurisdiction)
-        logger.warning(
-            "Could not fetch credit pricing from %s; tool descriptions will "
-            "omit cost lines this session: %s",
-            url,
-            exc,
-        )
-        return []
+        try:
+            rows.extend(_get_costs(public_url))
+        except (httpx2.HTTPError, ValueError) as exc:
+            logger.warning(
+                "Could not fetch public credit pricing from %s; tool descriptions "
+                "will omit those cost lines this session: %s",
+                public_url,
+                exc,
+            )
+    return rows
 
 
 # ---------------------------------------------------------------------------
@@ -814,6 +879,8 @@ _READ_ONLY_POSTS: frozenset[str] = frozenset(
         # reads predated it.
         "/in/cases/resolve",
     }
+    # The GCC countries' POST-as-query routes (legislation search and citation resolve).
+    | GCC_READ_ONLY_POSTS
 )
 
 # POSTs that DO act but return 200 rather than 201, so the response-code rule
@@ -983,7 +1050,7 @@ def _make_customize_component(tool_costs: dict[str, str]):
                 component.name,
                 slim_input_schema(component.name, component.parameters),
             )
-            if component.name in _US_TOOL_NAMES or component.name in _IN_TOOL_NAMES:
+            if component.name in _COMPACTED_TOOL_NAMES:
                 component.parameters = compact_us_schema(
                     component.name, component.parameters
                 )
@@ -1004,7 +1071,26 @@ _MAX_RETRIES = 2
 
 
 def _fetch_openapi_spec(base_url: str, jurisdiction: str | None = None) -> dict:
-    """Fetch the OpenAPI spec from the Vaquill API server.
+    """Fetch the OpenAPI document of a jurisdiction: one, or the GCC countries' merged.
+
+    A jurisdiction built from several documents (GCC) fetches each and merges them with
+    `gcc.merge_country_documents`. Any one failing fails the whole fetch, exactly as a single
+    document failing does: a server missing a country would describe a region it does not serve.
+    """
+    jur = jurisdiction or get_jurisdiction()
+    urls = get_spec_urls(base_url, jur)
+    if jur != "GCC":
+        return _fetch_one_document(urls[0])
+    return merge_country_documents(
+        [
+            (country, _fetch_one_document(url))
+            for country, url in zip(GCC_COUNTRIES, urls, strict=True)
+        ]
+    )
+
+
+def _fetch_one_document(url: str) -> dict:
+    """Fetch one OpenAPI document from the Vaquill API server.
 
     Retries up to 2 times with exponential backoff for transient network
     errors (connect failures, timeouts). This is intentionally synchronous
@@ -1019,9 +1105,9 @@ def _fetch_openapi_spec(base_url: str, jurisdiction: str | None = None) -> dict:
     """
     # The document, and therefore the entire tool catalogue, follows from the
     # jurisdiction. US derives from /external/openapi.json, India from
-    # /in/openapi.json, and the two are disjoint, so a server cannot leak a
-    # tool from the jurisdiction it was not configured for.
-    url = get_spec_url(base_url, jurisdiction)
+    # /in/openapi.json, the GCC from one document per country, and they are
+    # disjoint, so a server cannot leak a tool from a jurisdiction it was not
+    # configured for.
     last_error: Exception | None = None
 
     for attempt in range(_MAX_RETRIES + 1):
@@ -1124,9 +1210,7 @@ def create_server(jurisdiction: str | None = None) -> FastMCP:
     # then add the OpenAPI provider for tool generation.
     # The name carries the jurisdiction so a user running both servers can
     # tell them apart in a client that lists them side by side.
-    name = {"US": "Vaquill AI US Law", "IN": "Vaquill AI India Law"}.get(
-        jurisdiction, f"Vaquill Legal Research ({jurisdiction})"
-    )
+    name = SERVER_NAMES.get(jurisdiction, f"Vaquill Legal Research ({jurisdiction})")
     protocol_settings.apply()
     mcp = FastMCP(
         name=name,

@@ -54,12 +54,14 @@ def _catalogue(spec: dict) -> set[str]:
 
 US = _catalogue(_spec("US"))
 IN = _catalogue(_spec("IN"))
+GCC = _catalogue(_spec("GCC"))
 
 
 def test_both_catalogues_are_populated() -> None:
     """Guard the guard: an empty catalogue makes everything below vacuous."""
     assert US, "US document produced no tools"
     assert IN, "India document produced no tools"
+    assert GCC, "GCC document produced no tools"
 
 
 def test_catalogues_do_not_overlap() -> None:
@@ -70,9 +72,13 @@ def test_catalogues_do_not_overlap() -> None:
     that would actually hand a user the wrong jurisdiction's tool.
     """
     assert not (US & IN), f"tool name published by both jurisdictions: {sorted(US & IN)}"
+    assert not (IN & GCC), f"tool name published by India and GCC: {sorted(IN & GCC)}"
+    # The US catalogue retired `get_credit_balance` for `get_credit_usage` in 0.8.0; the GCC
+    # server publishes the shared balance under that name, so the two must never meet again.
+    assert not (US & GCC), f"tool name published by US and GCC: {sorted(US & GCC)}"
 
 
-@pytest.mark.parametrize("tool", sorted(US | IN))
+@pytest.mark.parametrize("tool", sorted(US | IN | GCC))
 def test_every_derived_tool_has_a_curated_description(tool: str) -> None:
     assert tool in TOOL_DESCRIPTIONS, (
         f"{tool!r} is derived from the OpenAPI but has no entry in "
@@ -87,7 +93,7 @@ def test_no_description_describes_a_tool_that_no_longer_exists() -> None:
     `/research/*` was deleted. A description with no tool is the residue of a
     retirement someone only half-finished.
     """
-    orphans = sorted(set(TOOL_DESCRIPTIONS) - (US | IN))
+    orphans = sorted(set(TOOL_DESCRIPTIONS) - (US | IN | GCC))
     assert not orphans, (
         f"descriptions.py describes tools no document produces: {orphans}. "
         "Delete them, or the endpoint they described is missing from the spec."

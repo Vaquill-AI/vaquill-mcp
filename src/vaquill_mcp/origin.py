@@ -251,6 +251,15 @@ ORIGINS: dict[str, Origin] = {
         # connector directory tell a user the server covers.
         description="Indian legislation, case law and tribunals",
     ),
+    # The Gulf countries (2026-12-15), served at gcc-mcp.vaquill.ai. One origin for the region,
+    # not one per country: its catalogue is the union of the live countries' documents
+    # (`gcc.GCC_COUNTRIES`), so a country joins with a row there and no new deployment. The UAE
+    # is the only live country today, and this string says so; reword it when the next joins.
+    "gcc": Origin(
+        slug="gcc",
+        jurisdiction="GCC",
+        description="Gulf Cooperation Council legislation, starting with UAE federal law",
+    ),
     # Single-corpus origins, tools declared by hand because no document
     # describes them yet. See `regulatory.py`'s module docstring.
     "regulatory": Origin(

@@ -16,15 +16,16 @@ Sign up at [app.vaquill.ai/auth/signup](https://app.vaquill.ai/auth/signup) to g
 
 ### Three hosted servers
 
-Vaquill hosts three separate MCP servers. Each one is its own connector, so add
+Vaquill hosts four separate MCP servers. Each one is its own connector, so add
 only the ones you need and add each one on its own. You sign in once per
-server. The same API key and the same credit balance work on all three.
+server. The same API key and the same credit balance work on all four.
 
 | Server | Covers | URL |
 |--------|--------|-----|
 | Vaquill AI US Law | US federal and state statutes, regulations and case law | `https://mcp.vaquill.ai/mcp` |
 | India law | Central and State Acts, judgments, tribunal records | `https://in-mcp.vaquill.ai/mcp` |
 | India regulatory | Circulars, notifications and orders from SEBI, RBI and other regulators | `https://reg-mcp.vaquill.ai/mcp` |
+| Gulf (GCC) legislation | UAE federal legislation in Arabic and English, first of the six GCC countries | `https://gcc-mcp.vaquill.ai/mcp` |
 
 Each accepts sign-in with a Vaquill account, or a bearer key sent as
 `Authorization: Bearer vq_key_...`. Each also has a `/s/vq_key_...` form with the
@@ -32,7 +33,8 @@ key in the path, which is deprecated. The steps below use the US URL: swap in
 the host you want.
 
 To run India law locally instead, see `--jurisdiction IN` under Claude
-Desktop. Regulatory publications are hosted only.
+Desktop. Regulatory publications are hosted only. Gulf legislation runs locally
+with `--jurisdiction GCC`.
 
 ### Claude.ai (Web)
 
@@ -483,6 +485,54 @@ At startup it reads the India pricing matrix and logs a warning naming any tool
 that has no price row; such a tool is published without a cost line rather than
 with a guessed one.
 
+### Gulf (GCC) legislation
+
+One server for the six Gulf Cooperation Council countries, on its own origin.
+The United Arab Emirates is first: federal laws, decrees and decisions in Arabic
+and English, with Official Gazette data, the publisher's files and related
+instruments. Each further country joins this server as it is added, so the
+connector does not change.
+
+```
+https://gcc-mcp.vaquill.ai/mcp            Authorization: Bearer vq_key_..., or sign in over OAuth
+https://gcc-mcp.vaquill.ai/s/vq_key_...   key in the path, deprecated, for clients that cannot send a header
+```
+
+Same API key and credit balance as the other servers. Sign in once for this
+server. For federal legislation the Arabic text is the official text, and the
+English text is the publisher's translation. Emirate law (Dubai, DIFC, ADGM) and
+court decisions are not on this server yet.
+
+| Tool | Description |
+|------|-------------|
+| `resolve_uae_citations` | The instruments named by citations such as `Federal Decree-Law No. 8 of 2017`. |
+| `search_uae_legislation` | Keyword search over article text, in Arabic or English, with filters. |
+| `list_uae_legislation` | Browse instruments by type, status, tax topic, year or number, newest first. |
+| `get_uae_legislation` | One instrument's record, Gazette data and files, and its outline on request. |
+| `list_uae_provisions` | The articles of one instrument, with their text on request. |
+| `get_uae_provision` | One article in Arabic and English, with its history on request. |
+| `list_uae_related_legislation` | Instruments linked to one instrument: amending instruments, executive regulations and decisions issued under it. |
+| `get_uae_coverage` | What the UAE corpus holds, and the values every filter accepts. Free. |
+| `get_credit_balance` | Your remaining credits. Free. |
+| `search` / `fetch` | The same generic pair described above, over Gulf legislation. |
+
+Resources: `vaquill://guide` and `vaquill://ae/pricing`. Prompt:
+`uae_provision_check(question)`.
+
+The server merges each country's OpenAPI document (`/ae/openapi.json`, and the
+next country's as it is added) into one tool set, and appends each tool's cost
+from that country's live pricing table at startup.
+
+#### Running and deploying it
+
+The same package and `Dockerfile`, built with `SERVER=vaquill-mcp-origin` and
+run with `VAQUILL_ORIGIN=gcc`. Set `VAQUILL_PUBLIC_URL` to
+`https://gcc-mcp.vaquill.ai`, and with OAuth on, register
+`https://gcc-mcp.vaquill.ai/auth/callback` on the upstream client and give it
+its own Redis database number, as for the regulatory server above.
+
+Locally: `vaquill-mcp --jurisdiction GCC`.
+
 ## Environment Variables
 
 | Variable | Required | Default | Description |
@@ -490,7 +540,7 @@ with a guessed one.
 | `VAQUILL_API_KEY` | Yes | - | API key (`vq_key_...`) from [vaquill.ai](https://www.vaquill.ai) |
 | `VAQUILL_BASE_URL` | No | `https://api.vaquill.ai` | API base URL |
 | `VAQUILL_TIMEOUT` | No | `120` | Request timeout in seconds |
-| `VAQUILL_JURISDICTION` | No | `US` | **stdio server only.** `US` or `IN`. Selects the OpenAPI document, and therefore the whole tool set. The hosted servers ignore it: US, India primary law and India regulatory each run as their own server on their own host. |
+| `VAQUILL_JURISDICTION` | No | `US` | **stdio server only.** `US`, `IN` or `GCC`. Selects the OpenAPI document, and therefore the whole tool set. The hosted servers ignore it: US, India primary law, India regulatory and Gulf legislation each run as their own server on their own host. |
 
 ### Hosted server only
 

@@ -4,10 +4,12 @@ Reads settings from environment variables:
 - VAQUILL_API_KEY (required) - Your API key (sign up at https://www.vaquill.ai)
 - VAQUILL_BASE_URL (optional) - API base URL, defaults to https://api.vaquill.ai
 - VAQUILL_TIMEOUT (optional) - Request timeout in seconds, defaults to 120
-- VAQUILL_JURISDICTION (optional) - "US" (default) or "IN"
+- VAQUILL_JURISDICTION (optional) - "US" (default), "IN" or "GCC"
 """
 
 import os
+
+from vaquill_mcp.gcc import GCC_COUNTRIES
 
 # The two jurisdictions Vaquill publishes an API for, mapped to the OpenAPI
 # document that defines each one's tool set.
@@ -19,9 +21,14 @@ import os
 # accident: there is no India path in the spec it derives from. Serving both
 # from one process would put every US statute tool into an Indian user's
 # context window and vice versa, which is the cost an MCP client pays per tool.
-_SPEC_PATHS: dict[str, str] = {
-    "US": "/external/openapi.json",
-    "IN": "/in/openapi.json",
+#
+# A jurisdiction may derive from SEVERAL documents: the GCC server (2026-12-15) is the union of
+# one document per live Gulf country (`gcc.GCC_COUNTRIES`), merged by
+# `gcc.merge_country_documents`. US and India stay one document each.
+_SPEC_PATHS: dict[str, tuple[str, ...]] = {
+    "US": ("/external/openapi.json",),
+    "IN": ("/in/openapi.json",),
+    "GCC": tuple(country.spec_path for country in GCC_COUNTRIES),
 }
 
 
@@ -84,7 +91,7 @@ def get_timeout() -> float:
 
 
 def get_jurisdiction() -> str:
-    """Read the jurisdiction this server serves. "US" (default) or "IN".
+    """Read the jurisdiction this server serves. "US" (default), "IN" or "GCC".
 
     Raises:
         ValueError: If set to anything other than a jurisdiction we publish.
@@ -98,12 +105,27 @@ def get_jurisdiction() -> str:
     return raw
 
 
-def get_spec_url(base_url: str, jurisdiction: str | None = None) -> str:
-    """The OpenAPI document this server derives its tools from.
+def get_spec_urls(base_url: str, jurisdiction: str | None = None) -> tuple[str, ...]:
+    """Every OpenAPI document this server derives its tools from, in order.
 
     Derived from the jurisdiction rather than configured separately: a spec URL
     that could disagree with the jurisdiction is a server that reports one
     jurisdiction and serves another.
     """
     jur = jurisdiction or get_jurisdiction()
-    return f"{base_url.rstrip('/')}{_SPEC_PATHS[jur]}"
+    return tuple(f"{base_url.rstrip('/')}{path}" for path in _SPEC_PATHS[jur])
+
+
+def get_spec_url(base_url: str, jurisdiction: str | None = None) -> str:
+    """The ONE OpenAPI document of a single-document jurisdiction (US, IN).
+
+    Raises for a jurisdiction built from several documents (GCC): a caller that
+    reads one URL there would silently serve one country of several.
+    """
+    urls = get_spec_urls(base_url, jurisdiction)
+    if len(urls) != 1:
+        raise ValueError(
+            f"jurisdiction {jurisdiction!r} derives from {len(urls)} documents; "
+            "use get_spec_urls"
+        )
+    return urls[0]

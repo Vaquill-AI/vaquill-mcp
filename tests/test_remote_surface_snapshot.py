@@ -46,6 +46,7 @@ import httpx
 import httpx2
 import pytest
 
+from tests.surface_helpers import spec_documents
 from tests.test_model_facing_text_snapshot import _model_facing
 from tests.test_resources_and_prompts import _BASE, _spec
 from vaquill_mcp import __version__
@@ -55,7 +56,7 @@ from vaquill_mcp.server import create_server
 _FIXTURES = pathlib.Path(__file__).resolve().parent / "fixtures"
 _GOLDEN = _FIXTURES / "remote_surface.json"
 _MATRIX = _FIXTURES / "pricing_matrix.json"
-_EMPTY = {"US": {"costs": []}, "IN": {"costs": []}}
+_EMPTY = {"US": {"costs": []}, "IN": {"costs": []}, "GCC": {"costs": []}}
 _VERSION = "<vaquill_mcp.__version__>"
 
 
@@ -101,7 +102,8 @@ def _install_api(
     monkeypatch.delenv("VAQUILL_PUBLIC_URL", raising=False)  # the icon origin reads it
     asked: list[str] = []
     state = {"matrix": matrix}
-    prefix = {"US": "/api/v1", "IN": "/api/v1/in"}[key_region]
+    # GCC has one live country (AE); a second one adds its own pricing route here.
+    prefix = {"US": "/api/v1", "IN": "/api/v1/in", "GCC": "/api/v1/ae"}[key_region]
 
     def _public(request: httpx.Request) -> httpx.Response:
         asked.append(request.url.raw_path.decode())
@@ -110,8 +112,8 @@ def _install_api(
     def _full(_request: httpx.Request) -> httpx.Response:
         return httpx.Response(200, json=state["matrix"][key_region])
 
-    path = {"US": "/external/openapi.json", "IN": "/in/openapi.json"}[key_region]
-    respx_mock.get(f"{_BASE}{path}").mock(return_value=httpx.Response(200, json=_spec(key_region)))
+    for path, document in spec_documents(key_region, _spec):
+        respx_mock.get(f"{_BASE}{path}").mock(return_value=httpx.Response(200, json=document))
     respx_mock.get(f"{_BASE}{prefix}/api-credits/pricing").mock(side_effect=_public)
     if stdio:
         respx_mock.get(f"{_BASE}{prefix}/api-credits/pricing/all").mock(side_effect=_full)
@@ -129,7 +131,7 @@ def _changed(a: dict, b: dict) -> list[str]:
 
 
 @pytest.mark.parametrize("priced", [False, True], ids=["unpriced", "priced"])
-@pytest.mark.parametrize("jurisdiction", ["US", "IN"])
+@pytest.mark.parametrize("jurisdiction", ["US", "IN", "GCC"])
 async def test_the_hosted_server_reads_the_same_as_the_stdio_one(
     jurisdiction: str, priced: bool, monkeypatch: pytest.MonkeyPatch, respx_mock
 ) -> None:
@@ -164,7 +166,7 @@ async def _remote_only(server) -> dict:
     }
 
 
-@pytest.mark.parametrize("jurisdiction", ["US", "IN"])
+@pytest.mark.parametrize("jurisdiction", ["US", "IN", "GCC"])
 async def test_the_remote_only_fields_and_priced_descriptions_match_the_snapshot(
     jurisdiction: str, monkeypatch: pytest.MonkeyPatch, respx_mock
 ) -> None:
@@ -216,7 +218,7 @@ def test_the_snapshot_and_the_matrix_are_not_empty() -> None:
     """A truncated golden or matrix would make the tests above vacuous."""
     golden = json.loads(_GOLDEN.read_text())
     matrix = json.loads(_MATRIX.read_text())
-    assert set(golden) == {"US", "IN"} == set(matrix)
+    assert set(golden) == {"US", "IN", "GCC"} == set(matrix)
     for jurisdiction in ("US", "IN"):
         surface = golden[jurisdiction]
         assert surface["pricedDescriptions"], f"{jurisdiction}: no priced description pinned"

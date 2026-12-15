@@ -23,13 +23,19 @@ from vaquill_mcp.domain_verification import CHALLENGE_ENV, CHALLENGE_PATH
 def _origin_app(slug: str, monkeypatch: pytest.MonkeyPatch, respx_mock: Any) -> Any:
     """Build an origin app with the cost fetch stubbed and the spec mocked.
 
-    The India origin reads its OpenAPI document at build time; the regulatory
+    The India and GCC origins read their OpenAPI documents at build time; the regulatory
     origin declares its tools by hand and fetches nothing.
     """
     monkeypatch.setenv("VAQUILL_BASE_URL", _BASE)
     if slug == "india":
         mock_spec_fetches(respx_mock, _BASE, _spec, ["IN"])
         respx_mock.get(url__regex=rf"{_BASE}/api/v1(/in)?/api-credits/pricing$").mock(
+            return_value=httpx.Response(200, json={"costs": []})
+        )
+    if slug == "gcc":
+        # One document and one price list per live GCC country, merged at build time.
+        mock_spec_fetches(respx_mock, _BASE, _spec, ["GCC"])
+        respx_mock.get(url__regex=rf"{_BASE}/api/v1/ae/api-credits/pricing$").mock(
             return_value=httpx.Response(200, json={"costs": []})
         )
     real_resolve = origin._resolve
