@@ -128,7 +128,7 @@ def _india_tool_names() -> set[str]:
 
 
 def _gcc_tool_names() -> set[str]:
-    """Tool names the merged GCC document publishes (one fixture per country, merged)."""
+    """Tool names the GCC document publishes."""
     import json
     import pathlib
 

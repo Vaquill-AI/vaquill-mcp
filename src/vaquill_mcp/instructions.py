@@ -21,15 +21,14 @@ _CORPUS = {
     # US text below, silently, so a corpus that is not listed here tells every
     # client it serves United States law.
     "REG": "Indian regulatory publications collected from government publishers",
-    # The GCC server (gcc.py). One country is live today, so the sentence names it; it is
-    # re-worded when the next country's tools join. Never emirate law or case law.
+    # The GCC server (gcc.py). One country is served today, so the sentence names it; it is
+    # re-worded when the next country's law is served. Never emirate law or case law.
     "GCC": (
         "the law of the Gulf Cooperation Council countries from official government "
-        "publishers, starting with United Arab Emirates federal legislation (laws, "
-        "decree-laws, Cabinet and ministerial decisions and executive regulations, tax law "
-        "included). For federal legislation the Arabic text is the official text; English is the publisher's "
-        "translation where the publisher gives one, and some instruments are published as "
-        "files only, with no article text"
+        "publishers, starting with the United Arab Emirates (federal legislation, tax law "
+        "included). For federal legislation the Arabic text is the official text; English is "
+        "the publisher's translation where the publisher gives one, and some instruments are "
+        "published as files only, with no article text"
     ),
 }
 
@@ -70,12 +69,11 @@ _ROUTES = {
     ),
     "GCC": (
         "Where to start: a citation such as Federal Decree-Law No. 8 of 2017, "
-        "resolve_uae_citations; words in an article, in Arabic or English, "
-        "search_uae_legislation; instruments by type, tax topic, year or number, "
-        "list_uae_legislation. Then list_uae_provisions for an instrument's articles and "
-        "get_uae_provision for one article's text. What the corpus holds: get_uae_coverage "
-        "(free). Balance: get_credit_balance (free). The vaquill://guide resource has the "
-        "full map."
+        "gcc_resolve_citations; words in an article, in Arabic or English, gcc_search; "
+        "instruments by country, type, tax topic, year or number, gcc_list_instruments. Then "
+        "gcc_list_provisions for an instrument's articles and gcc_get_provision for one "
+        "article's text. What each country holds: gcc_get_coverage (free). Balance: "
+        "get_credit_balance (free). The vaquill://guide resource has the full map."
     ),
     "REG": (
         "Where to start: search_regulatory_documents, then get_regulatory_document for "

@@ -41,7 +41,7 @@ def _server(jurisdiction: str, monkeypatch: pytest.MonkeyPatch, respx_mock) -> F
     monkeypatch.setenv("VAQUILL_BASE_URL", _BASE)
     for path, document in spec_documents(jurisdiction, _spec):
         respx_mock.get(f"{_BASE}{path}").mock(return_value=httpx.Response(200, json=document))
-    respx_mock.get(url__regex=rf"{_BASE}/api/v1(/in|/ae)?/api-credits/pricing/all$").mock(
+    respx_mock.get(url__regex=rf"{_BASE}/api/v1(/in|/gcc)?/api-credits/pricing/all$").mock(
         return_value=httpx.Response(200, json={"costs": []})
     )
     return create_server(jurisdiction)
@@ -74,12 +74,10 @@ async def test_a_reference_resource_reads_live_json(
 ) -> None:
     """A resource that cannot be read is decoration."""
     server = _server(jurisdiction, monkeypatch, respx_mock)
-    respx_mock.get(url__regex=rf"{_BASE}/api/v1(/in|/ae)?/api-credits/pricing$").mock(
+    respx_mock.get(url__regex=rf"{_BASE}/api/v1(/in|/gcc)?/api-credits/pricing$").mock(
         return_value=httpx.Response(200, json={"costs": [{"endpoint": "/x", "credits": 1}]})
     )
-    # The GCC server has one price list per country, the UAE's first.
-    uri = "vaquill://ae/pricing" if jurisdiction == "GCC" else "vaquill://pricing"
-    result = await server.read_resource(uri)
+    result = await server.read_resource("vaquill://pricing")
     assert "costs" in str(result.contents)
 
 
@@ -90,7 +88,7 @@ async def test_a_reference_resource_reads_live_json(
         # drops one, the guide has stopped earning its place.
         ("US", ("goodLawStatus", "unknown", "act_id", "404", "24 months")),
         ("IN", ("BNS", "1 July 2024", "get_corresponding_provisions", "RECORDED")),
-        ("GCC", ("Arabic", "translation", "files", "14 bis", "duplicateNumber", "Dubai")),
+        ("GCC", ("Arabic", "translation", "files", "14 bis", "duplicateNumber", "Dubai", "country")),
     ],
 )
 def test_the_guide_carries_the_traps_it_exists_for(
@@ -208,7 +206,7 @@ async def test_prompts_do_not_inflate_the_tool_budget(
     # test_remote_dual_mount for the arithmetic).
     # India: 22 since 0.10.0 (2026-12-08): the 20-route allow-list (server.IN_TOOL_ROUTES)
     # plus `search` and `fetch`.
-    # GCC: 11 since 2026-12-15, the UAE's 9-route allow-list (gcc.GCC_TOOL_ROUTES) plus
-    # `search` and `fetch`; each new country adds its own routes.
+    # GCC: 11 since 2026-12-15, the 9-route allow-list (gcc.GCC_TOOL_ROUTES) plus `search`
+    # and `fetch`; a new country adds data behind the `country` filter, not tools.
     expected = {"US": 35, "IN": 22, "GCC": 11}[jurisdiction]
     assert len(await server.list_tools()) == expected

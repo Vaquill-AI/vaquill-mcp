@@ -9,9 +9,7 @@ Reads settings from environment variables:
 
 import os
 
-from vaquill_mcp.gcc import GCC_COUNTRIES
-
-# The two jurisdictions Vaquill publishes an API for, mapped to the OpenAPI
+# The jurisdictions Vaquill publishes an API for, mapped to the OpenAPI
 # document that defines each one's tool set.
 #
 # ONE SERVER SERVES ONE JURISDICTION, and that is the whole design. The
@@ -21,14 +19,11 @@ from vaquill_mcp.gcc import GCC_COUNTRIES
 # accident: there is no India path in the spec it derives from. Serving both
 # from one process would put every US statute tool into an Indian user's
 # context window and vice versa, which is the cost an MCP client pays per tool.
-#
-# A jurisdiction may derive from SEVERAL documents: the GCC server (2026-12-15) is the union of
-# one document per live Gulf country (`gcc.GCC_COUNTRIES`), merged by
-# `gcc.merge_country_documents`. US and India stay one document each.
-_SPEC_PATHS: dict[str, tuple[str, ...]] = {
-    "US": ("/external/openapi.json",),
-    "IN": ("/in/openapi.json",),
-    "GCC": tuple(country.spec_path for country in GCC_COUNTRIES),
+_SPEC_PATHS: dict[str, str] = {
+    "US": "/external/openapi.json",
+    "IN": "/in/openapi.json",
+    # The Gulf countries (2026-12-15): ONE document for the region, with a `country` filter.
+    "GCC": "/gcc/openapi.json",
 }
 
 
@@ -105,27 +100,12 @@ def get_jurisdiction() -> str:
     return raw
 
 
-def get_spec_urls(base_url: str, jurisdiction: str | None = None) -> tuple[str, ...]:
-    """Every OpenAPI document this server derives its tools from, in order.
+def get_spec_url(base_url: str, jurisdiction: str | None = None) -> str:
+    """The OpenAPI document this server derives its tools from.
 
     Derived from the jurisdiction rather than configured separately: a spec URL
     that could disagree with the jurisdiction is a server that reports one
     jurisdiction and serves another.
     """
     jur = jurisdiction or get_jurisdiction()
-    return tuple(f"{base_url.rstrip('/')}{path}" for path in _SPEC_PATHS[jur])
-
-
-def get_spec_url(base_url: str, jurisdiction: str | None = None) -> str:
-    """The ONE OpenAPI document of a single-document jurisdiction (US, IN).
-
-    Raises for a jurisdiction built from several documents (GCC): a caller that
-    reads one URL there would silently serve one country of several.
-    """
-    urls = get_spec_urls(base_url, jurisdiction)
-    if len(urls) != 1:
-        raise ValueError(
-            f"jurisdiction {jurisdiction!r} derives from {len(urls)} documents; "
-            "use get_spec_urls"
-        )
-    return urls[0]
+    return f"{base_url.rstrip('/')}{_SPEC_PATHS[jur]}"

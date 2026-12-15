@@ -36,8 +36,8 @@
     ]
   },
   "_READ_ONLY_POSTS": [
-    "/ae/legislation/search",
-    "/ae/resolve",
+    "/gcc/resolve",
+    "/gcc/search",
     "/in/acts/resolve",
     "/in/acts/search",
     "/in/cases/resolve",
@@ -436,52 +436,7 @@
       "methods": [
         "POST"
       ],
-      "pattern": "^/api/v1/ae/legislation/search$",
-      "tags": []
-    },
-    {
-      "mcpTags": [],
-      "mcpType": "TOOL",
-      "methods": [
-        "GET"
-      ],
-      "pattern": "^/api/v1/ae/legislation$",
-      "tags": []
-    },
-    {
-      "mcpTags": [],
-      "mcpType": "TOOL",
-      "methods": [
-        "GET"
-      ],
-      "pattern": "^/api/v1/ae/legislation/\\{[^/}]+\\}$",
-      "tags": []
-    },
-    {
-      "mcpTags": [],
-      "mcpType": "TOOL",
-      "methods": [
-        "GET"
-      ],
-      "pattern": "^/api/v1/ae/legislation/\\{[^/}]+\\}/provisions$",
-      "tags": []
-    },
-    {
-      "mcpTags": [],
-      "mcpType": "TOOL",
-      "methods": [
-        "GET"
-      ],
-      "pattern": "^/api/v1/ae/provisions/\\{[^/}]+\\}$",
-      "tags": []
-    },
-    {
-      "mcpTags": [],
-      "mcpType": "TOOL",
-      "methods": [
-        "GET"
-      ],
-      "pattern": "^/api/v1/ae/legislation/\\{[^/}]+\\}/relations$",
+      "pattern": "^/api/v1/gcc/resolve$",
       "tags": []
     },
     {
@@ -490,7 +445,7 @@
       "methods": [
         "POST"
       ],
-      "pattern": "^/api/v1/ae/resolve$",
+      "pattern": "^/api/v1/gcc/search$",
       "tags": []
     },
     {
@@ -499,7 +454,7 @@
       "methods": [
         "GET"
       ],
-      "pattern": "^/api/v1/ae/coverage$",
+      "pattern": "^/api/v1/gcc/instruments$",
       "tags": []
     },
     {
@@ -508,14 +463,59 @@
       "methods": [
         "GET"
       ],
-      "pattern": "^/api/v1/ae/credits/balance$",
+      "pattern": "^/api/v1/gcc/instruments/\\{[^/}]+\\}$",
+      "tags": []
+    },
+    {
+      "mcpTags": [],
+      "mcpType": "TOOL",
+      "methods": [
+        "GET"
+      ],
+      "pattern": "^/api/v1/gcc/instruments/\\{[^/}]+\\}/provisions$",
+      "tags": []
+    },
+    {
+      "mcpTags": [],
+      "mcpType": "TOOL",
+      "methods": [
+        "GET"
+      ],
+      "pattern": "^/api/v1/gcc/provisions/\\{[^/}]+\\}$",
+      "tags": []
+    },
+    {
+      "mcpTags": [],
+      "mcpType": "TOOL",
+      "methods": [
+        "GET"
+      ],
+      "pattern": "^/api/v1/gcc/instruments/\\{[^/}]+\\}/relations$",
+      "tags": []
+    },
+    {
+      "mcpTags": [],
+      "mcpType": "TOOL",
+      "methods": [
+        "GET"
+      ],
+      "pattern": "^/api/v1/gcc/coverage$",
+      "tags": []
+    },
+    {
+      "mcpTags": [],
+      "mcpType": "TOOL",
+      "methods": [
+        "GET"
+      ],
+      "pattern": "^/api/v1/gcc/credits/balance$",
       "tags": []
     },
     {
       "mcpTags": [],
       "mcpType": "EXCLUDE",
       "methods": "*",
-      "pattern": "^/api/v1/(?!(?:in|ae|sa|qa|om|bh|kw)/)",
+      "pattern": "^/api/v1/(?!(?:in|gcc)/)",
       "tags": []
     },
     {
@@ -529,20 +529,14 @@
       "mcpTags": [],
       "mcpType": "EXCLUDE",
       "methods": "*",
-      "pattern": "^/api/v1/(?:ae|sa|qa|om|bh|kw)/",
+      "pattern": "^/api/v1/gcc/",
       "tags": []
     }
   ],
   "_SPEC_PATHS": {
-    "GCC": [
-      "/ae/openapi.json"
-    ],
-    "IN": [
-      "/in/openapi.json"
-    ],
-    "US": [
-      "/external/openapi.json"
-    ]
+    "GCC": "/gcc/openapi.json",
+    "IN": "/in/openapi.json",
+    "US": "/external/openapi.json"
   },
   "ignoredSegments": [
     "api",

@@ -41,7 +41,7 @@ def _mount(jurisdiction: str, monkeypatch: pytest.MonkeyPatch, respx_mock) -> Fa
     monkeypatch.setenv("VAQUILL_BASE_URL", _BASE)
     for path, document in spec_documents(jurisdiction, _spec):
         respx_mock.get(f"{_BASE}{path}").mock(return_value=httpx.Response(200, json=document))
-    respx_mock.get(url__regex=rf"{_BASE}/api/v1(/in|/ae)?/api-credits/pricing/all$").mock(
+    respx_mock.get(url__regex=rf"{_BASE}/api/v1(/in|/gcc)?/api-credits/pricing/all$").mock(
         return_value=httpx.Response(200, json={"costs": []})
     )
     return create_server(jurisdiction)

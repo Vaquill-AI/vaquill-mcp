@@ -33,9 +33,9 @@ def _origin_app(slug: str, monkeypatch: pytest.MonkeyPatch, respx_mock: Any) -> 
             return_value=httpx.Response(200, json={"costs": []})
         )
     if slug == "gcc":
-        # One document and one price list per live GCC country, merged at build time.
+        # One document and one price list for the region.
         mock_spec_fetches(respx_mock, _BASE, _spec, ["GCC"])
-        respx_mock.get(url__regex=rf"{_BASE}/api/v1/ae/api-credits/pricing$").mock(
+        respx_mock.get(url__regex=rf"{_BASE}/api/v1/gcc/api-credits/pricing$").mock(
             return_value=httpx.Response(200, json={"costs": []})
         )
     real_resolve = origin._resolve

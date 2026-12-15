@@ -41,95 +41,107 @@
       {
         "destructiveHint": false,
         "idempotentHint": null,
+        "name": "gcc_get_coverage",
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "tags": [
+          "United Arab Emirates",
+          "legal-research",
+          "vaquill"
+        ]
+      },
+      {
+        "destructiveHint": false,
+        "idempotentHint": null,
+        "name": "gcc_get_instrument",
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "tags": [
+          "United Arab Emirates",
+          "legal-research",
+          "vaquill"
+        ]
+      },
+      {
+        "destructiveHint": false,
+        "idempotentHint": null,
+        "name": "gcc_get_provision",
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "tags": [
+          "United Arab Emirates",
+          "legal-research",
+          "vaquill"
+        ]
+      },
+      {
+        "destructiveHint": false,
+        "idempotentHint": null,
+        "name": "gcc_list_instruments",
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "tags": [
+          "United Arab Emirates",
+          "legal-research",
+          "vaquill"
+        ]
+      },
+      {
+        "destructiveHint": false,
+        "idempotentHint": null,
+        "name": "gcc_list_provisions",
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "tags": [
+          "United Arab Emirates",
+          "legal-research",
+          "vaquill"
+        ]
+      },
+      {
+        "destructiveHint": false,
+        "idempotentHint": null,
+        "name": "gcc_list_relations",
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "tags": [
+          "United Arab Emirates",
+          "legal-research",
+          "vaquill"
+        ]
+      },
+      {
+        "destructiveHint": false,
+        "idempotentHint": null,
+        "name": "gcc_resolve_citations",
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "tags": [
+          "United Arab Emirates",
+          "legal-research",
+          "vaquill"
+        ]
+      },
+      {
+        "destructiveHint": false,
+        "idempotentHint": null,
+        "name": "gcc_search",
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "tags": [
+          "United Arab Emirates",
+          "legal-research",
+          "vaquill"
+        ]
+      },
+      {
+        "destructiveHint": false,
+        "idempotentHint": null,
         "name": "get_credit_balance",
         "openWorldHint": false,
         "readOnlyHint": true,
         "tags": [
-          "United Arab Emirates Credits",
-          "legal-research",
-          "vaquill"
-        ]
-      },
-      {
-        "destructiveHint": false,
-        "idempotentHint": null,
-        "name": "get_uae_coverage",
-        "openWorldHint": false,
-        "readOnlyHint": true,
-        "tags": [
-          "United Arab Emirates",
-          "legal-research",
-          "vaquill"
-        ]
-      },
-      {
-        "destructiveHint": false,
-        "idempotentHint": null,
-        "name": "get_uae_legislation",
-        "openWorldHint": false,
-        "readOnlyHint": true,
-        "tags": [
-          "United Arab Emirates",
-          "legal-research",
-          "vaquill"
-        ]
-      },
-      {
-        "destructiveHint": false,
-        "idempotentHint": null,
-        "name": "get_uae_provision",
-        "openWorldHint": false,
-        "readOnlyHint": true,
-        "tags": [
-          "United Arab Emirates",
-          "legal-research",
-          "vaquill"
-        ]
-      },
-      {
-        "destructiveHint": false,
-        "idempotentHint": null,
-        "name": "list_uae_legislation",
-        "openWorldHint": false,
-        "readOnlyHint": true,
-        "tags": [
-          "United Arab Emirates",
-          "legal-research",
-          "vaquill"
-        ]
-      },
-      {
-        "destructiveHint": false,
-        "idempotentHint": null,
-        "name": "list_uae_provisions",
-        "openWorldHint": false,
-        "readOnlyHint": true,
-        "tags": [
-          "United Arab Emirates",
-          "legal-research",
-          "vaquill"
-        ]
-      },
-      {
-        "destructiveHint": false,
-        "idempotentHint": null,
-        "name": "list_uae_related_legislation",
-        "openWorldHint": false,
-        "readOnlyHint": true,
-        "tags": [
-          "United Arab Emirates",
-          "legal-research",
-          "vaquill"
-        ]
-      },
-      {
-        "destructiveHint": false,
-        "idempotentHint": null,
-        "name": "resolve_uae_citations",
-        "openWorldHint": false,
-        "readOnlyHint": true,
-        "tags": [
-          "United Arab Emirates",
+          "GCC Credits",
           "legal-research",
           "vaquill"
         ]
@@ -141,18 +153,6 @@
         "openWorldHint": false,
         "readOnlyHint": true,
         "tags": []
-      },
-      {
-        "destructiveHint": false,
-        "idempotentHint": null,
-        "name": "search_uae_legislation",
-        "openWorldHint": false,
-        "readOnlyHint": true,
-        "tags": [
-          "United Arab Emirates",
-          "legal-research",
-          "vaquill"
-        ]
       }
     ]
   },

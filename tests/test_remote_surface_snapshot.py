@@ -102,8 +102,7 @@ def _install_api(
     monkeypatch.delenv("VAQUILL_PUBLIC_URL", raising=False)  # the icon origin reads it
     asked: list[str] = []
     state = {"matrix": matrix}
-    # GCC has one live country (AE); a second one adds its own pricing route here.
-    prefix = {"US": "/api/v1", "IN": "/api/v1/in", "GCC": "/api/v1/ae"}[key_region]
+    prefix = {"US": "/api/v1", "IN": "/api/v1/in", "GCC": "/api/v1/gcc"}[key_region]
 
     def _public(request: httpx.Request) -> httpx.Response:
         asked.append(request.url.raw_path.decode())

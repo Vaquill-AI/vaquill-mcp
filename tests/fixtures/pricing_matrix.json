@@ -1,14 +1,14 @@
 {
   "GCC": {
     "costs": [
-      {"credits": 1, "endpoint": "/ae/legislation", "operation": "AE Legislation"},
-      {"credits": 1, "endpoint": "/ae/legislation/provisions", "operation": "AE Legislation Provisions"},
-      {"credits": 6, "endpoint": "/ae/provisions", "operation": "AE Provision"},
-      {"credits": 2, "endpoint": "/ae/legislation/relations", "operation": "AE Legislation Relations"},
-      {"credits": 4, "endpoint": "/ae/legislation/search", "operation": "AE Legislation Search"},
-      {"credits": 2, "endpoint": "/ae/resolve", "operation": "AE Resolve"},
-      {"credits": 0, "endpoint": "/ae/coverage", "operation": "AE Coverage"},
-      {"credits": 0, "endpoint": "/ae/credits/balance", "operation": "AE Credit Balance"}
+      {"credits": 1, "endpoint": "/gcc/instruments", "operation": "GCC Instruments"},
+      {"credits": 1, "endpoint": "/gcc/instruments/provisions", "operation": "GCC Instrument Provisions"},
+      {"credits": 6, "endpoint": "/gcc/provisions", "operation": "GCC Provision"},
+      {"credits": 2, "endpoint": "/gcc/instruments/relations", "operation": "GCC Instrument Relations"},
+      {"credits": 4, "endpoint": "/gcc/search", "operation": "GCC Search"},
+      {"credits": 2, "endpoint": "/gcc/resolve", "operation": "GCC Resolve"},
+      {"credits": 0, "endpoint": "/gcc/coverage", "operation": "GCC Coverage"},
+      {"credits": 0, "endpoint": "/gcc/credits/balance", "operation": "GCC Credit Balance"}
     ]
   },
   "IN": {

@@ -1459,63 +1459,64 @@ TOOL_DESCRIPTIONS.update(IN_CATALOGUE_DESCRIPTIONS)
 TOOL_TITLES.update(IN_CATALOGUE_TITLES)
 
 # ---------------------------------------------------------------------------
-# The GCC catalogue (2026-12-15): one server over the Gulf countries' Data APIs, the UAE first
-# (`gcc.GCC_COUNTRIES`). Same rule as the two catalogues above. Each country's tools carry the
-# country in their name, and every text says which language is binding: the Arabic text is the
-# official one, and the English is the publisher's translation where the publisher gives one.
-# Never claim emirate law (Dubai, DIFC, ADGM) or case law: the UAE corpus is federal legislation.
+# The GCC catalogue (2026-12-15): one server over the Gulf Data API (`gcc.GCC_TOOL_ROUTES`), one
+# document with a `country` filter. Same rule as the two catalogues above. Every text says which
+# language is binding only where the publisher says so (`official`); never claim it otherwise.
+# Never claim emirate law (Dubai, DIFC, ADGM) or case law: what is served is what
+# gcc_get_coverage lists.
 # ---------------------------------------------------------------------------
 
 GCC_CATALOGUE_DESCRIPTIONS: dict[str, str] = {
-    "search_uae_legislation": (
-        "Keyword search over the article text of UAE federal legislation, in Arabic or "
-        "English (language `auto` searches Arabic when the query has an Arabic letter). Each "
-        "hit is one article in one language with an excerpt, its instrument and whether that "
-        "text is binding. Filter by docType, status, taxTopic, year or legislation ids; limit "
-        "0 returns the count only. For a citation use resolve_uae_citations."
+    "gcc_search": (
+        "Keyword search over the article text of Gulf (GCC) instruments, in Arabic or English "
+        "(language `auto` searches Arabic when the query has an Arabic letter). Each hit is one "
+        "article in one language with an excerpt, its instrument and country, and whether that "
+        "text is binding. Filter by country, docType, status, taxTopic, year or instrument ids; "
+        "limit 0 returns the count only. For a citation use gcc_resolve_citations."
     ),
-    "list_uae_legislation": (
-        "Browse UAE federal instruments (laws, decree-laws, Cabinet and ministerial decisions, "
-        "executive regulations), newest first, with an exact total. Filter by docType, status, "
-        "taxTopic, year, number or hasText; q matches titles in Arabic or English and number "
-        "forms such as `8/2017`. hasText false lists instruments published as files only."
+    "gcc_list_instruments": (
+        "Browse Gulf (GCC) instruments (laws, decree-laws, decisions, regulations, guidance), "
+        "newest first, with an exact total. country takes a comma list of codes (`ae`, `sa`, "
+        "`qa`, `om`, `bh`, `kw`); filter also by docType, status, taxTopic, year, number or "
+        "hasText. q matches titles in Arabic or English and number forms such as `8/2017`. "
+        "hasText false lists instruments published as files only."
     ),
-    "get_uae_legislation": (
-        "One UAE instrument by legislationId: names in Arabic and English, type, number, year, "
-        "status, Official Gazette issue and date, dates of issue and effect, the text languages "
-        "served, and the publisher's page and files. expand=outline adds the chapter and "
-        "section outline. For its articles use list_uae_provisions."
+    "gcc_get_instrument": (
+        "One instrument by instrumentId: country, names in Arabic and English, type, number, "
+        "year, status, gazette issue and date, dates of issue and effect, the text languages "
+        "served with a link to each text, and the publisher's page and files. expand=outline "
+        "adds the chapter and section outline. For its articles use gcc_list_provisions."
     ),
-    "list_uae_provisions": (
-        "The articles of one UAE instrument in order, with the chapter and section of each. "
+    "gcc_list_provisions": (
+        "The articles of one instrument in order, with the chapter and section of each. "
         "view=basic is the table of contents; view=full adds the text and is priced per "
         "article, so keep limit small. number picks one article by its printed number "
-        "(`14 bis`). Read one article with get_uae_provision."
+        "(`14 bis`). Read one article with gcc_get_provision."
     ),
-    "get_uae_provision": (
-        "One article of a UAE instrument by provisionId, with its text in Arabic (the official "
-        "text), English (the publisher's translation, where it publishes one) or both, and the "
-        "chapter and section it sits under. expand=history adds the earlier wordings the "
-        "publisher prints for an amended article. Quote the Arabic when the wording matters."
+    "gcc_get_provision": (
+        "One article by provisionId, with its text in Arabic, English or both, and the chapter "
+        "and section it sits under. Each text says whether it is the official text; English is "
+        "often the publisher's translation. expand=history adds the earlier wordings the "
+        "publisher prints for an amended article. Quote the official text when wording matters."
     ),
-    "list_uae_related_legislation": (
-        "Instruments the publisher links to one UAE instrument and those linking to it: "
-        "amending instruments, executive regulations and decisions issued under it, newest "
-        "first, each saying whether it is in this corpus. Use it to find a law's executive "
-        "regulation or what amended it."
+    "gcc_list_relations": (
+        "Instruments the publisher links to one instrument and those linking to it: amending "
+        "instruments, executive regulations and decisions issued under it, newest first, each "
+        "saying whether it is in this corpus. Use it to find a law's executive regulation or "
+        "what amended it."
     ),
-    "resolve_uae_citations": (
-        "Resolve up to 50 citations to UAE federal legislation, in Arabic or English, such as "
+    "gcc_resolve_citations": (
+        "Resolve up to 50 citations to Gulf (GCC) instruments, in Arabic or English, such as "
         "`Federal Decree-Law No. (8) of 2017` or `Article 14 of Federal Decree-Law No. 8 of "
-        "2017`. Each answer is resolved (legislationId, plus provisionId when an article is "
+        "2017`. Each answer is resolved (instrumentId, plus provisionId when an article is "
         "named), ambiguous (with candidates), not_found or unparsed. Unparsed citations are "
         "free. Start here when the user names an instrument."
     ),
-    "get_uae_coverage": (
-        "What the UAE corpus holds: sources, document types with counts (in force, with Arabic "
-        "text, with English text, files only), years covered, when it was last collected, and "
-        "the values every filter accepts. Free. Check it before telling the user something is "
-        "not in the corpus."
+    "gcc_get_coverage": (
+        "What the GCC corpus holds: each country with its status (served or not_started), "
+        "sources, document types with counts (in force, with Arabic text, with English text, "
+        "files only), years covered, when it was last collected, and the values every filter "
+        "accepts. Free. Check it before telling the user something is not in the corpus."
     ),
     "get_credit_balance": (
         "Credits the account can spend now, split by funding source, with the next expiry. "
@@ -1526,14 +1527,14 @@ GCC_CATALOGUE_DESCRIPTIONS: dict[str, str] = {
 GCC_CATALOGUE_TITLES: dict[str, str] = {
     "search_gcc": "Search GCC Legislation",
     "fetch_gcc": "Fetch GCC Article",
-    "search_uae_legislation": "Search UAE Legislation",
-    "list_uae_legislation": "Browse UAE Legislation",
-    "get_uae_legislation": "UAE Instrument Record",
-    "list_uae_provisions": "Articles of a UAE Instrument",
-    "get_uae_provision": "UAE Article",
-    "list_uae_related_legislation": "Related UAE Instruments",
-    "resolve_uae_citations": "Resolve UAE Citations",
-    "get_uae_coverage": "UAE Corpus Coverage",
+    "gcc_search": "Search GCC Article Text",
+    "gcc_list_instruments": "Browse GCC Instruments",
+    "gcc_get_instrument": "GCC Instrument Record",
+    "gcc_list_provisions": "Articles of a GCC Instrument",
+    "gcc_get_provision": "GCC Article",
+    "gcc_list_relations": "Related GCC Instruments",
+    "gcc_resolve_citations": "Resolve GCC Citations",
+    "gcc_get_coverage": "GCC Corpus Coverage",
     "get_credit_balance": "Credit Balance",
 }
 

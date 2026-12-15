@@ -252,9 +252,9 @@ ORIGINS: dict[str, Origin] = {
         description="Indian legislation, case law and tribunals",
     ),
     # The Gulf countries (2026-12-15), served at gcc-mcp.vaquill.ai. One origin for the region,
-    # not one per country: its catalogue is the union of the live countries' documents
-    # (`gcc.GCC_COUNTRIES`), so a country joins with a row there and no new deployment. The UAE
-    # is the only live country today, and this string says so; reword it when the next joins.
+    # not one per country: the backend publishes ONE document (`/gcc/openapi.json`) with a
+    # `country` filter, so a country joins with data and no new deployment. The UAE is the
+    # only live country today, and this string says so; reword it when the next joins.
     "gcc": Origin(
         slug="gcc",
         jurisdiction="GCC",

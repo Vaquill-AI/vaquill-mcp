@@ -146,23 +146,11 @@ def mock_spec_fetches(respx_mock, base: str, spec, jurisdictions) -> None:
 
 
 def spec_documents(jurisdiction: str, spec) -> list[tuple[str, dict]]:
-    """(path, document) for every OpenAPI document a jurisdiction's server fetches.
+    """(path, document) for the OpenAPI document a jurisdiction's server fetches.
 
-    US and IN fetch one document, served from `spec(jurisdiction)`. The GCC server fetches
-    one per country and merges them, so each country's RAW fixture
-    (`openapi_<segment>.json`) is served at its own path; serving the merged
-    `openapi_gcc.json` there would merge an already merged document.
+    Every server, the GCC one included, fetches exactly one document
+    (`config._SPEC_PATHS`), served from `spec(jurisdiction)`.
     """
     from vaquill_mcp.config import _SPEC_PATHS
-    from vaquill_mcp.gcc import GCC_COUNTRIES
 
-    if jurisdiction == "GCC":
-        return [
-            (
-                country.spec_path,
-                json.loads((FIXTURES / f"openapi_{country.segment}.json").read_text()),
-            )
-            for country in GCC_COUNTRIES
-        ]
-    (path,) = _SPEC_PATHS[jurisdiction]
-    return [(path, spec(jurisdiction))]
+    return [(_SPEC_PATHS[jurisdiction], spec(jurisdiction))]

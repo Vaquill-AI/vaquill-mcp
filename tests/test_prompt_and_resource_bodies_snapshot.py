@@ -77,7 +77,7 @@ _PROMPT_ARGUMENTS: dict[str, dict[str, dict[str, dict[str, str]]]] = {
         },
     },
     "GCC": {
-        "uae_provision_check": {
+        "gcc_provision_check": {
             "full": {"question": "What is the corporate tax rate on taxable income above the threshold?"}
         },
     },
@@ -109,9 +109,16 @@ _UPSTREAM: dict[str, dict] = {
         "costs": [{"endpoint": "/in/acts/search", "operation": "India Acts Search", "credits": 2}],
         "creditRateUsd": 0.01,
     },
-    # Each GCC country's pricing resource reads that country's route only.
-    "/api/v1/ae/api-credits/pricing": {
-        "costs": [{"endpoint": "/ae/legislation/search", "operation": "AE Legislation Search", "credits": 4}],
+    "/api/v1/gcc/coverage": {
+        "instrumentCount": 3277,
+        "countries": [
+            {"code": "ae", "name": "United Arab Emirates", "status": "served"},
+            {"code": "sa", "name": "Saudi Arabia", "status": "not_started"},
+        ],
+    },
+    # The GCC server reads its OWN pricing route, one price list for the region.
+    "/api/v1/gcc/api-credits/pricing": {
+        "costs": [{"endpoint": "/gcc/search", "operation": "GCC Search", "credits": 4}],
         "dollarPerCredit": 0.01,
     },
 }
@@ -247,11 +254,9 @@ def test_the_snapshot_is_not_empty() -> None:
     """A truncated golden would make the parametrized test vacuous."""
     golden = json.loads(_GOLDEN.read_text())
     assert set(golden) == {"US", "IN", "GCC"}
-    # The GCC server has one price list per country (`vaquill://ae/pricing`, ...).
-    pricing = {"US": "vaquill://pricing", "IN": "vaquill://pricing", "GCC": "vaquill://ae/pricing"}
     for jurisdiction in ("US", "IN", "GCC"):
         resources = golden[jurisdiction]["resources"]
-        assert "vaquill://guide" in resources and pricing[jurisdiction] in resources
+        assert "vaquill://guide" in resources and "vaquill://pricing" in resources
         assert resources["vaquill://guide"]["upstream"] == []
         assert all(
             m["text"]

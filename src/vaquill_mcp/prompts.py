@@ -348,36 +348,39 @@ Cite the court, decision date and case id."""
 
 def _register_gcc(mcp: FastMCP) -> None:
     @mcp.prompt(
-        name="uae_provision_check",
+        name="gcc_provision_check",
         description=(
-            "Find and quote what UAE federal legislation says on a point, in its official "
-            "Arabic text, with status and related instruments checked."
+            "Find and quote what Gulf (GCC) law says on a point, in its official text where "
+            "the publisher marks one, with status and related instruments checked."
         ),
     )
-    def uae_provision_check(question: str) -> str:
+    def gcc_provision_check(question: str) -> str:
         question = _line("question", question, limit=600)
         return f"""\
-Answer this question against the Vaquill UAE corpus: **{question}**
+Answer this question against the Vaquill GCC corpus: **{question}**
 
 1. If the question names an instrument or an article, resolve it first with
-   `resolve_uae_citations` (Arabic or English forms both work).
-2. Otherwise read `get_uae_coverage` for the docType, status and taxTopic values,
-   then `search_uae_legislation` with the closest filters. Search in Arabic as well
+   `gcc_resolve_citations` (Arabic or English forms both work).
+2. Otherwise read `gcc_get_coverage` for the countries served and the docType,
+   status and taxTopic values, then `gcc_search` with the closest filters, with
+   `country` set when the question is about one country. Search in Arabic as well
    as English: some instruments have Arabic text only.
-3. `get_uae_provision` with `language` set to `both` for each article you rely on.
-   The Arabic text is the official text; the English is the publisher's
-   translation where it publishes one. Quote the Arabic for exact wording, and if
-   you translate it yourself, say the translation is yours.
-4. `get_uae_legislation` for the instrument's status, Official Gazette issue and
-   dates, and `list_uae_related_legislation` for its executive regulation and any
-   amending instrument. `expand` set to `history` on `get_uae_provision` shows the
-   earlier wordings of an amended article.
+3. `gcc_get_provision` with `language` set to `both` for each article you rely on.
+   Each text says whether it is the official text; for UAE federal legislation
+   that is the Arabic, and the English is the publisher's translation. Quote the
+   official text for exact wording, and if you translate it yourself, say the
+   translation is yours.
+4. `gcc_get_instrument` for the instrument's status, gazette issue and dates, and
+   `gcc_list_relations` for its executive regulation and any amending instrument.
+   `expand` set to `history` on `gcc_get_provision` shows the earlier wordings of
+   an amended article.
 
 An instrument published as files only (`hasText` false) has no article text here:
-point to the publisher's file rather than describing its content. This corpus is
-UAE federal legislation: emirate law (Dubai, Abu Dhabi, DIFC, ADGM) and court
-decisions are not in it, so say so rather than answering from memory. Cite the
-instrument, the article number and the publisher's page."""
+point to the publisher's file rather than describing its content. Emirate law
+(Dubai, Abu Dhabi, DIFC, ADGM) and court decisions are not in this corpus, and a
+country `gcc_get_coverage` lists as not_started has no law here yet, so say so
+rather than answering from memory. Cite the instrument, the article number and
+the publisher's page."""
 
 
 _REGISTRARS = {"US": _register_us, "IN": _register_in, "GCC": _register_gcc}

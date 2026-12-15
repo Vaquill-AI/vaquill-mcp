@@ -488,10 +488,11 @@ with a guessed one.
 ### Gulf (GCC) legislation
 
 One server for the six Gulf Cooperation Council countries, on its own origin.
-The United Arab Emirates is first: federal laws, decrees and decisions in Arabic
-and English, with Official Gazette data, the publisher's files and related
-instruments. Each further country joins this server as it is added, so the
-connector does not change.
+The United Arab Emirates is served today: federal laws, decrees and decisions in
+Arabic and English, with Official Gazette data, the publisher's files and related
+instruments. Every tool covers the whole region and takes an optional `country`
+filter (`ae`, `sa`, `qa`, `om`, `bh`, `kw`), so each further country arrives as
+data on this server and the connector does not change.
 
 ```
 https://gcc-mcp.vaquill.ai/mcp            Authorization: Bearer vq_key_..., or sign in over OAuth
@@ -505,23 +506,22 @@ court decisions are not on this server yet.
 
 | Tool | Description |
 |------|-------------|
-| `resolve_uae_citations` | The instruments named by citations such as `Federal Decree-Law No. 8 of 2017`. |
-| `search_uae_legislation` | Keyword search over article text, in Arabic or English, with filters. |
-| `list_uae_legislation` | Browse instruments by type, status, tax topic, year or number, newest first. |
-| `get_uae_legislation` | One instrument's record, Gazette data and files, and its outline on request. |
-| `list_uae_provisions` | The articles of one instrument, with their text on request. |
-| `get_uae_provision` | One article in Arabic and English, with its history on request. |
-| `list_uae_related_legislation` | Instruments linked to one instrument: amending instruments, executive regulations and decisions issued under it. |
-| `get_uae_coverage` | What the UAE corpus holds, and the values every filter accepts. Free. |
+| `gcc_resolve_citations` | The instruments and articles named by citations such as `Article 14 of Federal Decree-Law No. 8 of 2017`. |
+| `gcc_search` | Keyword search over article text, in Arabic or English, filterable by country, type, status, tax topic and year. |
+| `gcc_list_instruments` | Browse instruments by country, type, status, tax topic, year or number, newest first. |
+| `gcc_get_instrument` | One instrument's record, Gazette data and files, and its outline on request. |
+| `gcc_list_provisions` | The articles of one instrument, with their text on request. |
+| `gcc_get_provision` | One article in Arabic and English, each text marked official or not, with its history on request. |
+| `gcc_list_relations` | Instruments linked to one instrument: amending instruments, executive regulations and decisions issued under it. |
+| `gcc_get_coverage` | What each country holds, its status, and the values every filter accepts. Free. |
 | `get_credit_balance` | Your remaining credits. Free. |
 | `search` / `fetch` | The same generic pair described above, over Gulf legislation. |
 
-Resources: `vaquill://guide` and `vaquill://ae/pricing`. Prompt:
-`uae_provision_check(question)`.
+Resources: `vaquill://guide`, `vaquill://gcc/coverage` and `vaquill://pricing`.
+Prompt: `gcc_provision_check(question)`.
 
-The server merges each country's OpenAPI document (`/ae/openapi.json`, and the
-next country's as it is added) into one tool set, and appends each tool's cost
-from that country's live pricing table at startup.
+The server reads one OpenAPI document for the region (`/gcc/openapi.json`) and
+appends each tool's cost from the live GCC pricing table at startup.
 
 #### Running and deploying it
 

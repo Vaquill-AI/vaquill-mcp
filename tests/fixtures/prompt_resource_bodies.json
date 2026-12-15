@@ -1,7 +1,7 @@
 {
   "GCC": {
     "prompts": {
-      "uae_provision_check": {
+      "gcc_provision_check": {
         "full": {
           "arguments": {
             "question": "What is the corporate tax rate on taxable income above the threshold?"
@@ -9,24 +9,24 @@
           "messages": [
             {
               "role": "user",
-              "text": "Answer this question against the Vaquill UAE corpus: **What is the corporate tax rate on taxable income above the threshold?**\n\n1. If the question names an instrument or an article, resolve it first with\n   `resolve_uae_citations` (Arabic or English forms both work).\n2. Otherwise read `get_uae_coverage` for the docType, status and taxTopic values,\n   then `search_uae_legislation` with the closest filters. Search in Arabic as well\n   as English: some instruments have Arabic text only.\n3. `get_uae_provision` with `language` set to `both` for each article you rely on.\n   The Arabic text is the official text; the English is the publisher's\n   translation where it publishes one. Quote the Arabic for exact wording, and if\n   you translate it yourself, say the translation is yours.\n4. `get_uae_legislation` for the instrument's status, Official Gazette issue and\n   dates, and `list_uae_related_legislation` for its executive regulation and any\n   amending instrument. `expand` set to `history` on `get_uae_provision` shows the\n   earlier wordings of an amended article.\n\nAn instrument published as files only (`hasText` false) has no article text here:\npoint to the publisher's file rather than describing its content. This corpus is\nUAE federal legislation: emirate law (Dubai, Abu Dhabi, DIFC, ADGM) and court\ndecisions are not in it, so say so rather than answering from memory. Cite the\ninstrument, the article number and the publisher's page."
+              "text": "Answer this question against the Vaquill GCC corpus: **What is the corporate tax rate on taxable income above the threshold?**\n\n1. If the question names an instrument or an article, resolve it first with\n   `gcc_resolve_citations` (Arabic or English forms both work).\n2. Otherwise read `gcc_get_coverage` for the countries served and the docType,\n   status and taxTopic values, then `gcc_search` with the closest filters, with\n   `country` set when the question is about one country. Search in Arabic as well\n   as English: some instruments have Arabic text only.\n3. `gcc_get_provision` with `language` set to `both` for each article you rely on.\n   Each text says whether it is the official text; for UAE federal legislation\n   that is the Arabic, and the English is the publisher's translation. Quote the\n   official text for exact wording, and if you translate it yourself, say the\n   translation is yours.\n4. `gcc_get_instrument` for the instrument's status, gazette issue and dates, and\n   `gcc_list_relations` for its executive regulation and any amending instrument.\n   `expand` set to `history` on `gcc_get_provision` shows the earlier wordings of\n   an amended article.\n\nAn instrument published as files only (`hasText` false) has no article text here:\npoint to the publisher's file rather than describing its content. Emirate law\n(Dubai, Abu Dhabi, DIFC, ADGM) and court decisions are not in this corpus, and a\ncountry `gcc_get_coverage` lists as not_started has no law here yet, so say so\nrather than answering from memory. Cite the instrument, the article number and\nthe publisher's page."
             }
           ]
         }
       }
     },
     "resources": {
-      "vaquill://ae/pricing": {
+      "vaquill://gcc/coverage": {
         "contents": [
           {
-            "body": "{\"costs\": [{\"endpoint\": \"/ae/legislation/search\", \"operation\": \"AE Legislation Search\", \"credits\": 4}], \"dollarPerCredit\": 0.01}",
+            "body": "{\"instrumentCount\": 3277, \"countries\": [{\"code\": \"ae\", \"name\": \"United Arab Emirates\", \"status\": \"served\"}, {\"code\": \"sa\", \"name\": \"Saudi Arabia\", \"status\": \"not_started\"}]}",
             "mimeType": "application/json"
           }
         ],
         "upstream": [
           {
             "method": "GET",
-            "path": "/api/v1/ae/api-credits/pricing",
+            "path": "/api/v1/gcc/coverage",
             "query": ""
           }
         ]
@@ -34,11 +34,26 @@
       "vaquill://guide": {
         "contents": [
           {
-            "body": "# Using the Vaquill GCC corpus\n\n## What is here\nUnited Arab Emirates federal legislation from the federal legislation publisher:\nfederal laws, decree-laws, Cabinet and ministerial decisions and executive\nregulations, tax law included. More Gulf countries join this server as their\ndata is published; `get_uae_coverage` says what the UAE part holds today.\n\nNot here: emirate law (Dubai, Abu Dhabi, DIFC, ADGM) and court decisions. Say so\nrather than answering from memory.\n\n## Which text is the law\nFor federal legislation the Arabic text is the official text. The English text\nis the publisher's translation, served where the publisher gives one; each text\nsays whether it is binding. Quote the Arabic when the exact wording matters, and\nlabel any translation of your own as yours. Federal Tax Authority and Ministry of\nFinance documents, where served, are served as published, without an\nofficial-text claim.\n\nSome instruments are published as files only (`hasText` false): their record\nlists the publisher's files, and there is no article text to quote.\n\n## Identifiers\n`legislationId` (e.g. `AE_UAELEG_1227`, Federal Decree-Law No. 8 of 2017 on VAT)\nnames an instrument; `provisionId` (e.g. `AE_UAELEG_1227_M14036`) names one\narticle and carries its instrument. Both come from the publisher's own ids. Take\nthem from `resolve_uae_citations`, `search_uae_legislation` or\n`list_uae_provisions`; do not build one from a citation.\n\n## Article numbers\n`number` is the article number as printed, so `14 bis` and `14 مكرراً` are the\nsame article. Two articles of one instrument may print the same number\n(`duplicateNumber` true): use the provision id, not the number, to tell them\napart.\n\n## Status and history\n`status` is what the publisher says (`in_force`, `repealed`, ...). An amended\narticle may carry its earlier wordings (`expand` set to `history`), and\n`list_uae_related_legislation` lists the amending instruments and the\nregulations and decisions issued under an instrument.\n\n## Cost\nEvery tool description ends with its price. `view` set to `full` on\n`list_uae_provisions` is priced per article returned, so keep `limit` small or\nread single articles with `get_uae_provision`. `maxCredits` refuses a call,\nfree, whose worst case costs more.\n",
+            "body": "# Using the Vaquill GCC corpus\n\n## What is here\nLaw of the six Gulf Cooperation Council countries from official government\npublishers, one country code each: `ae`, `sa`, `qa`, `om`, `bh`, `kw`. The United\nArab Emirates is served today: federal laws, decree-laws, Cabinet and\nministerial decisions and executive regulations, tax law included.\n`gcc_get_coverage` lists each country with its status (`served` or\n`not_started`) and what it holds; the other countries are added as their data\nis published.\n\n`country` narrows `gcc_list_instruments` (a comma list, `ae,sa`) and\n`gcc_search` (`filters.country`, a list). Leave it out to cover every country.\nEvery instrument and reference carries its `country`.\n\nNot here: emirate law (Dubai, Abu Dhabi, DIFC, ADGM) and court decisions. Say so\nrather than answering from memory.\n\n## Which text is the law\nFor UAE federal legislation the Arabic text is the official text. The English\ntext is the publisher's translation, served where the publisher gives one; each\ntext says whether it is official and binding. Quote the official text when the\nexact wording matters, and label any translation of your own as yours. Federal\nTax Authority and Ministry of Finance documents, where served, are served as\npublished, without an official-text claim.\n\nSome instruments are published as files only (`hasText` false): their record\nlists the publisher's files, and there is no article text to quote.\n\n## Identifiers\n`instrumentId` (e.g. `AE_UAELEG_1227`, Federal Decree-Law No. 8 of 2017 on VAT)\nnames an instrument and starts with its country; `provisionId` (e.g.\n`AE_UAELEG_1227_M14036`) names one article and carries its instrument. Both come\nfrom the publisher's own ids. Take them from `gcc_resolve_citations`,\n`gcc_search` or `gcc_list_provisions`; do not build one from a citation.\n\n## Article numbers\n`number` is the article number as printed, so `14 bis` and `14 مكرراً` are the\nsame article. Two articles of one instrument may print the same number\n(`duplicateNumber` true): use the provision id, not the number, to tell them\napart.\n\n## Status and history\n`status` is what the publisher says (`in_force`, `repealed`, ...). An amended\narticle may carry its earlier wordings (`expand` set to `history`), and\n`gcc_list_relations` lists the amending instruments and the regulations and\ndecisions issued under an instrument.\n\n## Cost\nEvery tool description ends with its price. `view` set to `full` on\n`gcc_list_provisions` is priced per article returned, so keep `limit` small or\nread single articles with `gcc_get_provision`. `maxCredits` refuses a call,\nfree, whose worst case costs more.\n",
             "mimeType": "text/markdown"
           }
         ],
         "upstream": []
+      },
+      "vaquill://pricing": {
+        "contents": [
+          {
+            "body": "{\"costs\": [{\"endpoint\": \"/gcc/search\", \"operation\": \"GCC Search\", \"credits\": 4}], \"dollarPerCredit\": 0.01}",
+            "mimeType": "application/json"
+          }
+        ],
+        "upstream": [
+          {
+            "method": "GET",
+            "path": "/api/v1/gcc/api-credits/pricing",
+            "query": ""
+          }
+        ]
       }
     }
   },
