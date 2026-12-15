@@ -467,9 +467,13 @@ def register_us_tools(
 
     @tool(
         "search_federal_rulemaking",
-        "Federal rulemaking: agency dockets by agency, RIN, type or date, all activity"
-        " on one CFR part (cfr_title, cfr_part), or federal court rules committee records. "
-        "Open one with get_rulemaking_record.",
+        "Federal rulemaking: agency dockets by agency, RIN, type or date; the Federal "
+        "Register documents on one CFR part (cfr_title, cfr_part, years); federal court "
+        "rules committee records; mode 'lsa' for the List of CFR Sections Affected "
+        "(cfr_title, cfr_part, section, months, change_type); mode 'coverage' for what is "
+        "held per source and how fresh (free). A page that has more says nextCursor; pass "
+        "it back as cursor with the same filters. Open one record with "
+        "get_rulemaking_record.",
     )
     async def search_federal_rulemaking(
         agency_id: Annotated[
@@ -482,13 +486,30 @@ def register_us_tools(
             Literal["Rulemaking", "Nonrulemaking"] | None,
             Field(description="Docket type."),
         ] = None,
+        has_rin: Annotated[
+            bool | None,
+            Field(description="Dockets: true only those with a RIN, false only without."),
+        ] = None,
         modified_since: Annotated[str | None, Field(description="YYYY-MM-DD.")] = None,
         modified_until: Annotated[str | None, Field(description="YYYY-MM-DD.")] = None,
         cfr_title: Annotated[
-            int | None, Field(description="CFR title, with cfr_part.")
+            int | None,
+            Field(
+                ge=1,
+                le=50,
+                description="CFR title: its Federal Register documents, or mode 'lsa'.",
+            ),
         ] = None,
         cfr_part: Annotated[
             str | None, Field(description="CFR part, with cfr_title.")
+        ] = None,
+        years: Annotated[
+            int | None,
+            Field(
+                ge=1,
+                le=12,
+                description="CFR part: calendar years of Federal Register documents.",
+            ),
         ] = None,
         committee: Annotated[
             _RULEMAKING_COMMITTEES | None,
@@ -506,27 +527,130 @@ def register_us_tools(
         year: Annotated[
             int | None, Field(ge=1900, le=2100, description="Committee record year.")
         ] = None,
+        docket_id: Annotated[
+            str | None,
+            Field(description="Committee records filed in this Regulations.gov docket."),
+        ] = None,
+        mode: Annotated[
+            Literal["search", "lsa", "coverage"],
+            Field(
+                description="search (default), lsa (cfr_title and cfr_part needed), "
+                "or coverage."
+            ),
+        ] = "search",
+        section: Annotated[
+            str | None, Field(description="Mode lsa: CFR section, e.g. `314.93`.")
+        ] = None,
+        from_month: Annotated[
+            str | None, Field(description="Mode lsa: first LSA month, YYYY-MM.")
+        ] = None,
+        to_month: Annotated[
+            str | None, Field(description="Mode lsa: last LSA month, YYYY-MM.")
+        ] = None,
+        change_type: Annotated[
+            str | None,
+            Field(description="Mode lsa: amended, added, revised, removed, redesignated."),
+        ] = None,
+        include_agencies: Annotated[
+            bool,
+            Field(description="Mode coverage: add every agency with its filter ids."),
+        ] = False,
         limit: Annotated[int, Field(ge=1, le=100)] = 20,
         cursor: Annotated[
             str | None, Field(description="nextCursor from a previous page.")
         ] = None,
     ) -> Any:
-        committee_filters = any(
-            v is not None for v in (committee, rule_set, rule, doc_type, year)
-        )
+        given = {
+            name
+            for name, value in {
+                "agency_id": agency_id,
+                "rin": rin,
+                "docket_type": docket_type,
+                "has_rin": has_rin,
+                "modified_since": modified_since,
+                "modified_until": modified_until,
+                "cfr_title": cfr_title,
+                "cfr_part": cfr_part,
+                "years": years,
+                "committee": committee,
+                "rule_set": rule_set,
+                "rule": rule,
+                "doc_type": doc_type,
+                "year": year,
+                "docket_id": docket_id,
+                "section": section,
+                "from_month": from_month,
+                "to_month": to_month,
+                "change_type": change_type,
+                "include_agencies": include_agencies or None,
+                "cursor": cursor,
+            }.items()
+            if value is not None
+        }
+
+        def only(path: str, allowed: set[str]) -> None:
+            stray = sorted(given - allowed)
+            if stray:
+                raise ToolError(
+                    f"{', '.join(stray)} do not apply to {path}; the call would ignore "
+                    "them. Remove them or search the path they belong to."
+                )
+
         if (cfr_title is None) != (cfr_part is None):
             raise ToolError("cfr_title and cfr_part go together.")
-        if cfr_title is not None and committee_filters:
+        if mode == "coverage":
+            only("mode coverage", {"include_agencies"})
+            return await _call(
+                client,
+                "GET",
+                "/api/v1/us/rulemaking/coverage",
+                params={"include": "agencies" if include_agencies else None},
+            )
+        if mode == "lsa":
+            if cfr_title is None:
+                raise ToolError("Mode lsa needs cfr_title and cfr_part.")
+            only(
+                "mode lsa",
+                {
+                    "cfr_title",
+                    "cfr_part",
+                    "section",
+                    "from_month",
+                    "to_month",
+                    "change_type",
+                    "cursor",
+                },
+            )
+            return await _call(
+                client,
+                "GET",
+                "/api/v1/us/rulemaking/lsa",
+                params={
+                    "cfrTitle": cfr_title,
+                    "cfrPart": cfr_part,
+                    "section": section,
+                    "fromMonth": from_month,
+                    "toMonth": to_month,
+                    "changeType": change_type,
+                    "limit": limit,
+                    "cursor": cursor,
+                },
+            )
+        committee_filters = {"committee", "rule_set", "rule", "doc_type", "year", "docket_id"}
+        if cfr_title is not None and given & committee_filters:
             raise ToolError(
                 "Search a CFR part or committee records, not both in one call."
             )
         if cfr_title is not None:
+            only("a CFR part", {"cfr_title", "cfr_part", "years", "cursor"})
             return await _call(
                 client,
                 "GET",
                 f"/api/v1/us/statutes/part/{cfr_title}/{cfr_part}/rulemaking",
+                params={"years": years, "limit": limit, "cursor": cursor},
             )
-        if committee_filters:
+        if given & committee_filters:
+            only("committee records", committee_filters | {"cursor"})
             return await _call(
                 client,
                 "GET",
@@ -537,10 +661,23 @@ def register_us_tools(
                     "rule": rule,
                     "docType": doc_type,
                     "year": year,
+                    "docketId": docket_id,
                     "limit": limit,
                     "cursor": cursor,
                 },
             )
+        only(
+            "dockets",
+            {
+                "agency_id",
+                "rin",
+                "docket_type",
+                "has_rin",
+                "modified_since",
+                "modified_until",
+                "cursor",
+            },
+        )
         return await _call(
             client,
             "GET",
@@ -549,6 +686,7 @@ def register_us_tools(
                 "agencyId": agency_id,
                 "rin": rin,
                 "docketType": docket_type,
+                "hasRin": has_rin,
                 "modifiedSince": modified_since,
                 "modifiedUntil": modified_until,
                 "limit": limit,
@@ -573,8 +711,86 @@ def register_us_tools(
         include_agenda: Annotated[
             bool, Field(description="RINs: agenda history.")
         ] = False,
+        document_type: Annotated[
+            Literal[
+                "Notice", "Rule", "Proposed Rule", "Supporting & Related Material", "Other"
+            ]
+            | None,
+            Field(description="With include_documents: Regulations.gov document type."),
+        ] = None,
+        open_for_comment: Annotated[
+            bool | None,
+            Field(description="With include_documents: true only open comment periods."),
+        ] = None,
+        posted_from: Annotated[
+            str | None,
+            Field(description="With include_documents: posted at or after, ISO-8601."),
+        ] = None,
+        posted_to: Annotated[
+            str | None,
+            Field(description="With include_documents: posted before, ISO-8601."),
+        ] = None,
+        agenda_from: Annotated[
+            str | None,
+            Field(description="With include_agenda: oldest edition, YYYYMM."),
+        ] = None,
+        agenda_to: Annotated[
+            str | None,
+            Field(description="With include_agenda: newest edition, YYYYMM."),
+        ] = None,
+        limit: Annotated[
+            int | None,
+            Field(
+                ge=1,
+                le=100,
+                description="Page size of the documents or agenda list.",
+            ),
+        ] = None,
+        cursor: Annotated[
+            str | None,
+            Field(description="nextCursor of the documents or agenda list."),
+        ] = None,
+        page_from: Annotated[
+            int | None,
+            Field(
+                ge=1,
+                le=100000,
+                description="Committee record: first text page; follow nextPage.",
+            ),
+        ] = None,
+        page_limit: Annotated[
+            int | None,
+            Field(ge=1, le=200, description="Committee record: pages per call."),
+        ] = None,
     ) -> Any:
+        doc_filters = {
+            "document_type": document_type,
+            "open_for_comment": open_for_comment,
+            "posted_from": posted_from,
+            "posted_to": posted_to,
+        }
+        agenda_filters = {"agenda_from": agenda_from, "agenda_to": agenda_to}
+        paging = {"limit": limit, "cursor": cursor}
+        page_args = {"page_from": page_from, "page_limit": page_limit}
+
+        def refuse_unused(args: dict[str, Any], why: str) -> None:
+            stray = sorted(k for k, v in args.items() if v is not None)
+            if stray:
+                raise ToolError(f"{', '.join(stray)} {why}; the call would ignore them.")
+
         kind = rulemaking_id_kind(record_id)
+        if kind != "committee_record":
+            refuse_unused(page_args, "only apply to a committee record ('rcr_...')")
+        if kind != "rin":
+            refuse_unused(agenda_filters, "only apply to a RIN with include_agenda")
+        if kind not in ("rin", "docket"):
+            refuse_unused(paging, "only apply to include_documents or include_agenda")
+        if kind != "docket":
+            refuse_unused(doc_filters, "only apply to a docket with include_documents")
+        if kind == "docket" and not include_documents:
+            refuse_unused({**doc_filters, **paging}, "need include_documents")
+        if kind == "rin" and not include_agenda:
+            refuse_unused({**agenda_filters, **paging}, "need include_agenda")
         if kind == "bad_rin":
             raise ToolError(
                 f"{record_id!r} is not a RIN. A RIN is four digits, a dash, two letters and "
@@ -589,7 +805,15 @@ def register_us_tools(
                 out = {
                     "rin": out,
                     "agenda": await _call(
-                        client, "GET", f"/api/v1/us/rulemaking/rins/{record_id}/agenda"
+                        client,
+                        "GET",
+                        f"/api/v1/us/rulemaking/rins/{record_id}/agenda",
+                        params={
+                            "from": agenda_from,
+                            "to": agenda_to,
+                            "limit": limit,
+                            "cursor": cursor,
+                        },
                     ),
                 }
             return out
@@ -599,7 +823,10 @@ def register_us_tools(
             )
         if kind == "committee_record":
             return await _call(
-                client, "GET", f"/api/v1/us/rulemaking/committee-records/{record_id}"
+                client,
+                "GET",
+                f"/api/v1/us/rulemaking/committee-records/{record_id}",
+                params={"pageFrom": page_from, "pageLimit": page_limit},
             )
         if kind == "register_item":
             return await _call(client, "GET", f"/api/v1/us/registers/items/{record_id}")
@@ -611,6 +838,14 @@ def register_us_tools(
                     client,
                     "GET",
                     f"/api/v1/us/rulemaking/dockets/{record_id}/documents",
+                    params={
+                        "documentType": document_type,
+                        "openForComment": open_for_comment,
+                        "postedFrom": posted_from,
+                        "postedTo": posted_to,
+                        "limit": limit,
+                        "cursor": cursor,
+                    },
                 ),
             }
         return out

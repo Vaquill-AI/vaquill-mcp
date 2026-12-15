@@ -824,8 +824,25 @@
         "annotationTitle": "Rulemaking Record",
         "description": "Open one rulemaking record; the id picks it: docket id, RIN ('2060-AV16'), CFR section actId, committee record ('rcr_...') or state register item ('SREGISTER_...'). A RIN with no Unified Agenda entry answers not found, a normal result.",
         "schema": {
+          "properties.agenda_from.description": "With include_agenda: oldest edition, YYYYMM.",
+          "properties.agenda_to.description": "With include_agenda: newest edition, YYYYMM.",
+          "properties.cursor.description": "nextCursor from the previous page.",
+          "properties.document_type.description": "With include_documents: Regulations.gov document type.",
+          "properties.document_type.enum": [
+            "Notice",
+            "Rule",
+            "Proposed Rule",
+            "Supporting & Related Material",
+            "Other"
+          ],
           "properties.include_agenda.description": "RINs: agenda history.",
           "properties.include_documents.description": "Dockets: list documents.",
+          "properties.limit.description": "Results per page.",
+          "properties.open_for_comment.description": "With include_documents: true only open comment periods.",
+          "properties.page_from.description": "Committee record: first text page; follow nextPage.",
+          "properties.page_limit.description": "Committee record: pages per call.",
+          "properties.posted_from.description": "With include_documents: posted at or after, ISO-8601.",
+          "properties.posted_to.description": "With include_documents: posted before, ISO-8601.",
           "properties.record_id.description": "Id from a search result; a RIN is `NNNN-XXNN`."
         },
         "title": "Rulemaking Record"
@@ -1126,11 +1143,12 @@
       },
       "search_federal_rulemaking": {
         "annotationTitle": "Search Federal Rulemaking",
-        "description": "Federal rulemaking: agency dockets by agency, RIN, type or date, all activity on one CFR part (cfr_title, cfr_part), or federal court rules committee records. Open one with get_rulemaking_record.",
+        "description": "Federal rulemaking: agency dockets by agency, RIN, type or date; the Federal Register documents on one CFR part (cfr_title, cfr_part, years); federal court rules committee records; mode 'lsa' for the List of CFR Sections Affected (cfr_title, cfr_part, section, months, change_type); mode 'coverage' for what is held per source and how fresh (free). A page that has more says nextCursor; pass it back as cursor with the same filters. Open one record with get_rulemaking_record.",
         "schema": {
           "properties.agency_id.description": "Agency acronym, e.g. 'EPA'.",
           "properties.cfr_part.description": "CFR part, with cfr_title.",
-          "properties.cfr_title.description": "CFR title, with cfr_part.",
+          "properties.cfr_title.description": "CFR title: its Federal Register documents, or mode 'lsa'.",
+          "properties.change_type.description": "Mode lsa: amended, added, revised, removed, redesignated.",
           "properties.committee.description": "Judicial Conference committee.",
           "properties.committee.enum": [
             "Standing",
@@ -1159,13 +1177,24 @@
             "transcripts_testimony",
             "rules_comments_archive"
           ],
+          "properties.docket_id.description": "Committee records filed in this Regulations.gov docket.",
           "properties.docket_type.description": "Docket type.",
           "properties.docket_type.enum": [
             "Rulemaking",
             "Nonrulemaking"
           ],
+          "properties.from_month.description": "Mode lsa: first LSA month, YYYY-MM.",
+          "properties.has_rin.description": "Dockets: true only those with a RIN, false only without.",
+          "properties.include_agencies.description": "Mode coverage: add every agency with its filter ids.",
           "properties.limit.default": 20,
           "properties.limit.description": "Results per page.",
+          "properties.mode.default": "search",
+          "properties.mode.description": "search (default), lsa (cfr_title and cfr_part needed), or coverage.",
+          "properties.mode.enum": [
+            "search",
+            "lsa",
+            "coverage"
+          ],
           "properties.modified_since.description": "YYYY-MM-DD.",
           "properties.modified_until.description": "YYYY-MM-DD.",
           "properties.rin.description": "RIN `NNNN-XXNN`, e.g. `2060-AV16`.",
@@ -1178,7 +1207,10 @@
             "FRCRP",
             "FRE"
           ],
-          "properties.year.description": "Committee record year."
+          "properties.section.description": "Mode lsa: CFR section, e.g. `314.93`.",
+          "properties.to_month.description": "Mode lsa: last LSA month, YYYY-MM.",
+          "properties.year.description": "Committee record year.",
+          "properties.years.description": "CFR part: calendar years of Federal Register documents."
         },
         "title": "Search Federal Rulemaking"
       },

@@ -263,3 +263,198 @@ def test_every_listed_us_tool_has_a_price() -> None:
     tools = set(json.loads((_FIXTURES / "model_facing_text.json").read_text())["US"]["tools"])
     assert tools - set(prices) == set()
     assert prices["fetch"] == "2 credits (3 credits with a citation)"
+
+
+async def _rulemaking_call(monkeypatch, respx_mock, path, tool, args):
+    server = _mount(monkeypatch, respx_mock)
+    route = respx_mock.get(f"{_BASE}{path}").mock(
+        return_value=httpx.Response(200, json={"items": []})
+    )
+    await server.call_tool(tool, args)
+    return route.calls.last.request.url.params
+
+
+async def test_cfr_part_rulemaking_sends_years_limit_and_cursor(
+    monkeypatch, respx_mock
+) -> None:
+    params = await _rulemaking_call(
+        monkeypatch,
+        respx_mock,
+        "/api/v1/us/statutes/part/40/60/rulemaking",
+        "search_federal_rulemaking",
+        {"cfr_title": 40, "cfr_part": "60", "years": 5, "limit": 10, "cursor": "abc"},
+    )
+    assert (params["years"], params["limit"], params["cursor"]) == ("5", "10", "abc")
+
+
+@pytest.mark.parametrize(
+    "args",
+    [
+        {"cfr_title": 40, "cfr_part": "60", "agency_id": "EPA"},
+        {"cfr_title": 40, "cfr_part": "60", "rin": "2060-AV16"},
+        {"cfr_title": 40, "cfr_part": "60", "docket_type": "Rulemaking"},
+        {"committee": "Standing", "agency_id": "EPA"},
+        {"agency_id": "EPA", "years": 3},
+        {"agency_id": "EPA", "section": "1.1"},
+    ],
+)
+async def test_a_filter_the_path_ignores_is_refused(monkeypatch, respx_mock, args):
+    from fastmcp.exceptions import ToolError
+
+    server = _mount(monkeypatch, respx_mock)
+    with pytest.raises(ToolError, match="do not apply"):
+        await server.call_tool("search_federal_rulemaking", args)
+
+
+async def test_docket_list_sends_has_rin(monkeypatch, respx_mock) -> None:
+    params = await _rulemaking_call(
+        monkeypatch,
+        respx_mock,
+        "/api/v1/us/rulemaking/dockets/list",
+        "search_federal_rulemaking",
+        {"has_rin": False, "agency_id": "EPA"},
+    )
+    assert params["hasRin"] == "false" and params["agencyId"] == "EPA"
+
+
+async def test_committee_list_sends_docket_id(monkeypatch, respx_mock) -> None:
+    params = await _rulemaking_call(
+        monkeypatch,
+        respx_mock,
+        "/api/v1/us/rulemaking/committee-records/list",
+        "search_federal_rulemaking",
+        {"docket_id": "USC-RULES-CV-2024-0001"},
+    )
+    assert params["docketId"] == "USC-RULES-CV-2024-0001"
+
+
+async def test_lsa_mode_reaches_the_lsa_route(monkeypatch, respx_mock) -> None:
+    params = await _rulemaking_call(
+        monkeypatch,
+        respx_mock,
+        "/api/v1/us/rulemaking/lsa",
+        "search_federal_rulemaking",
+        {
+            "mode": "lsa",
+            "cfr_title": 21,
+            "cfr_part": "314",
+            "section": "314.93",
+            "from_month": "2020-01",
+            "to_month": "2026-09",
+            "change_type": "amended",
+            "cursor": "c1",
+        },
+    )
+    assert params["cfrTitle"] == "21" and params["cfrPart"] == "314"
+    assert params["section"] == "314.93" and params["changeType"] == "amended"
+    assert params["fromMonth"] == "2020-01" and params["toMonth"] == "2026-09"
+    assert params["cursor"] == "c1"
+
+
+async def test_lsa_mode_needs_a_part(monkeypatch, respx_mock) -> None:
+    from fastmcp.exceptions import ToolError
+
+    server = _mount(monkeypatch, respx_mock)
+    with pytest.raises(ToolError, match="cfr_title"):
+        await server.call_tool("search_federal_rulemaking", {"mode": "lsa"})
+
+
+async def test_coverage_mode_reaches_coverage(monkeypatch, respx_mock) -> None:
+    params = await _rulemaking_call(
+        monkeypatch,
+        respx_mock,
+        "/api/v1/us/rulemaking/coverage",
+        "search_federal_rulemaking",
+        {"mode": "coverage", "include_agencies": True},
+    )
+    assert params["include"] == "agencies"
+
+
+async def test_committee_record_pages_are_followable(monkeypatch, respx_mock) -> None:
+    params = await _rulemaking_call(
+        monkeypatch,
+        respx_mock,
+        "/api/v1/us/rulemaking/committee-records/rcr_abc",
+        "get_rulemaking_record",
+        {"record_id": "rcr_abc", "page_from": 51, "page_limit": 100},
+    )
+    assert params["pageFrom"] == "51" and params["pageLimit"] == "100"
+
+
+async def test_docket_documents_take_filters_and_paging(monkeypatch, respx_mock) -> None:
+    server = _mount(monkeypatch, respx_mock)
+    respx_mock.get(f"{_BASE}/api/v1/us/rulemaking/dockets/EPA-HQ-OAR-2020-0001").mock(
+        return_value=httpx.Response(200, json={"docketId": "x"})
+    )
+    docs = respx_mock.get(
+        f"{_BASE}/api/v1/us/rulemaking/dockets/EPA-HQ-OAR-2020-0001/documents"
+    ).mock(return_value=httpx.Response(200, json={"items": []}))
+    await server.call_tool(
+        "get_rulemaking_record",
+        {
+            "record_id": "EPA-HQ-OAR-2020-0001",
+            "include_documents": True,
+            "document_type": "Proposed Rule",
+            "open_for_comment": True,
+            "posted_from": "2020-01-01T00:00:00Z",
+            "posted_to": "2021-01-01T00:00:00Z",
+            "limit": 25,
+            "cursor": "n1",
+        },
+    )
+    p = docs.calls.last.request.url.params
+    assert p["documentType"] == "Proposed Rule" and p["openForComment"] == "true"
+    assert p["postedFrom"] == "2020-01-01T00:00:00Z" and p["postedTo"].startswith("2021")
+    assert p["limit"] == "25" and p["cursor"] == "n1"
+
+
+async def test_rin_agenda_takes_range_and_paging(monkeypatch, respx_mock) -> None:
+    server = _mount(monkeypatch, respx_mock)
+    respx_mock.get(f"{_BASE}/api/v1/us/rulemaking/rins/2060-AV16").mock(
+        return_value=httpx.Response(200, json={"rin": "2060-AV16"})
+    )
+    agenda = respx_mock.get(f"{_BASE}/api/v1/us/rulemaking/rins/2060-AV16/agenda").mock(
+        return_value=httpx.Response(200, json={"editions": []})
+    )
+    await server.call_tool(
+        "get_rulemaking_record",
+        {
+            "record_id": "2060-AV16",
+            "include_agenda": True,
+            "agenda_from": "202010",
+            "agenda_to": "202510",
+            "limit": 10,
+            "cursor": "n2",
+        },
+    )
+    p = agenda.calls.last.request.url.params
+    assert (p["from"], p["to"], p["limit"], p["cursor"]) == ("202010", "202510", "10", "n2")
+
+
+@pytest.mark.parametrize(
+    "args",
+    [
+        {"record_id": "EPA-HQ-OAR-2020-0001", "document_type": "Rule"},
+        {"record_id": "EPA-HQ-OAR-2020-0001", "page_from": 2},
+        {"record_id": "2060-AV16", "agenda_from": "202010"},
+        {"record_id": "rcr_abc", "limit": 5},
+        {"record_id": "EPA-HQ-OAR-2020-0001", "include_documents": True, "agenda_to": "2025"},
+    ],
+)
+async def test_a_record_argument_that_would_be_ignored_is_refused(
+    monkeypatch, respx_mock, args
+) -> None:
+    from fastmcp.exceptions import ToolError
+
+    server = _mount(monkeypatch, respx_mock)
+    with pytest.raises(ToolError, match="ignore"):
+        await server.call_tool("get_rulemaking_record", args)
+
+
+async def test_the_cfr_part_description_names_federal_register_documents(
+    monkeypatch, respx_mock
+) -> None:
+    server = _mount(monkeypatch, respx_mock)
+    tool = await server.get_tool("search_federal_rulemaking")
+    assert "Federal Register documents" in tool.description
+    assert "all activity" not in tool.description
