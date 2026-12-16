@@ -540,11 +540,19 @@ def _format_cost(entries: list[dict]) -> str:
     Several endpoints are deliberately free (coverage discovery, the credit
     balance), and an agent choosing between tools benefits more from knowing
     one is free than from parsing a zero.
+
+    A row whose `maximumCredits` is above `credits` has a varying price (India case
+    search: 1 credit to browse, 2 with `q`), so it renders as a range, 'Cost: 1 to 2
+    credits.' Rendering `credits` alone told agents a search cost 1 credit while it
+    was billed 2 (found 2026-12-16).
     """
     tiers: list[tuple[str, str]] = []
     seen: set[tuple[str, str]] = set()
     for entry in entries:
         credits = _fmt_credits(entry["credits"])
+        maximum = entry.get("maximumCredits")
+        if maximum is not None and float(maximum) > float(entry["credits"]):
+            credits = f"{credits} to {_fmt_credits(maximum)}"
         label = _short_label(entry.get("operation", ""))
         key = (credits, label)
         if key in seen:
@@ -618,6 +626,15 @@ def hand_written_costs(cost_entries: list[dict]) -> dict[str, str]:
         line = _format_cost(matches) if matches else ""
         if line:
             out[name] = line
+    # resolve_citations also reaches the register resolver, which has its own price.
+    register = by_endpoint.get(
+        _pricing_endpoint_for_route("/api/v1/us/registers/resolve")
+    )
+    if register and "resolve_citations" in out:
+        price = _fmt_credits(register[0]["credits"])
+        out["resolve_citations"] += (
+            f" State register citation: {price} {_credit_noun(price)} when found."
+        )
     return out
 
 

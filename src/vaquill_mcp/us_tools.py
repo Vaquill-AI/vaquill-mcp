@@ -69,10 +69,17 @@ async def _call(
     *,
     params: dict[str, Any] | None = None,
     json: dict[str, Any] | None = None,
+    unavailable: str | None = None,
 ) -> Any:
-    """One API call; None-valued params are dropped and an error becomes a ToolError."""
+    """One API call; None-valued params are dropped and an error becomes a ToolError.
+
+    `unavailable` is for a route the API may not serve yet, where a 404 or 405 means the
+    route is missing (the route itself answers an unknown record with a 200).
+    """
     clean = {k: v for k, v in (params or {}).items() if v is not None}
     response = await client.request(method, path, params=clean or None, json=json)
+    if unavailable and response.status_code in (404, 405):
+        raise ToolError(f"{response.status_code}: {unavailable}")
     if response.status_code >= 400:
         try:
             body = response.json()
@@ -118,8 +125,38 @@ _STATUTE_MARKERS = re.compile(
 _CASE_SHAPE = re.compile(r"^\s*\d{1,4}\s+[A-Za-z][A-Za-z0-9.' ]{0,30}?\s+\d{1,6}\b")
 
 
-def citation_kind(cite: str) -> Literal["statute", "case"]:
+# State register citations, in the forms GET /us/registers/resolve reads ("49 TexReg 1234",
+# "LR 50:123", "WSR 24-01-005", "N.Y. St. Reg. Jan. 3, 2024 at 5"). The Federal Register is
+# deliberately absent. Checked first: "54 Pa.B. 123" otherwise looks like a case, and
+# "51:5 Md. R. 123" like a statute.
+_REGISTER_NAMES = (
+    r"Tex\.? ?Reg|Texas Register|Pa\. ?B\.|Pa\.? ?Bull|PaB|N\. ?J\. ?R\.|NJR|N\. ?J\. ?Reg|"
+    r"Ill\.? ?Reg|Illinois Register|Va\. ?R\.|Va\.? ?Reg|VAR|Md\.? ?R\.|Md\.? ?Reg|Ky\. ?R\.|"
+    r"Ky\.? ?(?:Admin\.? )?Reg|Mo\.? ?Reg|Ok(?:la)?\.? ?Reg|Kan\.? ?Reg|SR|S\.R\.|Minn\.? ?Reg|"
+    r"A\. ?A\. ?R\.|AAR|Ariz\.? ?Admin\.? ?Reg|DCR|D\. ?C\. ?R\.|D\. ?C\.? ?Reg|La\.? ?Reg|"
+    r"SDR|S\. ?D\.? ?Reg|Com\.? ?Reg|N\. ?Mar\. ?I\. ?Reg"
+)
+_REGISTER_CITE = re.compile(
+    r"^\s*(?:"
+    # volume (or volume:issue), register name, page
+    rf"[1-9]\d{{0,2}}(?::\d{{1,2}})? ?(?:{_REGISTER_NAMES})(?:\.|etin\.?|ister)?(?: ?Regs\.?)?,? \d"
+    # Louisiana
+    r"|LR [1-9]\d{0,2}: ?\d"
+    # a whole Virginia or Maryland issue
+    r"|(?:Va|Md)\.? ?R(?:eg)?\.? \d{1,3}:\d"
+    # Washington filing number
+    r"|(?:WSR|(?:Wash|Wn|WA St)\.? (?:St(?:ate|\.)? )?Reg(?:\.|ister)?),? \d{2}-\d{2}-\d{3}"
+    # New York
+    r"|(?:\d{4}-\d{2}-\d{2} |\d{1,3} )?(?:N\. ?Y\.|NY) ?(?:St(?:ate|\.)? )?Reg(?:\.|ister|\b)"
+    r")",
+    re.IGNORECASE,
+)
+
+
+def citation_kind(cite: str) -> Literal["statute", "case", "register"]:
     """Which resolver a citation goes to."""
+    if _REGISTER_CITE.match(cite):
+        return "register"
     if _STATUTE_MARKERS.search(cite):
         return "statute"
     return "case" if _CASE_SHAPE.match(cite) else "statute"
@@ -166,6 +203,45 @@ def rulemaking_id_kind(record_id: str) -> str:
         return "register_item"
     return "docket"
 
+
+_MAX_REGISTER_ITEMS = 20  # the API's batch bound
+# The API returns up to 1,000,000 body characters per batch, far past an agent's context.
+_REGISTER_BATCH_BODY_CHARS = 120_000
+
+
+def cap_register_bodies(payload: Any) -> Any:
+    """Share the body budget across a batch: short notices stay whole, long ones split the rest."""
+    items = payload.get("items") if isinstance(payload, dict) else None
+    if not isinstance(items, list):
+        return payload
+    with_body = sorted(
+        (i for i in items if isinstance(i, dict) and isinstance(i.get("body"), str)),
+        key=lambda i: len(i["body"]),
+    )
+    left = _REGISTER_BATCH_BODY_CHARS
+    for n, item in enumerate(with_body):
+        share = left // (len(with_body) - n)
+        body = item["body"]
+        if len(body) > share:
+            item["body"] = body[:share]
+            item["bodyTruncated"] = True
+            item["bodyNote"] = (
+                f"First {share} of {len(body)} characters. For the full text call "
+                f"get_rulemaking_record with record_id '{item.get('actId')}' alone."
+            )
+        left -= len(item["body"])
+    return payload
+
+
+_REGISTER_RESOLVE_UNAVAILABLE = (
+    "State register citation lookup is not available on this API yet. Nothing was looked "
+    "up. Use search_state_registers with registerCite (the printed cite), or with state, "
+    "volume and page."
+)
+_REGISTER_BATCH_UNAVAILABLE = (
+    "Reading several register notices in one call is not available on this API yet. "
+    "Call get_rulemaking_record once per SREGISTER_ id."
+)
 
 #: The route whose pricing row stands for each hand-written tool (its one-record read, or the
 #: route it calls first). `server.hand_written_costs` turns these into the same "Cost: ..."
@@ -253,9 +329,11 @@ def register_us_tools(
 
     @tool(
         "resolve_citations",
-        "Resolve statute, regulation and case citations, one per entry ('42 U.S.C. 1983', "
-        "'Cal. Civ. Code 1714', '410 U.S. 113'), up to 50 of at most 200 characters; each "
-        "answer says whether it resolved. For running text use extract_citations.",
+        "Resolve statute, regulation, case and state register citations, one per entry "
+        "('42 U.S.C. 1983', 'Cal. Civ. Code 1714', '410 U.S. 113', '49 TexReg 1234'), up to "
+        "50 of at most 200 characters; each answer says whether it resolved. A register "
+        "citation returns the matching notices, billed only when one is found. "
+        "For running text use extract_citations.",
     )
     async def resolve_citations(
         citations: Annotated[
@@ -275,6 +353,7 @@ def register_us_tools(
     ) -> Any:
         statutes = [c for c in citations if citation_kind(c) == "statute"]
         cases = [c for c in citations if citation_kind(c) == "case"]
+        registers = [c for c in citations if citation_kind(c) == "register"]
         out: dict[str, Any] = {}
         if statutes:
             out["statutes"] = await _call(
@@ -287,6 +366,24 @@ def register_us_tools(
             out["cases"] = await _call(
                 client, "POST", "/api/v1/us/cases/resolve", json={"citations": cases}
             )
+        if registers:
+            # The API takes one register citation per call.
+            try:
+                out["registers"] = [
+                    await _call(
+                        client,
+                        "GET",
+                        "/api/v1/us/registers/resolve",
+                        params={"citation": c},
+                        unavailable=_REGISTER_RESOLVE_UNAVAILABLE,
+                    )
+                    for c in registers
+                ]
+            except ToolError as exc:
+                if not out:
+                    raise
+                # The other answers are already billed, so they are still returned.
+                out["registers"] = {"citations": registers, "error": str(exc)}
         return out
 
     @tool(
@@ -698,12 +795,17 @@ def register_us_tools(
         "get_rulemaking_record",
         "Open one rulemaking record; the id picks it: docket id, RIN ('2060-AV16'), "
         "CFR section actId, committee record ('rcr_...') or state register item "
-        "('SREGISTER_...'). A RIN with no Unified Agenda entry answers not found, a normal "
-        "result.",
+        "('SREGISTER_...'). A list of up to 20 SREGISTER_ ids reads those notices in one "
+        "call, billed per notice returned; ids in notReturned did not fit, ask again. Long "
+        "texts in a list are cut and marked bodyTruncated. A RIN "
+        "with no Unified Agenda entry answers not found, a normal result. A notice's "
+        "relatedNotices give volume, issue, issueDatePrecision and filingDate; "
+        "details.attachmentsReadByOcr counts scanned attachments read by OCR.",
     )
     async def get_rulemaking_record(
         record_id: Annotated[
-            str, Field(description="Id from a search result; a RIN is `NNNN-XXNN`.")
+            str | list[str],
+            Field(description="Id from a search result, or up to 20 SREGISTER_ ids."),
         ],
         include_documents: Annotated[
             bool, Field(description="Dockets: list documents.")
@@ -778,6 +880,26 @@ def register_us_tools(
             if stray:
                 raise ToolError(f"{', '.join(stray)} {why}; the call would ignore them.")
 
+        ids = [record_id] if isinstance(record_id, str) else record_id
+        if not ids:
+            raise ToolError("Give at least one record_id.")
+        if len(ids) > 1:
+            if len(ids) > _MAX_REGISTER_ITEMS or any(
+                rulemaking_id_kind(i) != "register_item" for i in ids
+            ):
+                raise ToolError(
+                    f"A list takes up to {_MAX_REGISTER_ITEMS} state register item ids "
+                    "(SREGISTER_...). Open any other record one id at a time."
+                )
+            batch = await _call(
+                client,
+                "POST",
+                "/api/v1/us/registers/items/batch",
+                json={"actIds": ids},
+                unavailable=_REGISTER_BATCH_UNAVAILABLE,
+            )
+            return cap_register_bodies(batch)
+        record_id = ids[0]
         kind = rulemaking_id_kind(record_id)
         if kind != "committee_record":
             refuse_unused(page_args, "only apply to a committee record ('rcr_...')")
@@ -791,6 +913,10 @@ def register_us_tools(
             refuse_unused({**doc_filters, **paging}, "need include_documents")
         if kind == "rin" and not include_agenda:
             refuse_unused({**agenda_filters, **paging}, "need include_agenda")
+        if citation_kind(record_id) == "register":
+            raise ToolError(
+                f"{record_id!r} is a citation, not an id. Call resolve_citations with it."
+            )
         if kind == "bad_rin":
             raise ToolError(
                 f"{record_id!r} is not a RIN. A RIN is four digits, a dash, two letters and "

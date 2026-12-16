@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "vaquill-mcp"
 dynamic = ["version"]
-description = "MCP server for the Vaquill legal research API - search US federal and 50-state statutes, regulations, constitutions, court rules and case law via AI"
+description = "MCP server for Vaquill, a legal data lab for AI: US federal and 50-state statutes, regulations, constitutions, court rules and case law"
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.10"

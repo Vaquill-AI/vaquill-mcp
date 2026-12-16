@@ -265,6 +265,171 @@ def test_every_listed_us_tool_has_a_price() -> None:
     assert prices["fetch"] == "2 credits (3 credits with a citation)"
 
 
+@pytest.mark.parametrize(
+    "cite",
+    [
+        "49 TexReg 1234",
+        "47 Ill. Reg. 1234",
+        "54 Pa.B. 123",
+        "58 N.J.R. 123(a)",
+        "40:5 Va.R. 123",
+        "51:5 Md. R. 123",
+        "Va. Reg. 40:5",
+        "N.Y. St. Reg. Jan. 3, 2024 at 5",
+        "Wash. St. Reg. 24-01-005",
+        "WSR 24-01-005",
+        "28 A.A.R. 123",
+        "71 DCR 123",
+        "43 Kan. Reg. 123",
+        "50 Ky.R. 123",
+        "LR 50:123",
+        "48 SR 123",
+        "49 MoReg 123",
+        "41 Ok Reg 123",
+        "50 SDR 12",
+        "46 Com. Reg. 123",
+    ],
+)
+def test_every_documented_register_citation_goes_to_the_register_resolver(cite) -> None:
+    assert citation_kind(cite) == "register"
+
+
+@pytest.mark.parametrize(
+    "cite", ["88 Fed. Reg. 1234", "123 N.Y. 45", "58 N.J. 123", "100 Va. 5", "50 So. 2d 12"]
+)
+def test_other_citations_are_not_read_as_state_registers(cite) -> None:
+    assert citation_kind(cite) != "register"
+
+
+async def test_a_register_citation_is_resolved(monkeypatch, respx_mock) -> None:
+    server = _mount(monkeypatch, respx_mock)
+    route = respx_mock.get(f"{_BASE}/api/v1/us/registers/resolve").mock(
+        return_value=httpx.Response(200, json={"count": 1})
+    )
+    result = await server.call_tool("resolve_citations", {"citations": ["49 TexReg 1234"]})
+    assert route.calls.last.request.url.params["citation"] == "49 TexReg 1234"
+    assert result.structured_content["registers"] == [{"count": 1}]
+
+
+async def test_a_missing_register_resolver_says_what_to_do(monkeypatch, respx_mock) -> None:
+    from fastmcp.exceptions import ToolError
+
+    server = _mount(monkeypatch, respx_mock)
+    respx_mock.get(f"{_BASE}/api/v1/us/registers/resolve").mock(
+        return_value=httpx.Response(404, json={"detail": "Not Found"})
+    )
+    with pytest.raises(ToolError, match="not available on this API yet.*registerCite"):
+        await server.call_tool("resolve_citations", {"citations": ["49 TexReg 1234"]})
+
+
+async def test_a_missing_register_resolver_keeps_the_other_answers(
+    monkeypatch, respx_mock
+) -> None:
+    server = _mount(monkeypatch, respx_mock)
+    respx_mock.post(f"{_BASE}/api/v1/us/statutes/resolve").mock(
+        return_value=httpx.Response(200, json={"results": []})
+    )
+    respx_mock.get(f"{_BASE}/api/v1/us/registers/resolve").mock(
+        return_value=httpx.Response(404, json={"detail": "Not Found"})
+    )
+    result = await server.call_tool(
+        "resolve_citations", {"citations": ["42 U.S.C. 1983", "49 TexReg 1234"]}
+    )
+    assert result.structured_content["statutes"] == {"results": []}
+    assert "not available" in result.structured_content["registers"]["error"]
+
+
+async def test_a_list_of_register_ids_is_one_batch_read(monkeypatch, respx_mock) -> None:
+    server = _mount(monkeypatch, respx_mock)
+    ids = ["SREGISTER_TX_A", "SREGISTER_TX_B"]
+    route = respx_mock.post(f"{_BASE}/api/v1/us/registers/items/batch").mock(
+        return_value=httpx.Response(200, json={"count": 2})
+    )
+    await server.call_tool("get_rulemaking_record", {"record_id": ids})
+    assert json.loads(route.calls.last.request.content) == {"actIds": ids}
+
+
+@pytest.mark.parametrize("status", [404, 405])
+async def test_a_missing_batch_route_says_to_read_one_at_a_time(
+    monkeypatch, respx_mock, status
+) -> None:
+    from fastmcp.exceptions import ToolError
+
+    server = _mount(monkeypatch, respx_mock)
+    respx_mock.post(f"{_BASE}/api/v1/us/registers/items/batch").mock(
+        return_value=httpx.Response(status, json={"detail": "no"})
+    )
+    with pytest.raises(ToolError, match="once per SREGISTER_ id"):
+        await server.call_tool(
+            "get_rulemaking_record",
+            {"record_id": ["SREGISTER_TX_A", "SREGISTER_TX_B"]},
+        )
+
+
+@pytest.mark.parametrize(
+    "record_id",
+    [[], ["SREGISTER_TX_A", "EPA-HQ-OAR-2021-0317"], ["SREGISTER_X"] * 21, "49 TexReg 1234"],
+)
+async def test_a_bad_register_read_is_refused_before_any_call(
+    monkeypatch, respx_mock, record_id
+) -> None:
+    from fastmcp.exceptions import ToolError
+
+    server = _mount(monkeypatch, respx_mock)
+    with pytest.raises(ToolError):
+        await server.call_tool("get_rulemaking_record", {"record_id": record_id})
+
+
+async def test_a_register_batch_is_capped_and_flags_what_it_cut(
+    monkeypatch, respx_mock
+) -> None:
+    server = _mount(monkeypatch, respx_mock)
+    sizes = {"SREGISTER_TX_A": 1_000, "SREGISTER_TX_B": 200_000, "SREGISTER_TX_C": 90_000}
+    items = [{"actId": i, "body": "x" * n} for i, n in sizes.items()]
+    respx_mock.post(f"{_BASE}/api/v1/us/registers/items/batch").mock(
+        return_value=httpx.Response(200, json={"items": items})
+    )
+    result = await server.call_tool("get_rulemaking_record", {"record_id": list(sizes)})
+    short, long, medium = result.structured_content["items"]
+    assert len(short["body"]) == 1_000 and "bodyTruncated" not in short
+    assert len(long["body"]) == len(medium["body"]) == 59_500
+    assert long["bodyTruncated"] and "SREGISTER_TX_B" in long["bodyNote"]
+
+
+def test_the_register_price_comes_from_the_pricing_rows() -> None:
+    from vaquill_mcp.server import _pricing_endpoint_for_route, hand_written_costs
+
+    rows = [
+        {"endpoint": _pricing_endpoint_for_route(route), "credits": credits}
+        for route, credits in (
+            ("/api/v1/us/statutes/resolve", 1),
+            ("/api/v1/us/registers/resolve", 3),
+        )
+    ]
+    assert hand_written_costs(rows)["resolve_citations"] == (
+        "Cost: 1 credit. State register citation: 3 credits when found."
+    )
+
+
+def test_register_record_fields_are_described_and_published() -> None:
+    """The newer register fields are named to the model and exist in the API document."""
+    root = pathlib.Path(__file__).resolve().parent
+    spec = json.loads((root / "fixtures" / "openapi_us.json").read_text())
+    related = spec["components"]["schemas"]["RelatedNotice"]["properties"]
+    fields = ("volume", "issue", "issueDatePrecision", "filingDate")
+    assert set(fields) <= set(related)
+    issues = spec["paths"]["/api/v1/us/registers/{state}/issues"]["get"]
+    names = {p["name"] for p in issues["parameters"]}
+    assert {"issueDateFrom", "issueDateTo"} <= names
+
+    source = (root.parent / "src" / "vaquill_mcp" / "us_tools.py").read_text()
+    for word in (*fields, "attachmentsReadByOcr"):
+        assert word in source
+
+
+# ---- rulemaking: every page and every filter is reachable (2026-12-15) ----
+
+
 async def _rulemaking_call(monkeypatch, respx_mock, path, tool, args):
     server = _mount(monkeypatch, respx_mock)
     route = respx_mock.get(f"{_BASE}{path}").mock(

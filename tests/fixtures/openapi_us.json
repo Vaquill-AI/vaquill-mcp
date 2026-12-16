@@ -15598,6 +15598,19 @@
             "title": "Limit",
             "type": "integer"
           },
+          "matchType": {
+            "default": "words",
+            "description": "`words` (default): `query` matches any of its words. `boolean`: `query` is an expression with AND, OR, NOT, parentheses and quoted phrases. Words match by English stem. Wildcards, fuzzy words and proximity are refused with a 422. Needs `query`.",
+            "enum": [
+              "words",
+              "boolean"
+            ],
+            "examples": [
+              "boolean"
+            ],
+            "title": "Matchtype",
+            "type": "string"
+          },
           "query": {
             "anyOf": [
               {
@@ -19748,7 +19761,13 @@
           },
           "details": {
             "additionalProperties": true,
-            "description": "Publisher facts that only some registers print, under their own names: `department`, `trackingNumber`, `hearingTime`, `expirationDate`, `stage` (Nevada), `section`, `category`, `subCategory`, `archiveDate` (Alaska), `waybackCapture` (Maryland, the text came from a web archive capture), `ruleType`, `ruleStatus`, `agencyCode`, `typeOfRule`, `agOpinionDate`, `regulationNumber`, `division`, `ruleId` and `ruleIds` (the rule's id in the state's own rule tracker, Vermont and South Dakota), `interimCommitteeDate` (South Dakota), `departmentCode`, `ruleChanges` and `effectiveDateRaw` (Hawaii), `attachments` (Alaska, the attached documents' names), `promulgatedUnder`, `effectiveDateRule` (South Carolina final regulations, the rule that set `effectiveDate`), `ruleUrl` (the rule's own document: the Arkansas rule PDF, the South Dakota rule tracker page), `agencyRuleUrl` (Vermont, the agency's own page for the rule), `progressStatus` (Connecticut), `committee` and `referralDate` (Guam), `allFilingNumbers` and `ruleChange` (Maine), `documentNumber` (New Hampshire: the document an adopted or emergency rule is filed under; `docNumber` stays the notice number it closes), `chapter` (Oregon), `noticeOfIntentDate`, `filedWithSosDate`, `governorActionDate`, `lsoReviewDate`, `withdrawnDate`, `reportUrl` and `natureOfRules` (Wyoming, the steps of a rule packet and the Legislative Service Office review report), `finalFiledDate` and `finalEffectiveDate` (Mississippi: a proposal's outcome from the Secretary of State's bulletin record, the date the final rule was filed and took effect; `withdrawnDate` there is the date the proposal was withdrawn), `fetchedVia` and `archiveTs` (text read from an Internet Archive copy of the official file; Connecticut names the archive host in `capture`), `printVolume`, `printNumber`, `printIssuePages` and `printPage` (Indiana 2000-2005: the printed Register citation of the issue and the page the document starts on), `proposalCite`, `proposalDate`, `ruleSections`, `proclamationNumber` and `dateAdopted` (Illinois: the proposal an adopted rule cites, each section the notice changes, the proclamation number), `docketNumber`, `ruleTitle`, `contactPerson` and `contactPhone` (Arkansas, the listing record), `subject` and `ruleHeadings` (Georgia: the chapter's subject and each changed rule's heading), `effectiveDateDerived` (District of Columbia: true when `effectiveDate` is the publication date because the notice says the rule takes effect on publication), `errata` (Virginia: true when the notice corrects an earlier notice), `bodySource` (Oregon: `pdf` when the body is the notice's own document, `index` when the notice has no document and the body is the Bulletin's index entry), `pdfFetch` (Oregon, with `bodySource` `index`: `missing` when the notice links no document, `not_pdf` when its link served something other than a PDF), `codeCitation` (Illinois before 2002: the Administrative Code part the notice heads itself with, as printed), `sourceText` (New Jersey, September 1969 to June 1995: `State Library OCR`, the body is the State Library's OCR of the scanned issue, so expect recognition errors), `piiRedactions` (personal identifiers removed from the body before it is served: the rule and the count), `dateFlags` (Georgia: each printed date judged implausible and left out of the date fields, with the printed value), `trackerEffectiveDate`, `trackerFilingDate`, `trackerHearingDate` and `trackerCommentDeadline` (South Dakota: the rule tracker's own date where the notice prints another), `boundaryNote` (California: why the notice's boundaries are approximate), `mergedTitles` (Maryland: the titles of further documents printed under the same heading and merged into this item), `chapterTitle`, `formPages`, `filingIndex`, `pdfPageStart`, `pdfPageEnd`, `pageUnprinted`, `emergencyBasis` and `emergencyExpires` (Massachusetts filed regulations: the chapter's title, pages the form spans, its place in the issue's filing index, the PDF pages it sits on, true when the form prints no folio so `pageStart` is null, and for an emergency regulation the stated basis and expiry date), `proposalWsr` (Washington: the WSR number of the proposal an adopted rule closes), `status` and `amendedBy` (Puerto Rico: where the registered regulation stands, repealed ones included, and the numbers of the regulations that amended it). How complete the body is: `ruleTextIncluded` (Alabama, Arkansas, Rhode Island, Wyoming: true when the rule's own text is appended after the notice), `attachmentsUnreadable` and `attachmentsNotFetched` (Alaska: attachments that are scans with no text layer, and attachments that could not be downloaded; neither is in the body), `scannedDocuments` (Connecticut: documents of the notice that are scans with no text layer, not in the body), `textlessPages` (Massachusetts: pages of the item whose text is an image only, not in the body), `deletedTextRuns` (Delaware: how many `[DELETED: ...]` runs the body carries, the struck text kept inline). `segment`, `noticeCount`, `noticeIndex` and `splitNote` (Massachusetts: the Prospective Regulations entry is served as its `summary_table` plus one `notice` item per printed notice; the entry's notice count, this notice's place in it, and why an entry was kept whole), `pageLocated` (Texas: `fallback` when no text of the notice was found on a page, so `pageStart` and `pageEnd` repeat the previous notice's end page and are not evidenced; Louisiana's current-year Word edition and Alabama's filings: `none`, no printed page exists, so `pageStart` and `pageEnd` are null and `citePage` is the filing token), `provisional` (Louisiana: true for an item read from the current year's Word edition; the archive PDF's page-cited item replaces it when the Office publishes the volume), `ruleNumber` and `docketNote` (Idaho: the IDAPA rule chapter, e.g. `16.02.12`, and the docket's printed note, e.g. `New Chapter`), `pageStartImplied` (Massachusetts: true when the start page prints no folio and is implied by the pages around it), `titleDerived` (any state: true when the register printed no heading that could be read and `title` is the first line of the body). `hearingDates` and `noticePublicationDate` (Oregon: every hearing the notice schedules, `hearingDate` being the first, and the date the rule's notice was first published, in an earlier Bulletin), `agencies` and `actionLabels` (Alabama: every agency a filing names and the Register's own action wording, e.g. `Proposed Amended Rules`), `reportTextIncluded` (Wyoming: true when the Legislative Service Office review report's text is in the body), `ocr` (the body is OCR text: `true` for the publisher's own OCR, Northern Mariana Islands, or the engine used, `tesseract`; expect recognition errors) and `sourceNote` (the publisher's own caveat about its text), `pagesFolioImplied` (Illinois: printed pages of the item whose running head is missing from the text layer, so their folio is implied by the headed pages around them), `agencyInferredFrom` (Wisconsin: where `agency` came from when the notice does not print it), `changeCode` (New Mexico: the code the Register prints beside each adopted rule, `A` amended, `N` new, `R` repealed, `Rn` renumbered, `E` emergency, joined as `A/E`), `scannedPagesInIssue` (District of Columbia: pages of the item's issue that are scans with no text layer, whose text is in no item), `kind` (Oregon and Georgia: `rule`, `executive_order` or `notice`), `pageCount` (Kansas, Alabama, Tennessee: the printed pages the item spans), `headingPage` (Kentucky: the page the heading is printed on), `fileYear` (Nevada, Wyoming: the year of the publisher's file the item was read from), `textQuality` (Northern Mariana Islands: a 0 to 1 score of how clean the OCR text is, higher is cleaner), `indexAgency`, `indexTitle` and `titlePageRange` (the register's own index entry for the notice) `language` (Connecticut), `agencyId` (Iowa: the agency code the Bulletin prints), `coverageNote` (California: the register holds proposed action only, adopted text is in the Code of Regulations), `contentsAgency` (South Carolina: the agency the contents page lists), `contentsDocket` (Idaho: the docket number the contents page lists, when it differs from the notice's own `docNumber`), `iacTitle` and `documentTypeCode` (Indiana: the Indiana Administrative Code title the document belongs to, and the type code its Indiana Register document id ends in, e.g. `AFA` or `ERA`), `alsoIndexedAs` (Northern Mariana Islands: further index entries the register prints for the same notice, authority and title) and `issueDateInferredFrom` (Wyoming: the rule packet step `issueDate` was taken from when the packet prints no filing date, e.g. `lso_review_date`). Page numbers and body completeness: `printedDocNumber` (Kansas: the Doc. No. as the Register printed it, when that is a typo and `docNumber` is the corrected number), `missingSections` and `unreadSections` (New York archive copies: comma-separated sections of the issue the archive lacks, or holds but could not be read), `noticeDocument` (Connecticut: the document of the issue the notice is printed in), `pageRepairedFrom` (California and Northern Mariana Islands: the page the notice's page number was repaired from), `pagesReordered`, `pdfPageRangesMoved` and `pagesWithoutFolio` (Massachusetts: the issue's PDF pages were out of order and put back, which PDF page ranges moved, and how many pages of the notice print no folio), `bodyFromPdf` (Wisconsin: true when the body was read from the notice's PDF), `titleInferredFrom` (Nevada: where the title came from when the index row printed none) and `issueDateAsPrinted` (the issue date as the register prints it, when that is not a valid date and so is absent from `issueDate`), `printedCite` (New Jersey: the citation as the Register prints it), `textNotHeld` (Washington: true when the filing is listed in the register but its text is not held), `pageFoundBy` (Texas: how the page numbers were found, from the issue's text layer or the portal) and `pdfPages` (West Virginia: the first and last page of the notice in the issue's PDF). Texas: `bodySource` is `pdf` (the Register issue's text layer) or `portal_ocr` (the archive portal's OCR of the page, expect recognition errors). Only keys the item has appear.",
+            "description": "Publisher facts that only some registers print, under their own names: `department`, `trackingNumber`, `hearingTime`, `expirationDate`, `stage` (Nevada), `section`, `category`, `subCategory`, `archiveDate` (Alaska), `waybackCapture` (Oregon and Maryland, the text came from a web archive capture; its timestamp), `waybackPage`, `pagesCaptured` and `pagesRead` (the archived listing page the notice came from, and how many of the issue's pages were captured and read), `pageExact` (false when the archived pages print no page numbers and `pageStart`/`pageEnd` are the issue's own span), `pageAnchored` (true when `pageStart` is the nearest printed page anchor before the notice, a lower bound), `ruleType`, `ruleStatus`, `agencyCode`, `typeOfRule`, `agOpinionDate`, `regulationNumber`, `division`, `ruleId` and `ruleIds` (the rule's id in the state's own rule tracker, Vermont and South Dakota), `interimCommitteeDate` (South Dakota), `departmentCode`, `ruleChanges` and `effectiveDateRaw` (Hawaii), `commentDeadlineRaw`, `hearingDateRaw` and `filingDateRaw` (text the source gave for that date which could not be read as a full calendar date), `attachments` (Alaska, the attached documents' names), `promulgatedUnder`, `effectiveDateRule` (present when `effectiveDate` was derived from a printed rule rather than printed as a date, and naming that rule: `upon_publication_issue_date` (effective on publication, so the issue date), `publication_plus_N_days` (N days after publication), `upon_filing` (the notice's own filing date) and `filing_date_plus_N_days` (N days after that filing date, for example `filing_date_plus_30_days` in Indiana and `filing_date_plus_31_days` in Washington); absent when the notice printed the date itself), `commentDeadlineRule` (present when `commentDeadline` was derived, `commentDeadlineDerived` true, from a printed comment period, and naming it: `publication_plus_N_days`, for example `publication_plus_30_days` in Missouri and Texas, counted from the issue date), `ruleUrl` (the rule's own document: the Arkansas rule PDF, the South Dakota rule tracker page), `agencyRuleUrl` (Vermont, the agency's own page for the rule), `progressStatus` (Connecticut), `committee` and `referralDate` (Guam), `allFilingNumbers` and `ruleChange` (Maine), `documentNumber` (New Hampshire: the document an adopted or emergency rule is filed under; `docNumber` stays the notice number it closes), `chapter` (Oregon), `noticeOfIntentDate`, `filedWithSosDate`, `governorActionDate`, `lsoReviewDate`, `withdrawnDate`, `reportUrl` and `natureOfRules` (Wyoming, the steps of a rule packet and the Legislative Service Office review report), `finalFiledDate` and `finalEffectiveDate` (Mississippi: a proposal's outcome from the Secretary of State's bulletin record, the date the final rule was filed and took effect; `withdrawnDate` there is the date the proposal was withdrawn), `fetchedVia` and `archiveTs` (text read from an Internet Archive copy of the official file; Connecticut names the archive host in `capture`), `printVolume`, `printNumber`, `printIssuePages` and `printPage` (Indiana 2000-2005: the printed Register citation of the issue and the page the document starts on), `proposalCite`, `proposalDate`, `ruleSections`, `proclamationNumber` and `dateAdopted` (Illinois: the proposal an adopted rule cites, each section the notice changes, the proclamation number), `docketNumber`, `ruleTitle`, `contactPerson` and `contactPhone` (Arkansas, the listing record), `subject` and `ruleHeadings` (Georgia: the chapter's subject and each changed rule's heading), `effectiveDateDerived` (District of Columbia: true when `effectiveDate` is the publication date because the notice says the rule takes effect on publication), `errata` (Virginia: true when the notice corrects an earlier notice), `bodySource` (Oregon: `pdf` when the body is the notice's own document, `index` when the notice has no document and the body is the Bulletin's index entry), `pdfFetch` (Oregon, with `bodySource` `index`: `missing` when the notice links no document, `not_pdf` when its link served something other than a PDF), `codeCitation` (Illinois before 2002: the Administrative Code part the notice heads itself with, as printed), `sourceText` (New Jersey, September 1969 to June 1995: `State Library OCR`, the body is the State Library's OCR of the scanned issue, so expect recognition errors), `piiRedactions` (personal identifiers removed from the body before it is served: the rule and the count), `dateFlags` (Georgia: each printed date judged implausible and left out of the date fields, with the printed value), `trackerEffectiveDate`, `trackerFilingDate`, `trackerHearingDate` and `trackerCommentDeadline` (South Dakota: the rule tracker's own date where the notice prints another), `boundaryNote` (California: why the notice's boundaries are approximate), `mergedTitles` (Maryland: the titles of further documents printed under the same heading and merged into this item), `chapterTitle`, `formPages`, `filingIndex`, `pdfPageStart`, `pdfPageEnd`, `pageUnprinted`, `emergencyBasis` and `emergencyExpires` (Massachusetts filed regulations: the chapter's title, pages the form spans, its place in the issue's filing index, the PDF pages it sits on, true when the form prints no folio so `pageStart` is null, and for an emergency regulation the stated basis and expiry date), `proposalWsr` (Washington: the WSR number of the proposal an adopted rule closes), `status` and `amendedBy` (Puerto Rico: where the registered regulation stands, repealed ones included, and the numbers of the regulations that amended it), `commentDeadlinePrinted` (Oregon: a printed comment deadline that falls before the notice's own issue date, a misprint, kept off `commentDeadline` and given here as printed), `effectiveDateDropped` and `commentDeadlineDropped` (any state: a printed date left out of `effectiveDate` or `commentDeadline` because it cannot hold for this notice, such as a proposal already in force or a deadline before publication, as `{value, reason}`). How complete the body is: `bodySharedPage` (Delaware: the notice shares its printed page, so the body also holds the neighbouring notice's text), `ocrScan` and `startFoundByTitle` (Virginia before 14:20: the text is OCR of the printed page, and false when the notice's start was not found by its title and the body starts at its page top), `scanEra` (West Virginia: `legacy` for the 1983 to about 2011 scanned issues, whose unstamped form pages are served one item per page), `ruleTextIncluded` (Alabama, Arkansas, Rhode Island, Wyoming: true when the rule's own text is appended after the notice), `attachmentsUnreadable` and `attachmentsNotFetched` (Alaska: attachments that are scans with no text layer, and attachments that could not be downloaded; neither is in the body), `attachmentsReadByOcr` (Alaska: how many scanned attachments in the body were read by OCR), `scannedDocuments` (Connecticut: documents of the notice that are scans with no text layer, not in the body), `textlessPages` (Massachusetts: pages of the item whose text is an image only, not in the body), `deletedTextRuns` (Delaware: how many `[DELETED: ...]` runs the body carries, the struck text kept inline). `segment`, `noticeCount`, `noticeIndex` and `splitNote` (Massachusetts: the Prospective Regulations entry is served as its `summary_table` plus one `notice` item per printed notice; the entry's notice count, this notice's place in it, and why an entry was kept whole), `pageLocated` (Texas: `fallback` when no text of the notice was found on a page, so `pageStart` and `pageEnd` repeat the previous notice's end page and are not evidenced; Louisiana's current-year Word edition and Alabama's filings: `none`, no printed page exists, so `pageStart` and `pageEnd` are null and `citePage` is the filing token), `provisional` (Louisiana: true for an item read from the current year's Word edition; the archive PDF's page-cited item replaces it when the Office publishes the volume), `ruleNumber` and `docketNote` (Idaho: the IDAPA rule chapter, e.g. `16.02.12`, and the docket's printed note, e.g. `New Chapter`), `pageStartImplied` (Massachusetts: true when the start page prints no folio and is implied by the pages around it), `titleDerived` (any state: true when the register printed no heading that could be read and `title` is the first line of the body). `hearingDates` and `noticePublicationDate` (Oregon: every hearing the notice schedules, `hearingDate` being the first, and the date the rule's notice was first published, in an earlier Bulletin), `agencies` and `actionLabels` (Alabama: every agency a filing names and the Register's own action wording, e.g. `Proposed Amended Rules`), `reportTextIncluded` (Wyoming: true when the Legislative Service Office review report's text is in the body), `ocr` (the body is OCR text: `true` for the publisher's own OCR, Northern Mariana Islands, or the engine used, `tesseract`; expect recognition errors) and `sourceNote` (the publisher's own caveat about its text), `pagesFolioImplied` (Illinois: printed pages of the item whose running head is missing from the text layer, so their folio is implied by the headed pages around them), `agencyInferredFrom` (Wisconsin: where `agency` came from when the notice does not print it), `changeCode` (New Mexico: the code the Register prints beside each adopted rule, `A` amended, `N` new, `R` repealed, `Rn` renumbered, `E` emergency, joined as `A/E`), `scannedPagesInIssue` (District of Columbia: pages of the item's issue that are scans with no text layer, whose text is in no item), `kind` (Oregon and Georgia: `rule`, `executive_order` or `notice`), `pageCount` (Kansas, Alabama, Tennessee: the printed pages the item spans), `headingPage` (Kentucky: the page the heading is printed on), `fileYear` (Nevada, Wyoming: the year of the publisher's file the item was read from), `textQuality` (Northern Mariana Islands: a 0 to 1 score of how clean the OCR text is, higher is cleaner), `indexAgency`, `indexTitle` and `titlePageRange` (the register's own index entry for the notice) `language` (Connecticut), `agencyId` (Iowa: the agency code the Bulletin prints), `coverageNote` (California: the register holds proposed action only, adopted text is in the Code of Regulations), `contentsAgency` (South Carolina: the agency the contents page lists), `contentsDocket` (Idaho: the docket number the contents page lists, when it differs from the notice's own `docNumber`), `iacTitle` and `documentTypeCode` (Indiana: the Indiana Administrative Code title the document belongs to, and the type code its Indiana Register document id ends in, e.g. `AFA` or `ERA`), `alsoIndexedAs` (Northern Mariana Islands: further index entries the register prints for the same notice, authority and title), `issueDateInferredFrom` (Wyoming: the rule packet step `issueDate` was taken from when the packet prints no filing date, e.g. `lso_review_date`) and `effectiveDateInferredFrom` (Wyoming: where `effectiveDate` came from when the notice prints none; `rules.wyo.gov` is the Secretary of State's effective date for the chapter the filing changed). Page numbers and body completeness: `printedDocNumber` (Kansas: the Doc. No. as the Register printed it, when that is a typo and `docNumber` is the corrected number), `missingSections` and `unreadSections` (New York archive copies: comma-separated sections of the issue the archive lacks, or holds but could not be read), `noticeDocument` (Connecticut: the document of the issue the notice is printed in), `pageRepairedFrom` (California and Northern Mariana Islands: the page the notice's page number was repaired from), `pagesReordered`, `pdfPageRangesMoved` and `pagesWithoutFolio` (Massachusetts: the issue's PDF pages were out of order and put back, which PDF page ranges moved, and how many pages of the notice print no folio), `bodyFromPdf` (Wisconsin: true when the body was read from the notice's PDF), `titleInferredFrom` (Nevada: where the title came from when the index row printed none) and `issueDateAsPrinted` (the issue date as the register prints it, when that is not a valid date and so is absent from `issueDate`), `printedCite` (New Jersey: the citation as the Register prints it), `textNotHeld` (Washington: true when the filing is listed in the register but its text is not held), `pageFoundBy` (Texas: how the page numbers were found, from the issue's text layer or the portal; Illinois 1977-1978: `scan_leaf`, the issue prints no page numbers and pages count scan leaves from 1 inside the issue) and `pdfPages` (West Virginia: the first and last page of the notice in the issue's PDF; Montana 1976: the first and last scan leaf of the filed bundle PDF). Texas: `bodySource` is `pdf` (the Register issue's text layer) or `portal_ocr` (the archive portal's OCR of the page, expect recognition errors). `exhibitNotHeld` (New Jersey: true when an exhibit or table the Register prints only as a link is not in the body), `noticeTypeAsPrinted` (the register's own wording where `noticeType` was normalised), `pageNote` and `issuePages` (Kansas: why the item has no page numbers, and the page span of its issue). Only keys the item has appear.",
+            "examples": [
+              {
+                "department": "Public Utility Commission",
+                "hearingTime": "10:00 a.m."
+              }
+            ],
             "title": "Details",
             "type": "object"
           },
@@ -21008,7 +21027,7 @@
                 "type": "null"
               }
             ],
-            "description": "A statutory-authority citation STARTS WITH this text, case-insensitive (`Texas Utilities Code`).",
+            "description": "Text of a statutory-authority citation, case-insensitive, matched from the start of the citation or of any word in it (`Government Code` also finds `Texas Government Code`).",
             "examples": [
               "Texas Utilities Code"
             ],
@@ -21061,6 +21080,23 @@
               "51"
             ],
             "title": "Volume"
+          },
+          "year": {
+            "anyOf": [
+              {
+                "maximum": 2100,
+                "minimum": 1800,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Register year of the item (the year printed on its issue, or its issue date's year). Unlike `issueDateFrom`/`issueDateTo`, it also matches items whose issue date is unknown.",
+            "examples": [
+              2026
+            ],
+            "title": "Year"
           }
         },
         "title": "RegisterSearchRequest",
@@ -21280,9 +21316,27 @@
         "description": "Another notice of the same rulemaking, or one tied to this item by a register cite.",
         "properties": {
           "actId": {
-            "description": "Its item id.",
+            "description": "Item id of the related notice; read it at `GET /us/registers/items/{actId}`.",
+            "examples": [
+              "SREGISTER_TX_V50_P1203"
+            ],
             "title": "Actid",
             "type": "string"
+          },
+          "agency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Its issuing agency, as on a hit. Null when the register prints none.",
+            "examples": [
+              "Public Utility Commission of Texas"
+            ],
+            "title": "Agency"
           },
           "basis": {
             "anyOf": [
@@ -21293,12 +21347,13 @@
                 "type": "null"
               }
             ],
-            "description": "For `citesThis` and `citedBy`: which resolver step settled the link: `page_range`, `page_start`, `early_notice` or `affected_rules`. Null for `sameRulemakingNumber`.",
+            "description": "For `citesThis` and `citedBy`: which resolver step settled the link: `page_range`, `page_start`, `early_notice` or `affected_rules` for a page cite, `doc_number` for a cite that names the earlier notice's filing number exactly. Null for `sameRulemakingNumber`.",
             "examples": [
               "page_range",
               "page_start",
               "early_notice",
-              "affected_rules"
+              "affected_rules",
+              "doc_number"
             ],
             "title": "Basis"
           },
@@ -21311,7 +21366,10 @@
                 "type": "null"
               }
             ],
-            "description": "Its citation.",
+            "description": "Its citation in the register's form, as on a hit. Null when none is held.",
+            "examples": [
+              "50 TexReg 1203"
+            ],
             "title": "Citation"
           },
           "cite": {
@@ -21323,11 +21381,37 @@
                 "type": "null"
               }
             ],
-            "description": "For `citesThis` and `citedBy`: the cite, as read from the citing notice's text, that created the link (`<volume> <page>`, for example `48 7679`). Null for `sameRulemakingNumber`.",
+            "description": "For `citesThis` and `citedBy`: the cite, as read from the citing notice's text, that created the link: `<volume> <page>` (for example `48 7679`), or in Washington the filing number the notice names (`WSR 19-03-090`). Null for `sameRulemakingNumber`.",
             "examples": [
-              "48 7679"
+              "48 7679",
+              "WSR 19-03-090"
             ],
             "title": "Cite"
+          },
+          "commentDeadline": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Its last day to comment, as on a hit. Null when it prints none.",
+            "examples": [
+              "2025-12-08"
+            ],
+            "title": "Commentdeadline"
+          },
+          "commentDeadlineDerived": {
+            "default": false,
+            "description": "True when we computed `commentDeadline` rather than reading it.",
+            "examples": [
+              false
+            ],
+            "title": "Commentdeadlinederived",
+            "type": "boolean"
           },
           "docNumber": {
             "anyOf": [
@@ -21338,8 +21422,74 @@
                 "type": "null"
               }
             ],
-            "description": "Its printed filing number.",
+            "description": "Its printed filing number, as on a hit. Null when the register prints none.",
+            "examples": [
+              "PSC-52-16-00003-P"
+            ],
             "title": "Docnumber"
+          },
+          "effectiveDate": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Date (ISO 8601) it states the rule takes effect, as on a hit. Null when it states none.",
+            "examples": [
+              "2026-01-01"
+            ],
+            "title": "Effectivedate"
+          },
+          "filingDate": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Date (ISO 8601) the agency filed it with the register, as on a hit. Null when the register prints none.",
+            "examples": [
+              "2025-10-27"
+            ],
+            "title": "Filingdate"
+          },
+          "hearingDate": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Its public hearing date, as on a hit. Null when none is announced.",
+            "examples": [
+              null
+            ],
+            "title": "Hearingdate"
+          },
+          "issue": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Its issue number or label as printed. Null when the register prints none.",
+            "examples": [
+              "45"
+            ],
+            "title": "Issue"
           },
           "issueDate": {
             "anyOf": [
@@ -21351,8 +21501,30 @@
                 "type": "null"
               }
             ],
-            "description": "Publication date of its issue.",
+            "description": "Publication date (ISO 8601) of the related notice's issue. Null when the publisher prints none.",
+            "examples": [
+              "2025-11-07"
+            ],
             "title": "Issuedate"
+          },
+          "issueDatePrecision": {
+            "anyOf": [
+              {
+                "enum": [
+                  "day",
+                  "month"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`day` when `issueDate` is an exact day, `month` when only the month is known. Null when `issueDate` is null.",
+            "examples": [
+              "day"
+            ],
+            "title": "Issuedateprecision"
           },
           "link": {
             "anyOf": [
@@ -21381,7 +21553,55 @@
               }
             ],
             "description": "The publisher's own notice kind.",
+            "examples": [
+              "Proposed Rules"
+            ],
             "title": "Noticetype"
+          },
+          "pageEnd": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Last printed page, as on a hit. Null when not known.",
+            "examples": [
+              1210
+            ],
+            "title": "Pageend"
+          },
+          "pageStart": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "First printed page, as on a hit. Null when the register numbers none.",
+            "examples": [
+              1203
+            ],
+            "title": "Pagestart"
+          },
+          "registerCite": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The register's own printed cite of it, as on a hit. Null when it prints none.",
+            "examples": [
+              "50 TexReg 1203"
+            ],
+            "title": "Registercite"
           },
           "ruleAction": {
             "anyOf": [
@@ -21392,8 +21612,26 @@
                 "type": "null"
               }
             ],
-            "description": "Its stage, as on a hit.",
+            "description": "Its stage (`proposed`, `adopted`, `emergency`, `withdrawn`, `notice`, `executive_order` or `other`), as on a hit. `other` when the notice names no action.",
+            "examples": [
+              "proposed"
+            ],
             "title": "Ruleaction"
+          },
+          "sourceUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The publisher's document for it, as on a hit. Null when we have no link we may serve.",
+            "examples": [
+              "https://www.sos.state.tx.us/texreg/archive/November72025/index.html"
+            ],
+            "title": "Sourceurl"
           },
           "title": {
             "anyOf": [
@@ -21404,8 +21642,26 @@
                 "type": "null"
               }
             ],
-            "description": "Its title.",
+            "description": "Its heading, as on a hit. Null when none is held.",
+            "examples": [
+              "Proposed Amendments to 16 TAC Chapter 25"
+            ],
             "title": "Title"
+          },
+          "volume": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Its volume as printed, as on a hit. Null when the register prints none.",
+            "examples": [
+              "50"
+            ],
+            "title": "Volume"
           }
         },
         "required": [
@@ -23272,6 +23528,19 @@
             "minimum": 1.0,
             "title": "Limit",
             "type": "integer"
+          },
+          "matchType": {
+            "default": "keyword",
+            "description": "`keyword` (default) ranks words and quoted phrases over title, summary, subjects, sponsors and bill text. `boolean` reads `query` as an expression (`AND`, `OR`, `NOT`, quoted phrases, wildcards `tax*`, proximity `a /5 b`) over the TEXT of the latest version only, one passage at a time: `a AND b` needs both words in the same passage. An expression that cannot be answered exactly is a free 422 and nothing is charged. A bill number still resolves first.",
+            "enum": [
+              "keyword",
+              "boolean"
+            ],
+            "examples": [
+              "boolean"
+            ],
+            "title": "Matchtype",
+            "type": "string"
           },
           "offset": {
             "default": 0,
@@ -30146,6 +30415,19 @@
             "title": "Query",
             "type": "string"
           },
+          "queryMode": {
+            "default": "keyword",
+            "description": "How `query` is read. `keyword` (default): plain words, stemmed, with quoted phrases, citations and bill numbers as exact parts. `boolean`: `query` is an expression with `AND`, `OR`, `NOT`, quoted phrases (`\"credit card\"`), wildcards (`licens*`), fuzzy words (`word~1`) and proximity (`a /5 b`, `a +5 b`; `/N` either order, `+N` this order). Boolean words are matched exactly as written in the enacted text of each passage, NOT stemmed (`license` does not find `licensing`; use `licens*`), and the law title is not searched. It is not `matchType`, which only reports how a result matched. An expression we cannot answer exactly (a word with punctuation inside it such as `1950.5`, `title( )`, `cite( )`, only `NOT` clauses, only common words, a proximity of anything but two plain words) is a 422, never charged and never searched as something looser. Boolean search is off unless the service has it enabled: then it is a 503, also not charged. Same price, fusion and filters as `keyword`.",
+            "enum": [
+              "keyword",
+              "boolean"
+            ],
+            "examples": [
+              "boolean"
+            ],
+            "title": "Querymode",
+            "type": "string"
+          },
           "series": {
             "anyOf": [
               {
@@ -34305,7 +34587,7 @@
                 "type": "null"
               }
             ],
-            "description": "Structured register metadata (issue, pages, notice type, rule action, effective, comment, hearing and filing dates, affected rules, statutory authority) for a state register notice (`corpusType` `STATE_REGISTER`). Null for every other corpus. On `/us/statutes/search` results only `issueDate`, `noticeType`, `ruleAction`, `effectiveDate` and `commentDeadline` are filled. Omitted from the response when it has no value."
+            "description": "Structured register metadata (issue, pages, notice type, rule action, effective, comment, hearing and filing dates, affected rules, statutory authority) for a state register notice (`corpusType` `STATE_REGISTER`). Null for every other corpus. On `/us/statutes/search` results only `issueDate`, `noticeType`, `ruleAction`, `effectiveDate`, `commentDeadline`, `commentDeadlineDerived`, `hearingDate` and `filingDate` are filled. Omitted from the response when it has no value."
           },
           "statutoryAuthority": {
             "anyOf": [
@@ -40936,7 +41218,7 @@
                 "type": "null"
               }
             ],
-            "description": "Structured register metadata (issue, pages, notice type, rule action, effective, comment, hearing and filing dates, affected rules, statutory authority) for a state register notice (`corpusType` `STATE_REGISTER`). Null for every other corpus. On `/us/statutes/search` results only `issueDate`, `noticeType`, `ruleAction`, `effectiveDate` and `commentDeadline` are filled. Omitted from the response when it has no value."
+            "description": "Structured register metadata (issue, pages, notice type, rule action, effective, comment, hearing and filing dates, affected rules, statutory authority) for a state register notice (`corpusType` `STATE_REGISTER`). Null for every other corpus. On `/us/statutes/search` results only `issueDate`, `noticeType`, `ruleAction`, `effectiveDate`, `commentDeadline`, `commentDeadlineDerived`, `hearingDate` and `filingDate` are filled. Omitted from the response when it has no value."
           },
           "statutoryAuthority": {
             "anyOf": [
@@ -59343,16 +59625,74 @@
     },
     "/api/v1/us/registers/{state}/issues": {
       "get": {
-        "description": "The issues of a state's register as published, newest first (issues with no date last): `volume`, `issue`,\n`issueDate`, `issueDatePrecision` (set when the date is coarser than a day), the number of `items` held,\n`pageStart` (lowest) and `pageEnd` (highest), `sourceUrl` when every item of the issue shares one\nofficial address (otherwise null), the number of distinct `agencies`, and `byRuleAction`, the items per\n`ruleAction` (`proposed`, `adopted`, `emergency`, ...; the counts add up to `items`). `year` limits the list to one calendar year; without it every year is\nlisted. List an issue's items with POST /us/registers/search and `states`, `volume` and `issue`. A state with more than 500 issues answers `nextCursor`; pass it as `cursor` with the same `year`. `total` is the number of issues across every page.\n\nAn unknown state code is a 404. A known state with no items answers an empty list. Free. Recomputed at most\nevery 10 minutes.\n\n```bash\ncurl \"https://api.vaquill.ai/api/v1/us/registers/tx/issues?year=2026\" -H \"Authorization: Bearer vq_key_...\"\n```",
+        "description": "The issues of a state's register as published, newest first (issues with no date last): `volume`, `issue`,\n`issueDate`, `issueDatePrecision` (`day`, or `month` when only the month is known), the number of `items` held,\n`pageStart` (lowest) and `pageEnd` (highest), `registerName`, `sourceUrl` (the one official address its items share, else the most common item\naddress; null when none is public), the number of distinct `agencies`, and `byRuleAction`, the items per\n`ruleAction` (`proposed`, `adopted`, `emergency`, ...; the counts add up to `items`). `year` limits the list to one calendar year; without it every year is\nlisted. `issueDateFrom` and `issueDateTo` keep the issues dated in that range (undated issues never match). List an issue's items with POST /us/registers/search and `states`, `volume` and `issue`. A state with more than 500 issues answers `nextCursor`; pass it as `cursor` with the same `year`, `issueDateFrom` and `issueDateTo`. `total` is the number of issues across every page.\n\nAn unknown state code is a 404. A known state with no items answers an empty list. Free. Recomputed at most\nevery 10 minutes.\n\n```bash\ncurl \"https://api.vaquill.ai/api/v1/us/registers/tx/issues?year=2026\" -H \"Authorization: Bearer vq_key_...\"\n```",
         "operationId": "get_register_issues",
         "parameters": [
           {
-            "description": "Two-letter state code.",
+            "description": "Two-letter state code, case-insensitive. The states we hold are listed by the free `GET /us/registers/coverage`.",
             "in": "path",
             "name": "state",
             "required": true,
             "schema": {
-              "description": "Two-letter state code.",
+              "description": "Two-letter state code, case-insensitive. The states we hold are listed by the free `GET /us/registers/coverage`.",
+              "enum": [
+                "al",
+                "ak",
+                "as",
+                "az",
+                "ar",
+                "ca",
+                "co",
+                "ct",
+                "de",
+                "dc",
+                "fl",
+                "ga",
+                "gu",
+                "hi",
+                "id",
+                "il",
+                "in",
+                "ia",
+                "ks",
+                "ky",
+                "la",
+                "me",
+                "md",
+                "ma",
+                "mi",
+                "mn",
+                "ms",
+                "mo",
+                "mt",
+                "ne",
+                "nv",
+                "nh",
+                "nj",
+                "nm",
+                "ny",
+                "nc",
+                "nd",
+                "mp",
+                "oh",
+                "ok",
+                "or",
+                "pa",
+                "pr",
+                "ri",
+                "sc",
+                "sd",
+                "tn",
+                "tx",
+                "ut",
+                "vt",
+                "vi",
+                "va",
+                "wa",
+                "wv",
+                "wi",
+                "wy"
+              ],
               "examples": [
                 "tx"
               ],
@@ -59384,7 +59724,51 @@
             }
           },
           {
-            "description": "`nextCursor` of the previous page; valid only with the same `year`.",
+            "description": "Only issues dated on or after this day (YYYY-MM-DD). Issues with no date never match a date filter.",
+            "in": "query",
+            "name": "issueDateFrom",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only issues dated on or after this day (YYYY-MM-DD). Issues with no date never match a date filter.",
+              "examples": [
+                "2026-01-01"
+              ],
+              "title": "Issuedatefrom"
+            }
+          },
+          {
+            "description": "Only issues dated on or before this day (YYYY-MM-DD).",
+            "in": "query",
+            "name": "issueDateTo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only issues dated on or before this day (YYYY-MM-DD).",
+              "examples": [
+                "2026-12-31"
+              ],
+              "title": "Issuedateto"
+            }
+          },
+          {
+            "description": "`nextCursor` of the previous page; valid only with the same `year`, `issueDateFrom` and `issueDateTo`.",
             "in": "query",
             "name": "cursor",
             "required": false,
@@ -59398,10 +59782,7 @@
                   "type": "null"
                 }
               ],
-              "description": "`nextCursor` of the previous page; valid only with the same `year`.",
-              "examples": [
-                "eyJ2IjoxLCJzIjoibmV3ZXN0In0"
-              ],
+              "description": "`nextCursor` of the previous page; valid only with the same `year`, `issueDateFrom` and `issueDateTo`.",
               "title": "Cursor"
             }
           }
@@ -59646,7 +60027,7 @@
                 }
               }
             },
-            "description": "A parameter failed validation: an unknown query parameter, a `year` outside 1800 to 2100. Never charged.",
+            "description": "A parameter failed validation: an unknown query parameter, a `year` outside 1800 to 2100, an `issueDateTo` before `issueDateFrom`, or a `cursor` from other filters. Never charged.",
             "headers": {
               "X-RateLimit-Limit": {
                 "$ref": "#/components/headers/X-RateLimit-Limit"

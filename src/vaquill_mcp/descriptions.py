@@ -612,11 +612,13 @@ PARAM_DESCRIPTIONS_BY_TOOL: dict[tuple[str, str], str] = {
         "classifications assigned at ingest."
     ),
     ("search_acts", "matchType"): (
-        "One of `any`, `all`, `phrase`. Filters ranked candidates rather "
-        "than re-querying the index, so `phrase` matches only within the "
-        "top candidates and not every corpus match. Narrow with structured "
-        "filters first when you need exhaustive phrase results. Defaults to "
-        "`any`."
+        "One of `any` (default, ranked by meaning), `all` (every word), "
+        "`phrase` (the exact phrase) or `boolean`: `query` is a terms-and-connectors "
+        "expression (AND, OR, NOT, \"phrases\", wildcards, `~N` fuzzy, `/N` and `+N` "
+        "proximity) answered exhaustively with an exact `total`, or refused uncharged "
+        "when it cannot be answered exactly. `all` and `phrase` use the same exhaustive "
+        "index when they can; otherwise they filter the top ranked candidates only, so "
+        "narrow with structured filters first."
     ),
     # --- Added 2026-11-27, with the India act-record consolidation -------------
     # The backend folded five routes into the ones below (the old routes are
@@ -1313,7 +1315,9 @@ US_CATALOGUE_DESCRIPTIONS: dict[str, str] = {
         "Search state administrative register notices (proposed, adopted, emergency "
         "rules, hearings, comment periods). Needs `state` or `query`. A comment deadline "
         "printed before its own issue date (Oregon misprint) is not in `commentDeadline`; "
-        "it appears as `details.commentDeadlinePrinted`. Open one with get_rulemaking_record."
+        "it appears as `details.commentDeadlinePrinted`. Open one, or up to 20 by a list "
+        "of ids, with get_rulemaking_record; look up a printed citation with "
+        "resolve_citations."
     ),
     "search_us_bills": (
         "Keyword search over federal and state bills, one result per bill. Read with "
@@ -1427,9 +1431,10 @@ IN_CATALOGUE_DESCRIPTIONS: dict[str, str] = {
         "before relying on it."
     ),
     "resolve_india_cases": (
-        "Find judgments for up to 100 case ids, neutral citations (2020 INSC 548), SCR "
-        "citations or case numbers within a court. Exact matches only; SCC, AIR and SCC "
-        "OnLine citations are refused: search by party names instead."
+        "Find judgments for up to 100 case ids, neutral citations (2020 INSC 548), SCR, AIR, "
+        "SCC, SCC OnLine, SCALE, JT, Cri LJ, MANU or High Court neutral citations, or case "
+        "numbers within a court. Exact matches only; for a citation that is not_found, search "
+        "by party names."
     ),
     "list_india_courts": "The Supreme Court and High Courts with their courtId. Free. Call before filtering by court.",
     "list_india_tribunal_forums": (

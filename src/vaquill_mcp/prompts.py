@@ -323,9 +323,9 @@ never amended. Cite the section and the publisher's `sourceUrl`."""
 Research this against the Vaquill India case-law corpus: **{question}**
 
 1. If the user names a case, resolve it first: `resolve_india_cases` takes a case
-   id, a Supreme Court neutral citation (`2020 INSC 548`), an SCR citation or a
-   case number with its court. SCC, AIR and SCC OnLine citations are refused, so
-   search for those instead.
+   id, a Supreme Court neutral citation (`2020 INSC 548`), an SCR, AIR, SCC,
+   SCC OnLine, SCALE, JT, Cri LJ, MANU or High Court neutral citation, or a case
+   number with its court. If a citation is `not_found`, search by party names.
 2. Otherwise `search_india_cases`, narrowed with `court`, `courtType` and decision
    dates (`list_india_courts` gives the court ids). Matching is by meaning and
    words with no mapping between old and new statute names, so search both

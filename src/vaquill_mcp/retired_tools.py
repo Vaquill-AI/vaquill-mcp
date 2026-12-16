@@ -76,7 +76,7 @@ RETIRED_TOOLS: dict[str, tuple[str, str]] = {
     "get_bill_changes": ("get_us_bills", ""),
     # State registers
     "search_registers": ("search_state_registers", ""),
-    "get_register_item": ("search_state_registers", ""),
+    "get_register_item": ("get_rulemaking_record", ""),
     "get_register_issues": ("search_state_registers", ""),
     "get_register_agencies": ("search_state_registers", ""),
     "get_registers_coverage": ("list_law_sources", ""),

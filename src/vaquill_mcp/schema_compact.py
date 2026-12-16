@@ -82,6 +82,10 @@ _US_PARAM_TEXT: dict[tuple[str, str], str] = {
         "refused with the list of served ones."
     ),
     ("search_legislative_history", "limit"): "Rows per page (default 20). Use 10 or less.",
+    ("search_legislative_history", "matchType"): (
+        "`words` (default, any word) or `boolean`: AND, OR, NOT, parentheses, quoted "
+        "phrases; no wildcards or proximity. Needs query."
+    ),
     (
         "get_legislative_history_document",
         "passageLimit",
@@ -165,14 +169,21 @@ _US_PARAM_TEXT: dict[tuple[str, str], str] = {
     (
         "search_session_laws",
         "query",
-    ): "Words, a quoted phrase, a citation, a code section or a bill number.",
+    ): (
+        "Words, a quoted phrase, a citation, a code section or a bill number; with queryMode "
+        "`boolean`, an expression."
+    ),
+    ("search_session_laws", "queryMode"): (
+        "`keyword` (default) or `boolean`: AND, OR, NOT, parentheses, quoted phrases, "
+        "`licens*`, `a /5 b`; matched within one passage."
+    ),
     ("search_session_laws", "state"): "Same as jurisdiction.",
     ("search_state_registers", "agency"): "Agency name contains this text.",
     ("search_state_registers", "affectedRule"): (
         "A rule the notice affects, by citation or prefix, e.g. `16 TAC`."
     ),
     ("search_state_registers", "statutoryAuthority"): (
-        "Statutory authority citation starts with this text."
+        "Statutory authority citation text, e.g. `Government Code, §2001`."
     ),
     ("search_state_registers", "docNumber"): (
         "The register's filing or document number, exact match."
@@ -240,9 +251,18 @@ _US_PARAM_TEXT: dict[tuple[str, str], str] = {
         "query",
     ): "Keywords over the notice title, body, agency and cite.",
     ("search_state_registers", "ruleAction"): "What the notice does.",
+    ("search_state_registers", "year"): (
+        "Register year; also matches notices with no issue date."
+    ),
     ("search_state_registers", "state"): "One two-letter code or a list.",
     ("search_us_bills", "state"): "One two-letter code, or `us`.",
-    ("search_us_bills", "query"): "Words, a quoted phrase or a bill number.",
+    ("search_us_bills", "query"): (
+        "Words, a quoted phrase or a bill number; with matchType `boolean`, an expression."
+    ),
+    ("search_us_bills", "matchType"): (
+        "`keyword` (default) or `boolean`: AND, OR, NOT, parentheses, quoted phrases, "
+        "`tax*`, `a /5 b`, over the latest version's text, one passage at a time."
+    ),
     ("search_us_bills", "actionFrom"): "An action on or after this date, YYYY-MM-DD.",
     ("search_us_bills", "actionTo"): "An action on or before this date, YYYY-MM-DD.",
     ("search_us_bills", "billType"): "Bill type, e.g. `hb`, `sb`, `hr`, `s`.",

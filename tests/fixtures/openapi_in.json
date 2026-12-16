@@ -1467,11 +1467,12 @@
           },
           "matchType": {
             "default": "any",
-            "description": "How query terms must appear in the provision text. `any` (the default) leaves hybrid ranking to do the work; `all` keeps only provisions containing EVERY query term; `phrase` keeps only those containing the exact phrase.\n\n\u26a0\ufe0f It narrows the ranked candidate pool rather than re-querying the index, so a `phrase` search returns phrase matches WITHIN the top candidates, not every phrase match in the corpus. For an exhaustive phrase search, narrow with the structured filters first.\n\nValues: `any`, `all`, `phrase`.",
+            "description": "How query terms must appear in the provision text. `any` (the default) leaves hybrid ranking to do the work; `all` keeps only provisions containing EVERY query term; `phrase` keeps only those containing the exact phrase; `boolean` reads `query` as a Boolean expression (AND, OR, NOT, \"phrases\", wildcards, `~N` fuzzy, `/N` and `+N` proximity, `cite( )`) answered exhaustively with an exact `total`, or refused with a 422 and no charge when it cannot be answered exactly. `boolean` never falls back to semantic results: when the keyword index is unavailable it answers 503, uncharged, and it applies to words of plain letters and digits (a to z, 0 to 9). `all` and `phrase` use that same exhaustive index when they can.\n\n\u26a0\ufe0f It narrows the ranked candidate pool rather than re-querying the index, so a `phrase` search returns phrase matches WITHIN the top candidates, not every phrase match in the corpus. For an exhaustive phrase search, narrow with the structured filters first.\n\nValues: `any`, `all`, `phrase`, `boolean`.",
             "enum": [
               "any",
               "all",
-              "phrase"
+              "phrase",
+              "boolean"
             ],
             "examples": [
               "phrase"
@@ -1764,11 +1765,44 @@
             "description": "Send as `cursor` for the next page. Null on the last page.",
             "title": "Nextcursor"
           },
+          "parsedQuery": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Present only with `matchType: \"boolean\"`: the expression as the engine read it.",
+            "title": "Parsedquery"
+          },
           "processingTimeMs": {
             "default": 0.0,
             "description": "Server time spent on this call, in milliseconds.",
             "title": "Processingtimems",
             "type": "number"
+          },
+          "queryWarnings": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Present only with `matchType: \"boolean\"` and only when the expression is valid but probably not what was meant (for example AND and OR mixed without parentheses).",
+            "title": "Querywarnings"
+          },
+          "rankingDegraded": {
+            "default": false,
+            "description": "True when the cross-encoder rerank was unavailable (rate limit or error) and the order is the fused retrieval order. `relevanceScore` is then not a cross-encoder score and `lowConfidence` is not judged. Retry for a full ranking.",
+            "title": "Rankingdegraded",
+            "type": "boolean"
           },
           "requestId": {
             "default": "",
@@ -1794,6 +1828,18 @@
             ],
             "description": "Rows across all pages when counted; null when this route does not count.",
             "title": "Total"
+          },
+          "totalIsEstimate": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Present only with `matchType: \"boolean\"`, and `true` only when the count ran past its time limit: `total` is then a lower bound. Otherwise `total` is exact.",
+            "title": "Totalisestimate"
           }
         },
         "required": [
@@ -1949,6 +1995,21 @@
               }
             ],
             "title": "Longtitle"
+          },
+          "matchContexts": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/BooleanMatchContext"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Present only with `matchType: \"boolean\"`: up to 3 passages showing where this provision satisfied the expression, in text order. `highlights` are `[start, end]` character offsets into `text`. A NOT never highlights anything. Absent when the passages could not be placed exactly; the row is still a match. Contexts never change which provisions are returned, their order or the price.",
+            "title": "Matchcontexts"
           },
           "pdfUrl": {
             "anyOf": [
@@ -3832,6 +3893,50 @@
           "file"
         ],
         "title": "Body_upload_file_api_v1_in_translation_files_post",
+        "type": "object"
+      },
+      "BooleanMatchContext": {
+        "description": "One passage of a section's text around where a Boolean expression matched.",
+        "properties": {
+          "highlights": {
+            "description": "The words that satisfied the expression, as `[start, end]` character offsets into `text` (start inclusive, end exclusive, counted in Unicode code points, so `text.slice(start, end)` in JavaScript holds only for text without astral characters; Python's `text[start:end]` always does). Sorted, never overlapping. Offsets point at the text as printed, which matching normalizes: a highlight for `section` can cover `\u00a7`, one for `caf\u00e9` can cover `CAF\u00c9` or a decomposed accent, and one for a phrase covers the whole phrase. Plain offsets, not markup, so you choose how to style them.",
+            "examples": [
+              [
+                [
+                  7,
+                  15
+                ],
+                [
+                  26,
+                  35
+                ]
+              ]
+            ],
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "title": "Highlights",
+            "type": "array"
+          },
+          "text": {
+            "description": "About 240 characters of the section's text as published, cut on word boundaries, with each run of whitespace (line breaks included) shown as one space and soft hyphens removed (a word hyphenated across a line break is joined). It can begin and end mid-sentence.",
+            "examples": [
+              "(a) An employer shall not retaliate against an employee who files a complaint"
+            ],
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "highlights"
+        ],
+        "title": "BooleanMatchContext",
         "type": "object"
       },
       "CaseBodyModel": {
@@ -9991,7 +10096,7 @@
                 "type": "null"
               }
             ],
-            "description": "A case id or an SCR reporter citation, 2 to 200 characters. Exactly one of `citation` or `caseNumber`.",
+            "description": "A case id, a neutral citation, or an SCR, AIR, SCC, SCC OnLine, SCALE, JT, Cri LJ, MANU or High Court neutral citation, 2 to 200 characters. Exactly one of `citation` or `caseNumber`.",
             "examples": [
               "2020_INSC_548"
             ],
@@ -16032,11 +16137,11 @@
     },
     "/api/v1/in/cases/resolve": {
       "get": {
-        "description": "Turn a case id, a Supreme Court Reports citation or a case number within a court\ninto the judgment it names. Exact matches only.\n\n**Cost: 2 credits.** A malformed input and a citation form the corpus does not carry\n(`(2017) 10 SCC 1`, `AIR 1973 SC 1461`, `2019 SCC OnLine Del 1234`) are not charged:\na malformed input is a 422, and an uncarried form is a 200 with `status`\n`unsupported_citation_form` and the form in `recognizedForm`, as in the batch. A backend failure is a 503 and is refunded. Every other outcome is\ncharged, including `not_found`: a confident negative is the answer.\n\nGive exactly one of `citation` or `caseNumber`. `caseNumber` needs `court`. A\n`citation` is a case id (`2020_INSC_548`), the Supreme Court's neutral citation of it\n(`2020 INSC 548`, answered as the same id), or an SCR citation in any common spelling:\n`[1982] 2 S.C.R. 186`, `(1982) 2 SCR 186`, `1982 2 SCR 186`.\n\nRead `status` before `case`. `found` is exactly one judgment. `ambiguous` means\nseveral judgments match exactly and all are in `candidates`: case numbers repeat\nacross case types, so this is common, and the route does not choose for you.",
+        "description": "Turn a case id, a Supreme Court Reports citation or a case number within a court\ninto the judgment it names. Exact matches only.\n\n**Cost: 2 credits.** A malformed input and a recognised citation that cannot be looked\nup (an incomplete one such as `(2017) SCC 1`) are not charged: a malformed input is a 422,\nand one that cannot be looked up is a 200 with `status` `unsupported_citation_form` and the\nform in `recognizedForm`, as in the batch. A backend failure is a 503 and is refunded. Every\nother outcome is charged, including `not_found`: a confident negative is the answer.\n\nGive exactly one of `citation` or `caseNumber`. `caseNumber` needs `court`. A\n`citation` is a case id (`2020_INSC_548`), the Supreme Court's neutral citation of it\n(`2020 INSC 548`, answered as the same id), an SCR citation in any common spelling\n(`[1982] 2 S.C.R. 186`, `(1982) 2 SCR 186`, `1982 2 SCR 186`), or a full AIR, SCC,\nSCC OnLine, SCALE, JT, Cri LJ, MANU or High Court neutral citation (`AIR 1973 SC 1461`,\n`(1973) 4 SCC 225`, `2019 SCC OnLine Del 1234`, `2023:KER:25530`). Those reporter forms are\nanswered from a table of how judgments cite each other, so one no judgment in the corpus\ncites is `not_found`; search by party names then.\n\nRead `status` before `case`. `found` is exactly one judgment. `ambiguous` means\nseveral judgments match exactly and all are in `candidates`: case numbers repeat\nacross case types, so this is common, and the route does not choose for you.",
         "operationId": "resolve_india_case",
         "parameters": [
           {
-            "description": "A case id (`2020_INSC_548`), its neutral citation (`2020 INSC 548`) or an SCR reporter citation (`[1982] 2 S.C.R. 186`). Exactly one of `citation` or `caseNumber`.",
+            "description": "A case id (`2020_INSC_548`), its neutral citation (`2020 INSC 548`), an SCR reporter citation (`[1982] 2 S.C.R. 186`), or a full AIR, SCC, SCC OnLine, SCALE, JT, Cri LJ, MANU or High Court neutral citation (`AIR 1973 SC 1461`, `(1973) 4 SCC 225`, `2023:KER:25530`). Exactly one of `citation` or `caseNumber`.",
             "in": "query",
             "name": "citation",
             "required": false,
@@ -16051,7 +16156,7 @@
                   "type": "null"
                 }
               ],
-              "description": "A case id (`2020_INSC_548`), its neutral citation (`2020 INSC 548`) or an SCR reporter citation (`[1982] 2 S.C.R. 186`). Exactly one of `citation` or `caseNumber`.",
+              "description": "A case id (`2020_INSC_548`), its neutral citation (`2020 INSC 548`), an SCR reporter citation (`[1982] 2 S.C.R. 186`), or a full AIR, SCC, SCC OnLine, SCALE, JT, Cri LJ, MANU or High Court neutral citation (`AIR 1973 SC 1461`, `(1973) 4 SCC 225`, `2023:KER:25530`). Exactly one of `citation` or `caseNumber`.",
               "examples": [
                 "[1982] 2 S.C.R. 186"
               ],
@@ -16214,7 +16319,7 @@
                 }
               }
             },
-            "description": "Rate limited"
+            "description": "Rate limited. `rate_limited` on a search is this key's own searches queued too long behind each other: refunded, honour `Retry-After`."
           },
           "503": {
             "content": {
@@ -16410,7 +16515,7 @@
                 }
               }
             },
-            "description": "Rate limited"
+            "description": "Rate limited. `rate_limited` on a search is this key's own searches queued too long behind each other: refunded, honour `Retry-After`."
           },
           "503": {
             "content": {
@@ -16809,7 +16914,7 @@
                 }
               }
             },
-            "description": "Rate limited"
+            "description": "Rate limited. `rate_limited` on a search is this key's own searches queued too long behind each other: refunded, honour `Retry-After`."
           },
           "503": {
             "content": {
@@ -17065,7 +17170,7 @@
                 }
               }
             },
-            "description": "Rate limited"
+            "description": "Rate limited. `rate_limited` on a search is this key's own searches queued too long behind each other: refunded, honour `Retry-After`."
           },
           "503": {
             "content": {
@@ -17198,7 +17303,7 @@
                 }
               }
             },
-            "description": "Rate limited"
+            "description": "Rate limited. `rate_limited` on a search is this key's own searches queued too long behind each other: refunded, honour `Retry-After`."
           },
           "503": {
             "content": {
@@ -17471,7 +17576,7 @@
                 }
               }
             },
-            "description": "Rate limited"
+            "description": "Rate limited. `rate_limited` on a search is this key's own searches queued too long behind each other: refunded, honour `Retry-After`."
           },
           "503": {
             "content": {
@@ -17839,7 +17944,7 @@
                 }
               }
             },
-            "description": "Rate limited"
+            "description": "Rate limited. `rate_limited` on a search is this key's own searches queued too long behind each other: refunded, honour `Retry-After`."
           },
           "503": {
             "content": {

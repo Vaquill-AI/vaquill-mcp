@@ -265,10 +265,11 @@ no amendment was RECORDED, not that the Act was never amended.
   old and new statute names: search both (IPC and BNS). A query pages to at most
   200 results. Sent with no `q`, it browses a court by decision date instead.
 - For a known case use `resolve_india_cases`: a
-  case id, a Supreme Court neutral citation (`2020 INSC 548`), an SCR citation
-  or a case number with its court. SCC, AIR and SCC OnLine citations are refused:
-  search for them instead. Read `status` first: `found`, `ambiguous` or
-  `not_found`.
+  case id, a Supreme Court neutral citation (`2020 INSC 548`), an SCR citation,
+  an AIR, SCC, SCC OnLine, SCALE, JT, Cri LJ, MANU or High Court neutral citation
+  (`AIR 1973 SC 1461`, `(1973) 4 SCC 225`, `2023:KER:25530`), or a case number with
+  its court. Read `status` first: `found`, `ambiguous` or `not_found`; for a citation
+  that is `not_found`, search by party names.
 - `list_india_courts` gives the `courtId` values the `court` filter takes.
 - `get_india_case` says what a judgment is; with `include` set to `body` it adds
   the text (check `complete`). `get_india_similar_cases`

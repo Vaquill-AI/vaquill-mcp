@@ -601,7 +601,8 @@
             "enum": [
               "any",
               "all",
-              "phrase"
+              "phrase",
+              "boolean"
             ],
             "type": "string"
           },
@@ -1338,6 +1339,14 @@
             "maximum": 50,
             "type": "integer"
           },
+          "matchType": {
+            "default": "words",
+            "enum": [
+              "words",
+              "boolean"
+            ],
+            "type": "string"
+          },
           "query": {
             "type": "string"
           },
@@ -1462,6 +1471,14 @@
             "type": "integer"
           },
           "query": {
+            "type": "string"
+          },
+          "queryMode": {
+            "default": "keyword",
+            "enum": [
+              "keyword",
+              "boolean"
+            ],
             "type": "string"
           },
           "session": {
@@ -1592,6 +1609,11 @@
           },
           "volume": {
             "type": "string"
+          },
+          "year": {
+            "maximum": 2100,
+            "minimum": 1800,
+            "type": "integer"
           }
         },
         "type": "object"
@@ -1632,6 +1654,14 @@
             "default": 10,
             "maximum": 50,
             "type": "integer"
+          },
+          "matchType": {
+            "default": "keyword",
+            "enum": [
+              "keyword",
+              "boolean"
+            ],
+            "type": "string"
           },
           "query": {
             "type": "string"

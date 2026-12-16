@@ -682,6 +682,20 @@ class TestCostInjection:
             "Cost: 15 credits (standard), 30 credits (deep)."
         )
 
+    def test_format_cost_renders_a_varying_price_as_a_range(self) -> None:
+        # India case search is billed 1 credit to browse and 2 with `q`; the row says
+        # credits=1, maximumCredits=2. Showing "1 credit" under-quoted every search.
+        entries = [
+            {"credits": 1, "maximumCredits": 2.0, "operation": "Indian Case Law Search"}
+        ]
+        assert _format_cost(entries) == "Cost: 1 to 2 credits."
+
+    def test_format_cost_ignores_a_maximum_that_is_not_higher(self) -> None:
+        entries = [{"credits": 2, "maximumCredits": 2, "operation": "X"}]
+        assert _format_cost(entries) == "Cost: 2 credits."
+        entries = [{"credits": 2, "maximumCredits": None, "operation": "X"}]
+        assert _format_cost(entries) == "Cost: 2 credits."
+
     def test_format_cost_empty(self) -> None:
         assert _format_cost([]) == ""
 
