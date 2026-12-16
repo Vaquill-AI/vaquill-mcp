@@ -255,11 +255,11 @@ def schedule_report(
     if not secret:
         return
     try:
-        from vaquill_mcp.config import get_base_url
+        from vaquill_mcp.config import get_upstream_url
 
         task = asyncio.get_running_loop().create_task(
             report_client_seen(
-                get_base_url(), secret, user_id, family, client_id, details
+                get_upstream_url(), secret, user_id, family, client_id, details
             )
         )
         _PENDING.add(task)

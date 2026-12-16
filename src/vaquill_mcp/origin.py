@@ -308,7 +308,7 @@ def build_app(origin: Origin | None = None) -> Starlette:
 
     from vaquill_mcp import __version__
     from vaquill_mcp.client_identity import make_client_stamp
-    from vaquill_mcp.config import get_base_url, get_timeout
+    from vaquill_mcp.config import get_timeout, get_upstream_url
     from vaquill_mcp.oauth import (
         BrandSkinMiddleware,
         build_auth_provider,
@@ -328,7 +328,9 @@ def build_app(origin: Origin | None = None) -> Starlette:
         return _jurisdiction_app(origin, auth=auth, resolver=resolver)
 
     create_server, fetch_costs = _resolve(origin)
-    base_url = get_base_url()
+    # Requests only: this hosted entry point shows no link built from it. The
+    # public address stays `get_base_url()`, which nothing here needs.
+    upstream_url = get_upstream_url()
     # ONE client for both servers, owned and closed HERE: the factory builds
     # none when it is handed one. The caller's key is read per request by
     # `_PerRequestBearerAuth` and is never held on the client, which serves
@@ -341,14 +343,14 @@ def build_app(origin: Origin | None = None) -> Starlette:
     # uses, because the factory builds a client only when handed none.
     user_agent = f"vaquill-mcp-remote/{__version__}"
     client = httpx2.AsyncClient(
-        base_url=base_url,
+        base_url=upstream_url,
         auth=_PerRequestBearerAuth(resolver),
         headers={"User-Agent": user_agent, "Accept": "application/json"},
         event_hooks={"request": [make_client_stamp(user_agent)]},
         timeout=httpx2.Timeout(get_timeout(), connect=10.0),
         transport=_build_transport(),
     )
-    costs = fetch_costs(base_url)
+    costs = fetch_costs(upstream_url)
 
     # TWO SERVERS, not one serving two apps, for the reason `remote_main` gives:
     # FastMCP reads `self.auth` when it builds each HTTP app, and

@@ -989,9 +989,9 @@ def build_connector_key_resolver() -> ConnectorKeyResolver | None:
                 "OAuth callers will authenticate and then fail at the first tool call"
             )
         return None
-    from vaquill_mcp.config import get_base_url
+    from vaquill_mcp.config import get_upstream_url
 
-    return ConnectorKeyResolver(get_base_url(), secret)
+    return ConnectorKeyResolver(get_upstream_url(), secret)
 
 
 # ---------------------------------------------------------------------------

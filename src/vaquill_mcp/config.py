@@ -2,7 +2,12 @@
 
 Reads settings from environment variables:
 - VAQUILL_API_KEY (required) - Your API key (sign up at https://www.vaquill.ai)
-- VAQUILL_BASE_URL (optional) - API base URL, defaults to https://api.vaquill.ai
+- VAQUILL_BASE_URL (optional) - PUBLIC API base URL, defaults to
+  https://api.vaquill.ai. Every URL a user or model is shown is built from it.
+- VAQUILL_UPSTREAM_URL (optional) - where this process SENDS its backend
+  requests, defaults to VAQUILL_BASE_URL. A hosted deployment sets it to the
+  backend's internal address (for example http://aws-backend-f6zdug:8000 on a
+  shared Docker network) to skip the public edge. It is never shown to anyone.
 - VAQUILL_TIMEOUT (optional) - Request timeout in seconds, defaults to 120
 - VAQUILL_JURISDICTION (optional) - "US" (default), "IN" or "GCC"
 """
@@ -54,6 +59,28 @@ def get_base_url() -> str:
     if not url.startswith(("http://", "https://")):
         raise ValueError(
             f"VAQUILL_BASE_URL must start with http:// or https://, got: {url!r}"
+        )
+    return url
+
+
+def get_upstream_url() -> str:
+    """The URL this process sends backend requests to.
+
+    VAQUILL_UPSTREAM_URL when set, otherwise `get_base_url()`. It is for
+    REQUESTS only: a link shown to a user or a model must be built from
+    `get_base_url()`, because an internal address means nothing outside the
+    deployment's own network.
+
+    Raises:
+        ValueError: If the URL scheme is not http or https.
+    """
+    raw = os.environ.get("VAQUILL_UPSTREAM_URL", "").strip()
+    if not raw:
+        return get_base_url()
+    url = raw.rstrip("/")
+    if not url.startswith(("http://", "https://")):
+        raise ValueError(
+            f"VAQUILL_UPSTREAM_URL must start with http:// or https://, got: {url!r}"
         )
     return url
 

@@ -1154,8 +1154,8 @@ def create_regulatory_server(
 
     `client` is supplied by a hosted entry point, which owns its credential and
     its lifetime. Without one, a client is built from the same environment the
-    stdio server reads (`VAQUILL_API_KEY`, `VAQUILL_BASE_URL`,
-    `VAQUILL_TIMEOUT`) and closed with the server.
+    stdio server reads (`VAQUILL_API_KEY`, `VAQUILL_UPSTREAM_URL` or else
+    `VAQUILL_BASE_URL`, `VAQUILL_TIMEOUT`) and closed with the server.
     """
     # The httpx2 INFO line is the full request URL: host, path and `?q=`.
     # Held down here as well as in `remote_main`, because this server must not
@@ -1168,13 +1168,13 @@ def create_regulatory_server(
 
         from vaquill_mcp import __version__
         from vaquill_mcp.client_identity import make_client_stamp
-        from vaquill_mcp.config import get_api_key, get_base_url, get_timeout
+        from vaquill_mcp.config import get_api_key, get_timeout, get_upstream_url
 
         from vaquill_mcp.remote import _build_transport
 
         user_agent = f"vaquill-mcp/{__version__}"
         owned = httpx2.AsyncClient(
-            base_url=get_base_url(),
+            base_url=get_upstream_url(),
             headers={
                 "Authorization": f"Bearer {get_api_key()}",
                 "User-Agent": user_agent,

@@ -98,7 +98,12 @@ from vaquill_mcp.concise_results import ConciseResults
 from vaquill_mcp.client_identity import make_client_stamp
 from vaquill_mcp import ops_alerts
 from vaquill_mcp.case_law_errors import CaseLawErrorGuidance, StaleNotice
-from vaquill_mcp.config import _SPEC_PATHS, get_base_url, get_timeout
+from vaquill_mcp.config import (
+    _SPEC_PATHS,
+    get_base_url,
+    get_timeout,
+    get_upstream_url,
+)
 from vaquill_mcp.instructions import instructions_for
 from vaquill_mcp.oauth import ConnectorKeyResolver
 from vaquill_mcp.ordering import DeterministicToolOrder
@@ -433,7 +438,12 @@ def create_remote_server(
     enabling OAuth on a shared instance would 401 every existing customer URL.
     `remote_main` builds one server per (jurisdiction, mount) for that reason.
     """
+    # TWO addresses for the one backend. `upstream_url` is where requests GO (the
+    # startup fetches and the shared client); it may be an internal address.
+    # `base_url` is the PUBLIC address and is the only one a user or a model is
+    # ever shown, so it is what the aliases build their canonical links from.
     base_url = get_base_url()
+    upstream_url = get_upstream_url()
     timeout = get_timeout()
     if jurisdiction not in _SPEC_PATHS:
         raise ValueError(
@@ -441,11 +451,11 @@ def create_remote_server(
         )
 
     # Same pruning as `create_server`: a deprecated alias is never a tool.
-    openapi_spec = without_deprecated_operations(_fetch_openapi_spec(base_url, jurisdiction))
+    openapi_spec = without_deprecated_operations(_fetch_openapi_spec(upstream_url, jurisdiction))
     # No API key at startup, so the public matrix is used. See
     # `_fetch_public_costs` for why that is complete rather than a compromise,
     # and why the jurisdiction has to be passed through to it explicitly.
-    cost_entries = _fetch_public_costs(base_url, jurisdiction)
+    cost_entries = _fetch_public_costs(upstream_url, jurisdiction)
     tool_costs = _build_tool_costs(openapi_spec, cost_entries)
 
     # ONE client, built here because the provider needs it at construction
@@ -453,7 +463,7 @@ def create_remote_server(
     # one inside the lifespan, which left two alive and closed only one.
     user_agent = f"vaquill-mcp-remote/{__version__}"
     client = httpx2.AsyncClient(
-        base_url=base_url,
+        base_url=upstream_url,
         auth=_PerRequestBearerAuth(resolver),
         headers={
             "User-Agent": user_agent,
@@ -471,8 +481,9 @@ def create_remote_server(
     async def _lifespan(_server: FastMCP) -> AsyncIterator[None]:
         """Close the shared httpx client on shutdown."""
         logger.info(
-            "Remote MCP server started (base_url=%s, jurisdiction=%s)",
+            "Remote MCP server started (base_url=%s, upstream_url=%s, jurisdiction=%s)",
             base_url,
+            upstream_url,
             jurisdiction,
         )
         try:
