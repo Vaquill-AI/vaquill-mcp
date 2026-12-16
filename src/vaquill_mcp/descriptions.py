@@ -1485,6 +1485,7 @@ GCC_CATALOGUE_DESCRIPTIONS: dict[str, str] = {
         "newest first, with an exact total. country takes a comma list of codes (`ae`, `sa`, "
         "`qa`, `om`, `bh`, `kw`); filter also by docType, status, taxTopic, year, number or "
         "hasText. q matches titles in Arabic or English and number forms such as `8/2017`. "
+        "A citation q (`FDL 47/2022`) lists that instrument first. "
         "hasText false lists instruments published as files only."
     ),
     "gcc_get_instrument": (

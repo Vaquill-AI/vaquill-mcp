@@ -70,7 +70,7 @@
       },
       "gcc_list_instruments": {
         "annotationTitle": "Browse GCC Instruments",
-        "description": "Browse Gulf (GCC) instruments (laws, decree-laws, decisions, regulations, guidance), newest first, with an exact total. country takes a comma list of codes (`ae`, `sa`, `qa`, `om`, `bh`, `kw`); filter also by docType, status, taxTopic, year, number or hasText. q matches titles in Arabic or English and number forms such as `8/2017`. hasText false lists instruments published as files only.",
+        "description": "Browse Gulf (GCC) instruments (laws, decree-laws, decisions, regulations, guidance), newest first, with an exact total. country takes a comma list of codes (`ae`, `sa`, `qa`, `om`, `bh`, `kw`); filter also by docType, status, taxTopic, year, number or hasText. q matches titles in Arabic or English and number forms such as `8/2017`. A citation q (`FDL 47/2022`) lists that instrument first. hasText false lists instruments published as files only.",
         "schema": {
           "properties.country.description": "Countries as lowercase ISO codes: `ae`, `sa`, `qa`, `om`, `bh`, `kw`, `gcc`...",
           "properties.country.items.description": "The six GCC member states as lowercase ISO 3166-1 alpha-2 codes, and `gcc`...",

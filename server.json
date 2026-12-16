@@ -3,7 +3,7 @@
   "name": "io.github.Vaquill-AI/vaquill-mcp",
   "title": "Vaquill AI Legal Data",
   "description": "US and Indian law as data: statutes, regulations, case law and Indian regulatory filings.",
-  "version": "0.13.0",
+  "version": "0.13.1",
   "repository": {
     "url": "https://github.com/Vaquill-AI/vaquill-mcp",
     "source": "github"
@@ -13,7 +13,7 @@
       "registryType": "pypi",
       "registryBaseUrl": "https://pypi.org",
       "identifier": "vaquill-mcp",
-      "version": "0.13.0",
+      "version": "0.13.1",
       "runtimeHint": "uvx",
       "transport": {
         "type": "stdio"
