@@ -41,6 +41,7 @@ from fastmcp.utilities.openapi.models import HTTPRoute
 from tests.test_model_facing_text_snapshot import _strings
 from vaquill_mcp import regulatory
 from vaquill_mcp.descriptions import PARAM_DESCRIPTIONS, PARAM_DESCRIPTIONS_BY_TOOL, TOOL_TITLES
+from vaquill_mcp.freshness_mask import mask
 from vaquill_mcp.instructions import instructions_for
 from vaquill_mcp.regulatory import (
     DESCRIPTIONS,
@@ -1092,18 +1093,19 @@ async def test_unfiltered_coverage_is_a_per_publisher_summary(respx_mock) -> Non
         "worstRetrievalStatus": "stale",
         "retrievalStatusCounts": {"current": 2, "stale": 1},
         "sourcesNotCurrent": [{"sourceId": "sebi.orders", "retrievalStatus": "stale"}],
-        "latestSourceCheckedAt": "2026-12-01T12:00:00.000Z",
     }
     assert rows["rbi"]["worstRetrievalStatus"] == "failing"
     assert rows["rbi"]["sourcesNotCurrent"] == [
         {"sourceId": "rbi.notifications", "retrievalStatus": "failing"}
     ]
-    # Never checked is not fine: no time, and a status that says so.
+    # Never checked is not fine: the status says so.
     assert rows["mca"]["worstRetrievalStatus"] == "never_checked"
-    assert rows["mca"]["latestSourceCheckedAt"] is None
-    # The corpus-level fields pass through, and the rows reconcile with them.
-    for key in ("publisherCount", "sourceCount", "documentCount", "corpusRefreshedAt"):
+    # The corpus-level fields pass through, and the rows reconcile with them. Our own
+    # read and refresh times never do (freshness_mask.py).
+    for key in ("publisherCount", "sourceCount", "documentCount"):
         assert out[key] == _COVERAGE[key]
+    assert "corpusRefreshedAt" not in json.dumps(out)
+    assert "CheckedAt" not in json.dumps(out)
     assert sum(r["sourceCount"] for r in rows.values()) == out["sourceCount"]
     assert sum(r["documentCount"] for r in rows.values()) == out["documentCount"]
     assert 'publisherId' in out["hint"] and 'view="sources"' in out["hint"]
@@ -1115,13 +1117,14 @@ async def test_coverage_for_one_publisher_keeps_every_source(respx_mock) -> None
     route = _route(respx_mock, "/sources", httpx.Response(200, json=one))
     result = await _server().call_tool("get_regulatory_coverage", {"publisherId": ["sebi"]})
     assert _pairs(route) == [("publisherId", "sebi")]
-    assert result.structured_content == one
+    assert result.structured_content == mask(one)
 
 
 async def test_view_sources_returns_everything_and_is_never_sent(respx_mock) -> None:
     route = _route(respx_mock, "/sources", httpx.Response(200, json=_COVERAGE))
     result = await _server().call_tool("get_regulatory_coverage", {"view": "sources"})
-    assert result.structured_content == _COVERAGE
+    assert result.structured_content == mask(_COVERAGE)
+    assert "sourceCheckedAt" not in json.dumps(result.structured_content)
     assert _pairs(route) == [], "view is ours: the upstream does not know it"
 
 

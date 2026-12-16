@@ -95,6 +95,7 @@ from vaquill_mcp.case_search_lock import CaseSearchSerializingTransport
 from vaquill_mcp.observability import ToolCallLog
 from vaquill_mcp.citation_links import CitationReadyResults
 from vaquill_mcp.concise_results import ConciseResults
+from vaquill_mcp.freshness_mask import FreshnessMask
 from vaquill_mcp.client_identity import make_client_stamp
 from vaquill_mcp import ops_alerts
 from vaquill_mcp.case_law_errors import CaseLawErrorGuidance, StaleNotice
@@ -118,6 +119,7 @@ from vaquill_mcp.server import (
     _fetch_openapi_spec,
     _fetch_public_costs,
     _make_customize_component,
+    provider_path_options,
     published_tool_names,
     tool_price_map,
     without_deprecated_operations,
@@ -540,6 +542,7 @@ def create_remote_server(
             # Same reason as the stdio server: the live API is the source of
             # truth and some fields are nullable in practice but not declared.
             validate_output=False,
+            **provider_path_options(),
         )
     )
 
@@ -558,6 +561,9 @@ def create_remote_server(
         # Opt-in response_format=concise, inside StaleNotice for the same reason.
         server.add_middleware(ConciseResults())
         server.add_middleware(CitationReadyResults())
+    # Drops our own refresh and measurement times from every result (freshness_mask.py).
+    # Inside every layer that rebuilds a result, so they all see the masked form.
+    server.add_middleware(FreshnessMask())
     # Innermost of all: one log line per call, and it sees upstream errors unrewritten. It
     # leaves the result alone, so CitationReadyResults' rebuild is unaffected.
     server.add_middleware(ToolCallLog(server.name))

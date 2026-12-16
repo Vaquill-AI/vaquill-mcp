@@ -225,6 +225,30 @@ async def test_fetch_of_a_files_only_article_says_so(
     assert "[Arabic" not in payload["text"]
 
 
+async def test_fetch_reads_a_gulf_wide_id_directly(
+    monkeypatch: pytest.MonkeyPatch, respx_mock
+) -> None:
+    """A `GCC_` id (three letters, a Gulf-wide instrument) is an id, never sent to resolve.
+
+    No resolve route is mocked, so a call to it fails the test.
+    """
+    server = _server("GCC", monkeypatch, respx_mock)
+    route = respx_mock.get(f"{_BASE}/api/v1/gcc/provisions/GCC_GCCSG_12_M1").mock(
+        return_value=httpx.Response(
+            200,
+            json={
+                "instrument": _INSTRUMENT,
+                "provision": {
+                    "provisionId": "GCC_GCCSG_12_M1",
+                    "texts": [{"language": "ar", "binding": True, "ordinal": 1, "text": "نص"}],
+                },
+            },
+        )
+    )
+    await server.call_tool("fetch", {"id": "GCC_GCCSG_12_M1"})
+    assert route.called
+
+
 async def test_fetch_by_citation_resolves_first(
     monkeypatch: pytest.MonkeyPatch, respx_mock
 ) -> None:

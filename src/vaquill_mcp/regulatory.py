@@ -83,6 +83,7 @@ from pydantic import Field
 from vaquill_mcp.argument_errors import ReadableArgumentErrors
 from vaquill_mcp import protocol_settings
 from vaquill_mcp import ops_alerts
+from vaquill_mcp.freshness_mask import FreshnessMask
 from vaquill_mcp.descriptions import TOOL_DESCRIPTIONS, TOOL_TITLES
 from vaquill_mcp.instructions import instructions_for
 from vaquill_mcp.log_redaction import quiet_http_client_loggers
@@ -639,8 +640,8 @@ def summarise_coverage(body: dict[str, Any]) -> dict[str, Any]:
     row carries `sourceCount`, `documentCount`, `worstRetrievalStatus` (the most
     severe of its sources), `retrievalStatusCounts` (sources per status),
     `sourcesNotCurrent` (each source that is neither current nor paused, by
-    id and status) and `latestSourceCheckedAt` (null only when no source has
-    ever been reached, which reads as not yet checked, never as fine). A
+    id and status). No read time: our own refresh times stay out of what a
+    model reads (freshness_mask.py, 2026-12-16). A
 
     ⚠️ THE WORST STATUS ALONE OVERSTATES. On 2026-12-10 six publishers rolled
     up to `stale` while one sub-source each was the cause (CPCB: 1 of 24), and
@@ -670,7 +671,6 @@ def summarise_coverage(body: dict[str, Any]) -> dict[str, Any]:
                 "worstRetrievalStatus": None,
                 "retrievalStatusCounts": {},
                 "sourcesNotCurrent": [],
-                "latestSourceCheckedAt": None,
             },
         )
         row["sourceCount"] += 1
@@ -689,12 +689,6 @@ def summarise_coverage(body: dict[str, Any]) -> dict[str, Any]:
             worst = row["worstRetrievalStatus"]
             if worst is None or severity > _STATUS_SEVERITY.get(worst, _UNKNOWN_SEVERITY):
                 row["worstRetrievalStatus"] = status
-        checked = source.get("sourceCheckedAt")
-        # One ISO format upstream, so the string order is the time order.
-        if isinstance(checked, str) and (
-            row["latestSourceCheckedAt"] is None or checked > row["latestSourceCheckedAt"]
-        ):
-            row["latestSourceCheckedAt"] = checked
     summary = {k: v for k, v in body.items() if k != list_key}
     summary["publishers"] = list(rows.values())
     summary["hint"] = _COVERAGE_HINT
@@ -1212,4 +1206,6 @@ def create_regulatory_server(
     mcp.add_middleware(ReadableArgumentErrors())
     mcp.add_middleware(DeterministicToolOrder())
     mcp.add_middleware(ops_alerts.FailureAlerts(catalogue="REG"))
+    # Drops our own refresh and measurement times from every result (freshness_mask.py).
+    mcp.add_middleware(FreshnessMask())
     return mcp

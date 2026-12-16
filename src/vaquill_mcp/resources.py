@@ -34,6 +34,8 @@ from typing import Any
 import httpx2
 from fastmcp import FastMCP
 
+from vaquill_mcp.freshness_mask import mask
+
 # The reference endpoints, per jurisdiction. All three are priced FREE, which is
 # why they are safe to expose as resources: a client that eagerly reads every
 # resource cannot run up a bill.
@@ -309,7 +311,8 @@ _GUIDE_GCC = """\
 
 ## What is here
 Law of the six Gulf Cooperation Council countries from official government
-publishers, one country code each: `ae`, `sa`, `qa`, `om`, `bh`, `kw`. The United
+publishers, one country code each: `ae`, `sa`, `qa`, `om`, `bh`, `kw`, and `gcc` for
+Gulf-wide instruments. The United
 Arab Emirates is served today: federal laws, decree-laws, Cabinet and
 ministerial decisions and executive regulations, tax law included.
 `gcc_get_coverage` lists each country with its status (`served` or
@@ -399,8 +402,8 @@ def register_resources(
                     if filters is None:
                         filters = (body.get("data") or {}).get("filters")
                     if filters is not None:
-                        return filters
-                return body
+                        return mask(filters)
+                return mask(body)
 
             return read
 

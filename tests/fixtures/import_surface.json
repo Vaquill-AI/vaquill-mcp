@@ -81,6 +81,7 @@
       "get_jurisdiction",
       "get_spec_url",
       "get_timeout",
+      "get_upstream_url",
       "os"
     ]
   },
@@ -308,6 +309,7 @@
       "CredentialErrors",
       "DeterministicToolOrder",
       "FastMCP",
+      "FreshnessMask",
       "Generator",
       "MissingApiKey",
       "OpenAPIProvider",
@@ -349,6 +351,7 @@
       "get_base_url",
       "get_http_request",
       "get_timeout",
+      "get_upstream_url",
       "hand_written_costs",
       "httpx2",
       "instructions_for",
@@ -358,6 +361,7 @@
       "ops_alerts",
       "os",
       "protocol_settings",
+      "provider_path_options",
       "published_tool_names",
       "register_aliases",
       "register_prompts",
@@ -406,6 +410,7 @@
       "annotations",
       "guide_for",
       "httpx2",
+      "mask",
       "reference_uris",
       "register_resources"
     ]
@@ -438,6 +443,7 @@
       "CredentialErrors",
       "DeterministicToolOrder",
       "FastMCP",
+      "FreshnessMask",
       "GCC_READ_ONLY_POSTS",
       "GCC_TOOL_ROUTES",
       "HTTPRoute",
@@ -507,6 +513,7 @@
       "get_timeout",
       "hand_written_costs",
       "httpx2",
+      "inspect",
       "instructions_for",
       "is_deprecated_operation",
       "is_excluded_route",
@@ -515,6 +522,7 @@
       "logging",
       "make_client_stamp",
       "protocol_settings",
+      "provider_path_options",
       "published_tool_names",
       "re",
       "register_aliases",

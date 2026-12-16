@@ -1471,7 +1471,8 @@ GCC_CATALOGUE_DESCRIPTIONS: dict[str, str] = {
         "Keyword search over the article text of Gulf (GCC) instruments, in Arabic or English "
         "(language `auto` searches Arabic when the query has an Arabic letter). Each hit is one "
         "article in one language with an excerpt, its instrument and country, and whether that "
-        "text is binding. Filter by country, docType, status, taxTopic, year or instrument ids; "
+        "text is binding. Filter by country, jurisdiction, docType, status, taxTopic, year or "
+        "instrument ids; `matched` says whether every word matched or only some. "
         "limit 0 returns the count only. For a citation use gcc_resolve_citations."
     ),
     "gcc_list_instruments": (
@@ -1509,13 +1510,15 @@ GCC_CATALOGUE_DESCRIPTIONS: dict[str, str] = {
         "Resolve up to 50 citations to Gulf (GCC) instruments, in Arabic or English, such as "
         "`Federal Decree-Law No. (8) of 2017` or `Article 14 of Federal Decree-Law No. 8 of "
         "2017`. Each answer is resolved (instrumentId, plus provisionId when an article is "
-        "named), ambiguous (with candidates), not_found or unparsed. Unparsed citations are "
-        "free. Start here when the user names an instrument."
+        "named), ambiguous (with candidates), not_found or unparsed; alsoIn lists the same "
+        "instrument from another publisher. country reads every citation as one "
+        "country's law. Unparsed citations are free. Start here when the user names an "
+        "instrument."
     ),
     "gcc_get_coverage": (
         "What the GCC corpus holds: each country with its status (served or not_started), "
         "sources, document types with counts (in force, with Arabic text, with English text, "
-        "files only), years covered, when it was last collected, and the values every filter "
+        "files only), years covered and the values every filter "
         "accepts. Free. Check it before telling the user something is not in the corpus."
     ),
     "get_credit_balance": (

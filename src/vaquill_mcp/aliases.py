@@ -376,11 +376,12 @@ def _register_in(mcp: FastMCP, client: httpx2.AsyncClient, base_url: str) -> Non
         }
 
 
-# A GCC id names its country first (`AE_UAELEG_1227`), then the source and the publisher's id.
+# A GCC id names its country first (`AE_UAELEG_1227`, or `GCC_` for a Gulf-wide instrument), then
+# the source and the publisher's id.
 # A provision id adds one more segment (`AE_UAELEG_1227_M14036`). Built from publisher ids,
 # never minted, so the shape is stable (docs/uae/prd/PRD-02 in the backend repo).
-_GCC_INSTRUMENT_ID_RE = re.compile(r"^([A-Z]{2})_[A-Z0-9]+_[A-Za-z0-9.-]+$")
-_GCC_PROVISION_ID_RE = re.compile(r"^([A-Z]{2})_[A-Z0-9]+_[A-Za-z0-9.-]+_[A-Za-z0-9.-]+$")
+_GCC_INSTRUMENT_ID_RE = re.compile(r"^([A-Z]{2,3})_[A-Z0-9]+_[A-Za-z0-9.-]+$")
+_GCC_PROVISION_ID_RE = re.compile(r"^([A-Z]{2,3})_[A-Z0-9]+_[A-Za-z0-9.-]+_[A-Za-z0-9.-]+$")
 
 _GCC_LANGUAGE_NAMES = {"ar": "Arabic", "en": "English"}
 

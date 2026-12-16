@@ -23,8 +23,9 @@ servers), then give it a curated description and title in `descriptions.GCC_CATA
 from __future__ import annotations
 
 #: The country codes the backend's `country` filter accepts, in the order the coverage route
-#: lists them. Copy and tests read this; the backend's 422 is the authority.
-GCC_COUNTRY_CODES: tuple[str, ...] = ("ae", "sa", "qa", "om", "bh", "kw")
+#: lists them: the six member states, then `gcc` for Gulf-wide instruments. Copy and tests read
+#: this; the backend's 422 is the authority.
+GCC_COUNTRY_CODES: tuple[str, ...] = ("ae", "sa", "qa", "om", "bh", "kw", "gcc")
 
 #: Where every GCC route sits.
 GCC_API_PREFIX = "/api/v1/gcc"

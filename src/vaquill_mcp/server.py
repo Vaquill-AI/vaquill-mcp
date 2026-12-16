@@ -8,6 +8,7 @@ reflect any API changes without a package update.
 """
 
 import contextlib
+import inspect
 import logging
 import re
 import time
@@ -40,6 +41,7 @@ from vaquill_mcp.case_search_lock import CaseSearchSerializingTransport
 from vaquill_mcp.observability import ToolCallLog
 from vaquill_mcp.citation_links import CitationReadyResults
 from vaquill_mcp.concise_results import ConciseResults
+from vaquill_mcp.freshness_mask import FreshnessMask
 from vaquill_mcp.client_identity import make_client_stamp
 from vaquill_mcp.case_law_errors import CaseLawErrorGuidance, StaleNotice
 from vaquill_mcp.config import (
@@ -114,6 +116,20 @@ _FUNC_OVERRIDES: dict[str, str] = {
     "list_judges": "list_us_judges",
     "batch_opinions": "get_us_opinions_batch",
 }
+
+
+def provider_path_options() -> dict[str, bool]:
+    """Keyword arguments that keep ids with a "/" reaching the API.
+
+    fastmcp 4.2.10 refuses a path parameter that contains "/" unless the provider is built
+    with `allow_path_slashes=True`; earlier 4.x releases accept it and have no such argument.
+    Our ids carry slashes (a session law, a legislative-history document), and the provider
+    still percent-encodes each one as before, so passing the flag only restores what 4.2.7 did.
+    Read from the signature so one build works on every fastmcp the package allows.
+    """
+    if "allow_path_slashes" in inspect.signature(OpenAPIProvider).parameters:
+        return {"allow_path_slashes": True}
+    return {}
 
 
 def _derive_mcp_names(spec: dict) -> dict[str, str]:
@@ -1169,6 +1185,7 @@ def create_server(jurisdiction: str | None = None) -> FastMCP:
         # Some fields (e.g., citation network treatmentType) can be null in
         # practice even though the OpenAPI enum doesn't declare it nullable.
         validate_output=False,
+        **provider_path_options(),
     )
     mcp.add_provider(provider)
 
@@ -1186,6 +1203,9 @@ def create_server(jurisdiction: str | None = None) -> FastMCP:
         # Opt-in response_format=concise, inside StaleNotice for the same reason.
         mcp.add_middleware(ConciseResults())
         mcp.add_middleware(CitationReadyResults())
+    # Drops our own refresh and measurement times from every result (freshness_mask.py).
+    # Inside every layer that rebuilds a result, so they all see the masked form.
+    mcp.add_middleware(FreshnessMask())
     # Innermost of all: one log line per call, and it sees upstream errors unrewritten. It
     # leaves the result alone, so CitationReadyResults' rebuild is unaffected.
     mcp.add_middleware(ToolCallLog(mcp.name))
