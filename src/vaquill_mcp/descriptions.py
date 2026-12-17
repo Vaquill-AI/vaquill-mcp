@@ -581,10 +581,10 @@ PARAM_DESCRIPTIONS_BY_TOOL: dict[tuple[str, str], str] = {
         "no parties and some forums only the petitioner: use q for the title."
     ),
     ("list_india_tribunal_matters", "scope"): (
-        "With q: `metadata` (default, 2 credits) searches title, parties and case "
-        "number; `text` (3 credits) the parsed text of documents, with snippets and "
-        "page numbers; `all` (3 credits) both. Text coverage is partial: see "
-        "textCoverage on list_india_tribunal_forums."
+        "With q: `metadata` (default) searches title, parties and case "
+        "number, `text` the parsed text of documents, with snippets and "
+        "page numbers, `all` both. Text coverage is partial: see textCoverage "
+        "on list_india_tribunal_forums."
     ),
     ("india_act_record", "amendmentsType"): (
         "With include=amendments: keep one footnote class. Nominal and verbal "
@@ -781,9 +781,9 @@ PARAM_DESCRIPTIONS_BY_TOOL: dict[tuple[str, str], str] = {
     ("search_us_statutes", "includeBody"): (
         "Return each hit's full text inline on `body`, instead of one "
         "`/section/{actId}/body` call per hit. Buys latency, not a discount: the "
-        "4-credit search PLUS 6 credits for every row that returns text, so ten "
-        "rows is 64. ⚠️ It multiplies with `limit`; 50 rows is 304 credits in one "
-        "call. Rows with no text are not charged, so read `creditsConsumed`. "
+        "search price PLUS the body price for every row that returns text, see "
+        "get_credit_usage. ⚠️ It multiplies with `limit`, so a large limit makes one "
+        "expensive call. Rows with no text are not charged, so read `creditsConsumed`. "
         "Prefer this over a bigger `excerptChars`: an excerpt is windowed around "
         "the match and can start mid-section, so it is not safe to quote."
     ),
