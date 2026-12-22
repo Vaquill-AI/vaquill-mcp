@@ -182,7 +182,7 @@ TOOL_DESCRIPTIONS: dict[str, str] = {
         "measured defect keeps it back, so read the source instead."
     ),
     "search_session_laws": (
-        "Keyword search (BM25, not semantic) over the ENACTED text of US state "
+        "Keyword search (not semantic) over the ENACTED text of US state "
         "session laws, best first, each with the passage that matched and a "
         "snippet. Send plain words, a quoted phrase (verbatim), a citation, a "
         "code section or a bill number. Words must match the act's own "
