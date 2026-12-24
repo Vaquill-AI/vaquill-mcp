@@ -899,9 +899,6 @@
     "get_local_law_sections": {
       "inputSchema": {
         "properties": {
-          "bodyOffset": {
-            "type": "integer"
-          },
           "fields": {
             "default": "full",
             "enum": [
@@ -915,10 +912,6 @@
               "type": "string"
             },
             "type": "array"
-          },
-          "maxChars": {
-            "default": 25000,
-            "type": "integer"
           }
         },
         "required": [
@@ -988,18 +981,6 @@
           },
           "include": {
             "items": {
-              "enum": [
-                "section",
-                "body",
-                "definitions",
-                "changes",
-                "citedBy",
-                "cases",
-                "rulemaking",
-                "enactments",
-                "registerNotices",
-                "crossState"
-              ],
               "type": "string"
             },
             "type": "array"
@@ -1081,16 +1062,6 @@
     "list_law_sources": {
       "inputSchema": {
         "properties": {
-          "include": {
-            "items": {
-              "enum": [
-                "codes",
-                "billFacets",
-                "agencies"
-              ]
-            },
-            "type": "array"
-          },
           "state": {
             "type": "string"
           }
@@ -1358,29 +1329,6 @@
           },
           "docTypes": {
             "items": {
-              "enum": [
-                "speech",
-                "hearing",
-                "report",
-                "print",
-                "executive_order",
-                "proclamation",
-                "fiscal_note",
-                "bill_analysis",
-                "order",
-                "decision",
-                "form",
-                "instruction",
-                "act",
-                "treaty_doc",
-                "memorandum",
-                "determination",
-                "notice",
-                "opinion",
-                "minutes",
-                "regulation",
-                "other"
-              ],
               "type": "string"
             },
             "maxItems": 20,
@@ -1604,14 +1552,6 @@
             "maximum": 100,
             "type": "integer"
           },
-          "matchType": {
-            "default": "keyword",
-            "enum": [
-              "keyword",
-              "boolean"
-            ],
-            "type": "string"
-          },
           "noticeType": {
             "type": "string"
           },
@@ -1733,7 +1673,10 @@
             "type": "string"
           },
           "state": {
-            "type": "string"
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           },
           "status": {
             "items": {

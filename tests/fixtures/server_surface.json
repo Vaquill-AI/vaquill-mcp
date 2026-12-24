@@ -587,7 +587,7 @@
         "openWorldHint": false,
         "readOnlyHint": true,
         "tags": [
-          "US Section Context",
+          "US Statutes",
           "legal-research",
           "vaquill"
         ]
@@ -599,7 +599,7 @@
         "openWorldHint": false,
         "readOnlyHint": true,
         "tags": [
-          "US Section Context",
+          "US Statutes",
           "legal-research",
           "vaquill"
         ]
@@ -731,7 +731,7 @@
         "openWorldHint": false,
         "readOnlyHint": true,
         "tags": [
-          "US Courts and Judges",
+          "US Case Law",
           "legal-research",
           "vaquill"
         ]
