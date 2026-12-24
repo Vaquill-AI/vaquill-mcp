@@ -12,7 +12,7 @@ Vaquill also publishes hosted MCP servers for Indian law and for Indian regulato
 
 ### Prerequisites
 
-Sign up at [app.vaquill.ai/auth/signup](https://app.vaquill.ai/auth/signup) to get your API key (new accounts get 1,000 free API credits, no card required). Steps for AI agents: [vaquill.ai/agents](https://www.vaquill.ai/agents).
+Sign up at [app.vaquill.ai/auth/signup](https://app.vaquill.ai/auth/signup) to get your API key (new accounts get 2,000 free API credits, no card required). Steps for AI agents: [vaquill.ai/agents](https://www.vaquill.ai/agents).
 
 ### Three hosted servers
 

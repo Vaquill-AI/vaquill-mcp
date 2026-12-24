@@ -49,6 +49,12 @@ def test_heading_is_led_by_the_citation_and_the_rule_is_idempotent() -> None:
     assert present_records(once) == once
 
 
+def test_a_document_cited_by_its_own_title_is_not_named_twice() -> None:
+    title = "Health Breach Notification Rule: The Basics for Business"
+    cite = f"FTC Business guidance: {title}"
+    assert present_records(_record(citationShort=cite, title=title))["title"] == cite
+
+
 async def test_middleware_rewrites_structured_and_text_content() -> None:
     server = FastMCP("t")
     server.add_middleware(CitationReadyResults())

@@ -382,19 +382,25 @@
       "Route",
       "Starlette",
       "_ALL_METHODS",
+      "_DATA_PROBE_TIMEOUT_S",
+      "_DATA_PROBE_TTL_S",
       "_MOUNTS",
       "_RETIRED_PREFIXES",
       "__annotations__",
       "annotations",
+      "asyncio",
       "build_app",
       "challenge_routes",
       "contextlib",
+      "get_base_url",
+      "httpx2",
       "init_sentry",
       "install_key_redaction",
       "logger",
       "logging",
       "main",
-      "os"
+      "os",
+      "time"
     ]
   },
   "resources": {

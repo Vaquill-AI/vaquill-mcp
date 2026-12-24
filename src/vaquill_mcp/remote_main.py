@@ -74,15 +74,19 @@ Environment variables:
 
 from __future__ import annotations
 
+import asyncio
 import contextlib
 import logging
 import os
+import time
 from collections.abc import AsyncIterator
 
+import httpx2
 from starlette.applications import Starlette
 from starlette.responses import JSONResponse
 from starlette.routing import Mount, Route
 
+from vaquill_mcp.config import get_base_url
 from vaquill_mcp.domain_verification import challenge_routes
 from vaquill_mcp.log_redaction import install_key_redaction
 from vaquill_mcp.observability import init_sentry
@@ -136,6 +140,11 @@ _MOUNTS: tuple[tuple[str, str], ...] = (("US", ""),)
 # `/in`. The path can carry a `vq_key_` key, so it is never logged.
 _RETIRED_PREFIXES: tuple[tuple[str, str], ...] = (("/in", "https://in-mcp.vaquill.ai"),)
 _ALL_METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS", "HEAD"]
+
+# `/health/data` is public and unauthenticated, so one answer is reused for this
+# long instead of turning every hit into an API call.
+_DATA_PROBE_TTL_S = 10.0
+_DATA_PROBE_TIMEOUT_S = 8.0
 
 
 def build_app() -> Starlette:
@@ -261,6 +270,34 @@ def build_app() -> Starlette:
             }
         )
 
+    data_probe_lock = asyncio.Lock()
+    data_probe: tuple[float, bool] | None = None
+
+    async def health_data(_request):
+        """200 only while the Data API behind every tool can read its data.
+
+        For the public status page. `/health` stays liveness only, because
+        Docker restarts on it and a restart does not cure a data outage.
+        """
+        nonlocal data_probe
+        async with data_probe_lock:
+            if data_probe is None or time.monotonic() >= data_probe[0]:
+                try:
+                    async with httpx2.AsyncClient(
+                        timeout=_DATA_PROBE_TIMEOUT_S
+                    ) as client:
+                        upstream = await client.get(f"{get_base_url()}/health/data")
+                    ok = upstream.status_code == 200
+                except httpx2.HTTPError as exc:
+                    logger.warning("Data probe failed: %s", type(exc).__name__)
+                    ok = False
+                data_probe = (time.monotonic() + _DATA_PROBE_TTL_S, ok)
+            ok = data_probe[1]
+        return JSONResponse(
+            {"status": "ok" if ok else "unavailable", "service": "vaquill-mcp"},
+            status_code=200 if ok else 503,
+        )
+
     def _retired_prefix_route(prefix: str, new_origin: str) -> list[Route]:
         async def moved(request):
             rest = request.path_params.get("rest", "")
@@ -317,6 +354,7 @@ def build_app() -> Starlette:
     return Starlette(
         routes=[
             Route("/health", health),
+            Route("/health/data", health_data),
             *challenge_routes(),
             *asset_routes(),
             *retired_routes,

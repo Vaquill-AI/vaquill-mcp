@@ -214,7 +214,7 @@
       "status": 200
     },
     "mountedRoutesOAuthOff": {
-      "6:/s": [
+      "7:/s": [
         {
           "index": 0,
           "kind": "Route",
@@ -231,7 +231,7 @@
           "path": "/health"
         }
       ],
-      "7:/": [
+      "8:/": [
         {
           "index": 0,
           "kind": "Route",
@@ -266,7 +266,7 @@
           "GET",
           "HEAD"
         ],
-        "path": "/.well-known/openai-apps-challenge"
+        "path": "/health/data"
       },
       {
         "index": 2,
@@ -275,7 +275,7 @@
           "GET",
           "HEAD"
         ],
-        "path": "/icon.png"
+        "path": "/.well-known/openai-apps-challenge"
       },
       {
         "index": 3,
@@ -284,21 +284,16 @@
           "GET",
           "HEAD"
         ],
-        "path": "/favicon.ico"
+        "path": "/icon.png"
       },
       {
         "index": 4,
         "kind": "Route",
         "methods": [
-          "DELETE",
           "GET",
-          "HEAD",
-          "OPTIONS",
-          "PATCH",
-          "POST",
-          "PUT"
+          "HEAD"
         ],
-        "path": "/in"
+        "path": "/favicon.ico"
       },
       {
         "index": 5,
@@ -312,16 +307,30 @@
           "POST",
           "PUT"
         ],
-        "path": "/in/{rest:path}"
+        "path": "/in"
       },
       {
         "index": 6,
+        "kind": "Route",
+        "methods": [
+          "DELETE",
+          "GET",
+          "HEAD",
+          "OPTIONS",
+          "PATCH",
+          "POST",
+          "PUT"
+        ],
+        "path": "/in/{rest:path}"
+      },
+      {
+        "index": 7,
         "kind": "Mount",
         "methods": null,
         "path": "/s"
       },
       {
-        "index": 7,
+        "index": 8,
         "kind": "Mount",
         "methods": null,
         "path": ""
@@ -329,7 +338,7 @@
     ]
   },
   "vaquill_mcp.remote_main#oauth_on": {
-    "6:/s": [
+    "7:/s": [
       {
         "index": 0,
         "kind": "Route",
@@ -346,7 +355,7 @@
         "path": "/health"
       }
     ],
-    "7:/": [
+    "8:/": [
       {
         "index": 0,
         "kind": "Route",

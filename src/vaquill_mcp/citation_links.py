@@ -48,6 +48,8 @@ def citation_title(record: dict[str, Any]) -> str | None:
         return cite
     if cite.lower() in heading.lower():
         return heading
+    if heading.strip().lower() in cite.lower():
+        return cite  # guidance cited by its own title ("FTC Business guidance: <title>")
     return f"{cite}: {heading}"
 
 
