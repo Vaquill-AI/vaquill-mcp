@@ -519,9 +519,9 @@ PARAM_DESCRIPTIONS_BY_TOOL: dict[tuple[str, str], str] = {
     ),
     ("count_statute_sections", "excludeRepealed"): (
         "Only sections with an affirmatively dead status are excluded. "
-        "Sections with no recorded status are kept. US Code uses a stored "
-        "annual edition, so sections repealed after that edition closed are "
-        "still counted."
+        "Sections with no recorded status are kept. US Code follows the current "
+        "release point, so a section repealed after it closed is counted until "
+        "the next refresh."
     ),
     ("get_section_changes", "sinceId"): (
         "Return only changes with an `id` greater than this, to poll forward. Implies "
@@ -675,14 +675,15 @@ PARAM_DESCRIPTIONS_BY_TOOL: dict[tuple[str, str], str] = {
     # long version; each one below keeps the fact a CALLER cannot guess and drops
     # the rest.
     ("get_us_statute_section_text", "asOf"): (
-        "Text as it stood on this date (`YYYY-MM-DD`), same cost. Read `asOf.engine` "
-        "first. `observed_change` is a RECONSTRUCTION from observed changes, not an "
-        "archive: `asOf.isBounded` true means no change affecting the date was observed, "
-        "limited by when capture began, not by the law. `stored_edition` (U.S. Code, "
-        "CFR_ANNUAL, Copyright Compendium, OFAC FAQs) is a held published edition, and "
-        "there `isBounded` true means the date is inside one; the U.S. Code holds two "
-        "dates, so most are out of coverage. A section we cannot rebuild, or a date no "
-        'held edition governs, returns `source: "unavailable"` with no text and is refunded.'
+        "Text as it stood on this date (`YYYY-MM-DD`), same cost. A future date returns "
+        "the text the publisher already prints for that day, when we hold it. For a past "
+        "date read `asOf.engine` first. `observed_change` is a RECONSTRUCTION from "
+        "observed changes, not an archive: `asOf.isBounded` true means no change "
+        "affecting the date was observed, limited by when capture began, not by the law. "
+        "`stored_edition` (U.S. Code, CFR_ANNUAL, Copyright Compendium, OFAC FAQs) is a "
+        "held published edition, and there `isBounded` true means the date is inside "
+        "one. A section we cannot rebuild, or a date no held text covers, returns "
+        '`source: "unavailable"` with no text and is refunded.'
     ),
     ("get_us_statute_section_text", "pinpoint"): (
         "Return one subsection in `pinpoint` beside the whole body. Parenthesised "
@@ -697,9 +698,11 @@ PARAM_DESCRIPTIONS_BY_TOOL: dict[tuple[str, str], str] = {
         "same price. `all` adds `markdown` (a third full copy, opt-in). `markdown` "
         "returns only `markdown`, falling back to `plain` with a `note` when the "
         "section has no structured rendering. `content` and `operative` return only "
-        "the split text, about 1 KB instead of 30 KB on a long section, but ONLY "
-        "United States Code sections can be split: elsewhere they return `plain` with a "
-        "`note`, and `content` is null, so read `note` instead of assuming it is empty."
+        "the split text, about 1 KB instead of 30 KB on a long section. The split covers "
+        "US Code, CFR, state statute, state constitution, state court rule and some "
+        "federal rule sections. A section that cannot be split, including every state "
+        "regulation, returns `plain` with a `note` and a null `content`, so read `note` "
+        "instead of assuming it is empty."
     ),
     ("search_us_statutes", "layout"): (
         "Line breaks in each inline `body`, read only with includeBody. `reflowed` "
