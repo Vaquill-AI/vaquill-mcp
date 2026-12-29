@@ -685,8 +685,8 @@
           "properties.department.description": "A regulator slug (`sebi`, `rbi`) or a state department name.",
           "properties.excludeRepealed.description": "Drop provisions whose act the publisher records as repealed or spent.",
           "properties.hasGazette.description": "Browse only: acts with (true) or without the Gazette copy.",
-          "properties.isSubordinate.description": "true: rules, notifications and orders only; false: principal acts only.",
-          "properties.legalSubject.description": "Subject classifications.",
+          "properties.isSubordinate.description": "Needs `query`. true: rules and orders only; false: principal acts.",
+          "properties.legalSubject.description": "Subject classifications. Needs `query`.",
           "properties.legalSubject.items.enum": [
             "administrative_law",
             "banking_finance",
@@ -703,7 +703,7 @@
             "property_law",
             "tax_law"
           ],
-          "properties.limit.description": "Results per page.",
+          "properties.limit.description": "Results per page: at most 50 with `query`, 100 browsing.",
           "properties.matchType.default": "any",
           "properties.matchType.description": "One of `any` (default, ranked by meaning), `all` (every word), `phrase` (the...",
           "properties.matchType.enum": [
@@ -722,7 +722,7 @@
             "declaratory"
           ],
           "properties.query.description": "Words or a question; omit to browse acts by the filters.",
-          "properties.sectionNumber.description": "Exact section number, e.g. `498A`.",
+          "properties.sectionNumber.description": "Exact section number, e.g. `498A`. Needs `query`.",
           "properties.sectionType.description": "Filter by structural kind of the passage.",
           "properties.sectionType.items.enum": [
             "amendment_provision",
@@ -767,7 +767,7 @@
           "properties.decidedFrom.description": "Earliest decision date, inclusive, as YYYY-MM-DD.",
           "properties.decidedTo.description": "Latest decision date, inclusive, as YYYY-MM-DD. Not before `decidedFrom`.",
           "properties.limit.default": 10,
-          "properties.limit.description": "Results per page.",
+          "properties.limit.description": "Results per page: at most 50 with `q`, 100 browsing.",
           "properties.order.description": "Browse only (no `q`): newest first or oldest first, default `decided_desc`.",
           "properties.order.enum": [
             "decided_desc",
@@ -1124,7 +1124,7 @@
         "description": "The text of one US law section by actId. format 'markdown' gives one copy with tables and image links. A section printed only as images answers bodyUnavailable: true, not charged. Get the actId from search_us_statutes or resolve_citations.",
         "schema": {
           "properties.act_id.description": "Section id (actId), e.g. `USC_T42_C21_S1983`.",
-          "properties.asOf.description": "Text as it stood on this date (`YYYY-MM-DD`), same cost.",
+          "properties.asOf.description": "Text as it stood on this date (`YYYY-MM-DD`), same cost. Not with `pinpoint`.",
           "properties.format.default": "both",
           "properties.format.description": "Which representations to return.",
           "properties.format.enum": [
@@ -1142,7 +1142,7 @@
             "reflowed",
             "source"
           ],
-          "properties.pinpoint.description": "Return one subsection in `pinpoint` beside the whole body."
+          "properties.pinpoint.description": "One subsection, e.g. `(c)(1)`, no section number. Not with `asOf`."
         },
         "title": "Statute Section Text"
       },
@@ -1616,7 +1616,7 @@
             "in_chambers",
             "relating_to"
           ],
-          "properties.query.description": "Plain words (all must appear) and up to 3 quoted phrases; 1 to 1000 characters, at most 50 words. No OR, NOT, leading -, * or w/n.",
+          "properties.query.description": "Words (all must appear), up to 3 quoted phrases (OR lists too); 1 to 1000 characters, 50 words. OR, NOT, -, * and w/n work, but not beside a word such as state's or u.s.c: search a citation on its own.",
           "properties.response_format.default": "detailed",
           "properties.response_format.description": "concise drops empty fields, repeated text and extra links; ids stay.",
           "properties.response_format.enum": [
@@ -1640,7 +1640,7 @@
         "description": "Search US statutes, regulations, constitutions, court rules and agency guidance. Ranks by meaning; matchType 'boolean' takes terms and connectors. For a known citation use resolve_citations. 422: change the request, never resend it unchanged; 503: retry with backoff.",
         "schema": {
           "properties.actStatus.description": "Only these publisher statuses, e.g. `repealed`, `in_force`.",
-          "properties.chapter.description": "Chapters within a title or code, e.g. `21`.",
+          "properties.chapter.description": "Chapter number, e.g. `21`. Send with `titleNumber` (USC/CFR), `code`, or one `state`.",
           "properties.code.description": "State codes, e.g. `tx_pe` (Texas Penal Code).",
           "properties.corpusType.description": "One corpus token or a list of them.",
           "properties.corpusType.items.enum": [
@@ -1696,7 +1696,7 @@
             "boolean"
           ],
           "properties.offset.description": "Results to skip: send the response's nextOffset, never compute it. Ranked modes stop at 70, `boolean` at 10,000.",
-          "properties.part.description": "One or more parts within a title, e.g. `240` for 17 C.F.R. Part 240.",
+          "properties.part.description": "Part number, e.g. `240`. Send with `titleNumber` (CFR), `code`, or one `state`.",
           "properties.query.description": "A question or citation; with matchType `boolean`, an expression.",
           "properties.response_format.default": "detailed",
           "properties.response_format.description": "concise drops empty fields, repeated text and extra links; ids stay.",
@@ -1705,7 +1705,7 @@
             "concise"
           ],
           "properties.state.description": "Jurisdiction.",
-          "properties.titleNumber.description": "Filter by USC/CFR title number (e.g., 17 for SEC, 42 for civil rights).",
+          "properties.titleNumber.description": "USC or CFR title only (set corpusType). For state law use `code`.",
           "properties.yearFrom.description": "Last amended in or after this year.",
           "properties.yearTo.description": "Only sections last amended in or before this year."
         },

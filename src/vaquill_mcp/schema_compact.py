@@ -275,8 +275,9 @@ _US_PARAM_TEXT: dict[tuple[str, str], str] = {
     ("search_us_bills", "status"): "Only bills at one of these statuses.",
     ("search_us_bills", "subject"): "Subject term.",
     ("search_us_cases", "query"): (
-        "Plain words (all must appear) and up to 3 quoted phrases; 1 to 1000 characters, at "
-        "most 50 words. No OR, NOT, leading -, * or w/n."
+        "Words (all must appear), up to 3 quoted phrases (OR lists too); 1 to 1000 characters, "
+        "50 words. OR, NOT, -, * and w/n work, but not beside a word such as state's or u.s.c: "
+        "search a citation on its own."
     ),
     ("search_us_cases", "minCitedBy"): "Only cases cited by at least this many cases.",
     ("search_us_cases", "sort"): "`decision_date` is newest first.",
@@ -284,7 +285,23 @@ _US_PARAM_TEXT: dict[tuple[str, str], str] = {
         "search_us_statutes",
         "actStatus",
     ): "Only these publisher statuses, e.g. `repealed`, `in_force`.",
-    ("search_us_statutes", "chapter"): "Chapters within a title or code, e.g. `21`.",
+    ("search_us_statutes", "chapter"): (
+        "Chapter number, e.g. `21`. Send with `titleNumber` (USC/CFR), `code`, or one `state`."
+    ),
+    ("search_us_statutes", "part"): (
+        "Part number, e.g. `240`. Send with `titleNumber` (CFR), `code`, or one `state`."
+    ),
+    ("search_us_statutes", "titleNumber"): (
+        "USC or CFR title only (set corpusType). For state law use `code`."
+    ),
+    ("get_us_statute_section_text", "pinpoint"): (
+        "One subsection, e.g. `(c)(1)`, no section number. Not with `asOf`."
+    ),
+    ("get_us_statute_section_text", "asOf"): (
+        "Text as it stood on this date (`YYYY-MM-DD`), same cost. Not with `pinpoint`."
+    ),
+    ("search_india_cases", "limit"): "Results per page: at most 50 with `q`, 100 browsing.",
+    ("search_acts", "limit"): "Results per page: at most 50 with `query`, 100 browsing.",
     ("search_us_statutes", "corpusType"): "One corpus token or a list of them.",
     ("search_us_statutes", "offset"): (
         "Results to skip: send the response's nextOffset, never compute it. Ranked modes "
@@ -375,9 +392,9 @@ _IN_PARAM_TEXT: dict[tuple[str, str], str] = {
     ("search_acts", "category"): "`central`, `state` or `regulatory`.",
     ("search_acts", "department"): "A regulator slug (`sebi`, `rbi`) or a state department name.",
     ("search_acts", "hasGazette"): "Browse only: acts with (true) or without the Gazette copy.",
-    ("search_acts", "isSubordinate"): "true: rules, notifications and orders only; false: principal acts only.",
-    ("search_acts", "legalSubject"): "Subject classifications.",
-    ("search_acts", "sectionNumber"): "Exact section number, e.g. `498A`.",
+    ("search_acts", "isSubordinate"): "Needs `query`. true: rules and orders only; false: principal acts.",
+    ("search_acts", "legalSubject"): "Subject classifications. Needs `query`.",
+    ("search_acts", "sectionNumber"): "Exact section number, e.g. `498A`. Needs `query`.",
     ("search_acts", "sort"): "Browse only: `year_desc` (default), `year_asc`, `title_asc`, `title_desc`.",
     ("search_acts", "state"): "State slug, or `central` for Union legislation.",
     ("search_acts", "yearFrom"): "Earliest enactment year.",

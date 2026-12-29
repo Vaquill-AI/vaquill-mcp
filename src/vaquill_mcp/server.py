@@ -33,6 +33,7 @@ from fastmcp.utilities.openapi.models import HTTPRoute
 from mcp.types import ToolAnnotations
 
 from vaquill_mcp.argument_errors import ReadableArgumentErrors
+from vaquill_mcp.argument_repairs import ModelFriendlyArguments
 from vaquill_mcp.credential_errors import STDIO_TEXT, CredentialErrors
 from vaquill_mcp import protocol_settings
 from vaquill_mcp import __version__
@@ -922,6 +923,12 @@ _DESTRUCTIVE = ToolAnnotations(
 )
 
 
+def error_hint_routes() -> dict[tuple[str, str], str]:
+    """Every (method, path) a tool serves, hand-written ones included, for error hints."""
+    hand_written = {("GET", path): name for name, path in US_TOOL_PRICED_ROUTES.items()}
+    return {**hand_written, **_ALLOWED_TOOL_ROUTES}
+
+
 def _is_read_only(route: HTTPRoute) -> bool:
     """Whether this route only reads. See the note above for why not the verb."""
     method = route.method.upper()
@@ -1210,6 +1217,8 @@ def create_server(jurisdiction: str | None = None) -> FastMCP:
     # ordering.py: nothing sorted before this and the stability was accidental.
     # Outermost, so FailureAlerts still sees the raw ValidationError. See argument_errors.py.
     mcp.add_middleware(ReadableArgumentErrors())
+    # Repairs common argument mistakes and names the tool an error points at.
+    mcp.add_middleware(ModelFriendlyArguments(error_hint_routes()))
     mcp.add_middleware(CredentialErrors(STDIO_TEXT))
     mcp.add_middleware(DeterministicToolOrder())
     mcp.add_middleware(CaseLawErrorGuidance())

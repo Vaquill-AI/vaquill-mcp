@@ -85,6 +85,7 @@ from fastmcp.server.providers.openapi import OpenAPIProvider
 from fastmcp.exceptions import ToolError
 
 from vaquill_mcp.argument_errors import ReadableArgumentErrors
+from vaquill_mcp.argument_repairs import ModelFriendlyArguments
 from vaquill_mcp.credential_errors import CredentialErrors
 from vaquill_mcp import protocol_settings
 from vaquill_mcp import __version__
@@ -119,6 +120,7 @@ from vaquill_mcp.server import (
     _fetch_openapi_spec,
     _fetch_public_costs,
     _make_customize_component,
+    error_hint_routes,
     provider_path_options,
     published_tool_names,
     tool_price_map,
@@ -550,6 +552,7 @@ def create_remote_server(
     # provider config does: the hosted and stdio catalogues must not diverge.
     # Outermost, so FailureAlerts still sees the raw ValidationError. See argument_errors.py.
     server.add_middleware(ReadableArgumentErrors())
+    server.add_middleware(ModelFriendlyArguments(error_hint_routes()))
     server.add_middleware(CredentialErrors())
     server.add_middleware(DeterministicToolOrder())
     server.add_middleware(ops_alerts.FailureAlerts(catalogue=jurisdiction))

@@ -260,3 +260,11 @@ def test_search_exposes_the_filters_a_model_needs(tools) -> None:
         "limit",
         "cursor",
     } <= props
+
+
+def test_the_case_query_states_the_rules_the_api_refuses_on(tools) -> None:
+    """2026-12-28: the curated text replaced the API's and dropped its limits, and agents
+    learned the phrase limit and the joined-word rule only from a 422."""
+    text = tools["search_us_cases"].parameters["properties"]["query"]["description"]
+    assert "3 quoted phrases" in text
+    assert "u.s.c" in text
