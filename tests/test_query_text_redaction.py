@@ -336,14 +336,10 @@ def test_exc_info_is_cleared_so_no_handler_can_render_the_original() -> None:
     assert record.exc_text and _SECRET_WORD not in record.exc_text
 
 
-@pytest.mark.skipif(sys.version_info < (3, 11), reason="ExceptionGroup is 3.11+")
 def test_an_exception_group_names_its_members() -> None:
-    import builtins
-
-    group_cls = builtins.ExceptionGroup  # 3.11+; a bare name fails py310 lint
     try:
-        raise group_cls("tg", [ValueError(_SECRET), KeyError(_SECRET)])
-    except group_cls as group:
+        raise ExceptionGroup("tg", [ValueError(_SECRET), KeyError(_SECRET)])
+    except ExceptionGroup as group:
         text = safe_exception_text((type(group), group, group.__traceback__))
     assert _SECRET_WORD not in text
     assert "group of: ValueError, KeyError" in text

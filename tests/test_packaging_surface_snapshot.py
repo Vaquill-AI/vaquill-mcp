@@ -15,7 +15,7 @@ and is left to a build job.
 The help text is produced by argparse, whose layout is Python-version dependent
 in places (3.13 changed how an option with several names prints its metavar).
 This parser has one name per option and a `choices` list, which prints the same
-on 3.10 to 3.13, but the golden was generated on a single interpreter.
+on 3.11 to 3.13, but the golden was generated on a single interpreter.
 
 Regenerate deliberately, after reading the diff:
 
@@ -27,11 +27,7 @@ from __future__ import annotations
 import importlib.metadata
 import json
 import sys
-
-if sys.version_info >= (3, 11):
-    import tomllib
-else:  # stdlib only from 3.11; `tomli` ships with pytest on 3.10.
-    import tomli as tomllib
+import tomllib
 
 import pytest
 

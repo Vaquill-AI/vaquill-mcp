@@ -25,16 +25,8 @@ import importlib.util
 import logging
 import pathlib
 import re
-import sys
+import tomllib
 from collections.abc import AsyncIterator
-
-if sys.version_info >= (3, 11):
-    import tomllib
-else:  # `tomllib` is stdlib only from 3.11; `tomli` is the same parser, and is
-    # already present on the 3.10 environment (measured: tomli 2.4.0). Without
-    # this split, `import tomllib` raises at MODULE level on the py3.10 CI leg,
-    # which aborts collection for the whole suite rather than failing one test.
-    import tomli as tomllib
 
 import httpx
 import httpx2

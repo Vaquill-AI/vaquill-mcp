@@ -611,7 +611,7 @@ uv run pytest -W error::DeprecationWarning       # what CI runs
 
 CI (`.github/workflows/test.yml`) runs two jobs, and they are deliberately not
 redundant. `test` runs the suite against the **locked** environment on Python
-3.10-3.13. `wheel` builds the package, installs it into a fresh venv **without
+3.11-3.13. `wheel` builds the package, installs it into a fresh venv **without
 the lockfile**, and runs the same suite there. The second reproduces what a
 customer gets from `uvx vaquill-mcp`: a lockfile does not constrain anyone
 installing the published wheel, so a dependency shipping a breaking major shows

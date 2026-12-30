@@ -27,9 +27,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # The full declared support range. `requires-python = ">=3.10"`, and a
+        # The full declared support range. `requires-python = ">=3.11"`, and a
         # floor nobody exercises is a claim rather than a fact.
-        python: ["3.10", "3.11", "3.12", "3.13"]
+        python: ["3.11", "3.12", "3.13"]
     steps:
       - uses: actions/checkout@v5
 
