@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 import httpx2
 import pytest
-from fastmcp.exceptions import ToolError, ValidationError
+from fastmcp.exceptions import NotFoundError, ToolError, ValidationError
 
 from vaquill_mcp import ops_alerts, remote
 from vaquill_mcp.remote import MissingApiKey, _RetryTransport
@@ -30,6 +30,7 @@ def posted(monkeypatch: pytest.MonkeyPatch) -> list[str]:
     monkeypatch.setattr(ops_alerts, "_post", _post)
     monkeypatch.setattr(ops_alerts, "_last_sent", {})
     monkeypatch.setattr(ops_alerts, "_held", {})
+    monkeypatch.setattr(ops_alerts, "_summaries", {})
     return sent
 
 
@@ -289,3 +290,65 @@ async def test_a_muted_caller_still_gets_the_retired_tool_redirect(
         )
     await _drain()
     assert posted == []
+
+
+# --- hostile traffic must not flood the channel --------------------------------
+
+
+async def test_made_up_tool_names_post_one_line_and_keep_the_count(
+    posted: list[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    clock = [1000.0]
+    monkeypatch.setattr(ops_alerts.time, "monotonic", lambda: clock[0])
+    middleware = ops_alerts.FailureAlerts()
+
+    async def _unknown(context: object) -> None:
+        raise NotFoundError("Unknown tool")
+
+    for i in range(200):
+        context = SimpleNamespace(message=SimpleNamespace(name=f"made_up_{i}"))
+        with pytest.raises(NotFoundError):
+            await middleware.on_call_tool(context, _unknown)
+    await _drain()
+    assert len(posted) == 1
+    assert "`made_up_0`" in posted[0]
+
+    clock[0] += ops_alerts.WINDOW_S + 1
+    context = SimpleNamespace(message=SimpleNamespace(name="made_up_later"))
+    with pytest.raises(NotFoundError):
+        await middleware.on_call_tool(context, _unknown)
+    await _drain()
+    assert "(199 more like this were held back since the last line)" in posted[1]
+
+
+async def test_many_distinct_keys_of_one_kind_are_capped_per_window(
+    posted: list[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    clock = [1000.0]
+    monkeypatch.setattr(ops_alerts.time, "monotonic", lambda: clock[0])
+    for i in range(200):
+        ops_alerts.report("edge_5xx", f"503|/opinions/{i}", f"line {i}")
+    # A flood of one kind must not silence another kind.
+    assert ops_alerts.report("tool_crash", "KeyError|search", "crash") is True
+    await _drain()
+    assert posted[0] == "[MCP] line 0"
+    assert len(posted) == ops_alerts.MAX_LINES_PER_KIND + 1
+    assert len(ops_alerts._last_sent) + len(ops_alerts._held) <= len(posted) + 1
+
+    clock[0] += ops_alerts.WINDOW_S + 1
+    ops_alerts.report("edge_5xx", "503|/opinions/later", "later")
+    await _drain()
+    held = 200 - ops_alerts.MAX_LINES_PER_KIND
+    assert f"({held} more like this were held back since the last line)" in posted[-1]
+
+
+async def test_the_held_count_is_posted_when_a_flood_stops(
+    posted: list[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(ops_alerts, "WINDOW_S", 0.05)
+    for _ in range(4):
+        ops_alerts.report("edge_5xx", "503|/search", "first")
+    await asyncio.sleep(0.15)
+    await _drain()
+    assert len(posted) == 2
+    assert posted[1].startswith("[MCP] 3 more `edge_5xx` alerts were held back")

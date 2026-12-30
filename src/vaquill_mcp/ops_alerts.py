@@ -24,6 +24,10 @@ variable is set, because a developer's shell can carry the production webhook.
 Each line names the failure, the backend path or the tool, the calling client
 and the exception type. Never query text, arguments, a key or an exception
 message: those can carry what the user typed.
+
+Anyone can send this server calls that fail, so the channel is protected from a
+flood: one line per key per window, `MAX_LINES_PER_KIND` lines of a kind per
+window, and every alert held back is counted and the count posted.
 """
 
 from __future__ import annotations
@@ -58,11 +62,19 @@ _MUTABLE_KINDS = frozenset({"bad_arguments", "stale_tool_name", "missing_key"})
 
 #: One line per key per window; the next line after it says how many were held.
 WINDOW_S = 600.0
+#: Lines of one kind per window, over all its keys. A key can carry an id (a backend
+#: path), so throttling per key alone lets a flood post a line each. The cap is per
+#: kind so that a flood of one kind cannot silence the others.
+MAX_LINES_PER_KIND = 5
 _POST_TIMEOUT_S = 5.0
 _MAX_FIELD = 80
 
+# "kind|key" -> when its line was sent; dropped once the window has passed.
 _last_sent: dict[str, float] = {}
+# "kind|key" -> repeats of a line still in its window; "kind|" -> every other one.
 _held: dict[str, int] = {}
+# kind -> the timer that posts the held count if no later line has carried it.
+_summaries: dict[str, asyncio.TimerHandle] = {}
 _pending: set[asyncio.Task[None]] = set()
 
 
@@ -105,14 +117,31 @@ def _inert(value: object, limit: int = _MAX_FIELD) -> str:
     return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
-def _take(key: str, now: float) -> tuple[bool, int]:
-    """(send, held since the last line) for `key`, and record the attempt."""
-    last = _last_sent.get(key)
-    if last is not None and now - last < WINDOW_S:
-        _held[key] = _held.get(key, 0) + 1
+def _forget_expired(now: float) -> None:
+    """Drop lines older than the window, keeping their held counts under the kind.
+
+    This is what bounds both dicts: at most `MAX_LINES_PER_KIND` keys of a kind.
+    """
+    for slot, sent in list(_last_sent.items()):
+        if now - sent < WINDOW_S:
+            continue
+        del _last_sent[slot]
+        if count := _held.pop(slot, 0):
+            rest = f"{slot.partition('|')[0]}|"
+            _held[rest] = _held.get(rest, 0) + count
+
+
+def _take(kind: str, key: str, now: float) -> tuple[bool, int]:
+    """(send, held since the last line) for `key` of `kind`, and record the attempt."""
+    _forget_expired(now)
+    slot, rest = f"{kind}|{key}", f"{kind}|"
+    repeat = slot in _last_sent
+    if repeat or sum(s.startswith(rest) for s in _last_sent) >= MAX_LINES_PER_KIND:
+        bucket = slot if repeat else rest
+        _held[bucket] = _held.get(bucket, 0) + 1
         return False, 0
-    _last_sent[key] = now
-    return True, _held.pop(key, 0)
+    _last_sent[slot] = now
+    return True, _held.pop(rest, 0)
 
 
 async def _post(webhook: str, text: str) -> None:
@@ -126,8 +155,22 @@ async def _post(webhook: str, text: str) -> None:
         logger.warning("MCP alert not sent (%s)", type(exc).__name__)
 
 
+def _queue(webhook: str, text: str) -> None:
+    task = asyncio.get_running_loop().create_task(_post(webhook, text))
+    _pending.add(task)
+    task.add_done_callback(_pending.discard)
+
+
+def _post_held_count(webhook: str, kind: str) -> None:
+    """Window over: post what was held, so a flood that stops is still counted."""
+    _summaries.pop(kind, None)
+    slots = [s for s in _held if s.startswith(f"{kind}|")]
+    if count := sum(_held.pop(s) for s in slots):
+        _queue(webhook, f"[MCP] {count} more `{kind}` alerts were held back")
+
+
 def report(kind: str, key: str, summary: str) -> bool:
-    """Queue one Slack line, throttled per (kind, key). Never raises, never blocks.
+    """Queue one Slack line, throttled per key and per kind. Never raises, never blocks.
 
     Returns whether a line was queued, for tests and logs.
     """
@@ -135,8 +178,11 @@ def report(kind: str, key: str, summary: str) -> bool:
         webhook = _webhook()
         if not webhook:
             return False
-        send, held = _take(f"{kind}|{key}", time.monotonic())
+        send, held = _take(kind, key, time.monotonic())
         if not send:
+            if kind not in _summaries:
+                loop = asyncio.get_running_loop()
+                _summaries[kind] = loop.call_later(WINDOW_S, _post_held_count, webhook, kind)
             return False
         client = calling_client()
         text = f"[MCP] {summary}"
@@ -144,9 +190,7 @@ def report(kind: str, key: str, summary: str) -> bool:
             text += f"\nClient: {_inert(client, 60)}"
         if held:
             text += f"\n({held} more like this were held back since the last line)"
-        task = asyncio.get_running_loop().create_task(_post(webhook, text))
-        _pending.add(task)
-        task.add_done_callback(_pending.discard)
+        _queue(webhook, text)
         return True
     except Exception as exc:
         logger.warning("MCP alert skipped (%s)", type(exc).__name__)
@@ -237,7 +281,8 @@ class FailureAlerts(Middleware):
             moved = moved_message(raw_name, self.catalogue)
             _report_unless_muted(
                 "stale_tool_name",
-                tool,
+                # A made-up name is the caller's text: they all share one key.
+                tool if moved else "unknown",
                 f":warning: *MCP call to {'a retired' if moved else 'an unknown'} tool*"
                 f" `{tool}` (the client's tool list is out of date; not a server fault)",
             )
