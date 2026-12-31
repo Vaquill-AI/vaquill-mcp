@@ -84,6 +84,22 @@ def _record(response: httpx2.Response) -> dict:
     return out
 
 
+def _without_public_client_revocation(metadata: dict) -> dict:
+    """Drop the one value that depends on the installed `mcp` version.
+
+    mcp 2.4 lists "none" LAST in `revocation_endpoint_auth_methods_supported`
+    (a public client may revoke its own token); 2.3 does not list it. The suite
+    runs on both, the lockfile's version and the newest one, so the golden holds
+    the shorter list. Only a trailing "none" is dropped: any other change to the
+    list, "none" in another position included, is still a diff.
+    """
+    key = "revocation_endpoint_auth_methods_supported"
+    methods = metadata[key]
+    if methods[-1:] == ["none"]:
+        methods = methods[:-1]
+    return {**metadata, key: methods}
+
+
 @pytest.mark.parametrize(("origin", "prm_path", "module"), _ORIGINS)
 async def test_the_discovery_documents_match_the_snapshot(
     origin: str,
@@ -112,7 +128,7 @@ async def test_the_discovery_documents_match_the_snapshot(
     current = {
         "challenge": _record(challenge),
         "protectedResource": prm.json(),
-        "authorizationServer": meta.json(),
+        "authorizationServer": _without_public_client_revocation(meta.json()),
     }
     check_golden(current, _GOLDEN, _ENV, key=origin)
 

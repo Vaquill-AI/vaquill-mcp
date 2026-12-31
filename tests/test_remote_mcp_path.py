@@ -739,7 +739,12 @@ async def test_the_skin_keeps_every_cookie_the_consent_page_sets() -> None:
     assert int(got.headers["content-length"]) == len(got.content)
 
 
-def test_no_vendor_naming_survives_on_the_consent_screen() -> None:
+@pytest.mark.parametrize(
+    "icon_url",
+    ["https://www.vaquill.ai/brand/lockup/vaquill-lockup-color-512w.png", None],
+    ids=["our-icon", "no-server-icon"],
+)
+def test_no_vendor_naming_survives_on_the_consent_screen(icon_url: str | None) -> None:
     """The sign-in page must not advertise the library it is built on.
 
     FastMCP's help tooltip named itself twice and linked to gofastmcp.com, on
@@ -752,6 +757,10 @@ def test_no_vendor_naming_survives_on_the_consent_screen() -> None:
     Asserted as an ABSENCE across the whole served page, not just inside the
     block we edit, so a vendor string appearing anywhere else (a logo alt text
     falling back to its default, a new footer) fails here too.
+
+    Since fastmcp 4.2.12 a server with its own icon gets a tooltip that no longer
+    names the vendor, so only the page without an icon is sure to name it on
+    every version we support. That row carries the premise check.
     """
     from fastmcp.server.auth.oauth_proxy.ui import create_consent_html
 
@@ -765,13 +774,14 @@ def test_no_vendor_naming_survives_on_the_consent_screen() -> None:
         csrf_token="csrf",
         client_name="Claude",
         server_name="Vaquill Legal Research",
-        server_icon_url="https://www.vaquill.ai/brand/lockup/vaquill-lockup-color-512w.png",
+        server_icon_url=icon_url,
         server_website_url="https://www.vaquill.ai",
         is_cimd_client=True,
         cimd_domain="claude.ai",
     )
-    # The premise: the vendor really is named on the page we start from.
-    assert "FastMCP" in page and "gofastmcp.com" in page
+    if icon_url is None:
+        # The premise: the vendor really is named on the page we start from.
+        assert "FastMCP" in page and "gofastmcp.com" in page
 
     skinned = _skin_html(page)
     assert "FastMCP" not in skinned, "vendor name still on the sign-in screen"
