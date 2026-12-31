@@ -338,6 +338,13 @@ published, without an official-text claim.
 Some instruments are published as files only (`hasText` false): their record
 lists the publisher's files, and there is no article text to quote.
 
+## Searching
+Ask `gcc_search` a question in plain words, in Arabic or English. It finds
+articles by meaning and words and ranks them. Set `matchType` to `all` for an
+exact term, a count (`limit` 0) or a sort by date. `noGoodMatch` true means
+nothing found answers the question, so say so instead of answering from the hits.
+`rankingDegraded` true means the hits are in a simpler order and the call is free.
+
 ## Identifiers
 `instrumentId` (e.g. `AE_UAELEG_1227`, Federal Decree-Law No. 8 of 2017 on VAT)
 names an instrument and starts with its country; `provisionId` (e.g.

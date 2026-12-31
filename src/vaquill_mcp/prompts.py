@@ -362,9 +362,10 @@ Answer this question against the Vaquill GCC corpus: **{question}**
 1. If the question names an instrument or an article, resolve it first with
    `gcc_resolve_citations` (Arabic or English forms both work).
 2. Otherwise read `gcc_get_coverage` for the countries served and the docType,
-   status and taxTopic values, then `gcc_search` with the closest filters, with
-   `country` set when the question is about one country. Search in Arabic as well
-   as English: some instruments have Arabic text only.
+   status and taxTopic values, then `gcc_search` with the question in plain words
+   and the closest filters, with `country` set when the question is about one
+   country. An English question also finds law published in Arabic only. When
+   `noGoodMatch` is true, nothing found answers the question, so say so.
 3. `gcc_get_provision` with `language` set to `both` for each article you rely on.
    Each text says whether it is the official text; for UAE federal legislation
    that is the Arabic, and the English is the publisher's translation. Quote the

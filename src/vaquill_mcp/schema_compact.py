@@ -399,7 +399,13 @@ _IN_PARAM_TEXT: dict[tuple[str, str], str] = {
     ("search_acts", "state"): "State slug, or `central` for Union legislation.",
     ("search_acts", "yearFrom"): "Earliest enactment year.",
 }  # fmt: skip
-_PARAM_TEXT = {**_US_PARAM_TEXT, **_IN_PARAM_TEXT}
+_GCC_PARAM_TEXT: dict[tuple[str, str], str] = {
+    ("gcc_search", "query"): "A question in plain words, or a term. Arabic or English.",
+    ("gcc_search", "matchType"): (
+        "`any` (used when omitted): by meaning and words. `all`: by the words only."
+    ),
+}
+_PARAM_TEXT = {**_US_PARAM_TEXT, **_IN_PARAM_TEXT, **_GCC_PARAM_TEXT}
 
 _DROP_KEYS = (
     "examples", "example", "title", "pattern", "maxLength", "minLength", "format",

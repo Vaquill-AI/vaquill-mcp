@@ -18,7 +18,7 @@
         "additionalProperties": false,
         "properties": {
           "query": {
-            "description": "Words in Arabic or English, as an article would say them.",
+            "description": "A question in plain words, in Arabic or English.",
             "type": "string"
           }
         },

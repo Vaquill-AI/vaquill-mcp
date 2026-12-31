@@ -163,7 +163,7 @@ async def test_search_returns_addressable_article_records(
     )
     result = await server.call_tool("search", {"query": "taxable supply"})
     sent = json.loads(route.calls.last.request.content)
-    assert sent == {"query": "taxable supply", "limit": 10}
+    assert sent == {"query": "taxable supply", "limit": 10, "matchType": "any"}
     results = _payload(result)["results"]
     assert len(results) == 1, "a hit without a provisionId is not addressable"
     assert results[0]["id"] == "AE_UAELEG_1227_M14036"
@@ -324,3 +324,20 @@ async def test_fetch_of_an_unresolvable_citation_says_what_to_pass(
     )
     with pytest.raises(ToolError, match="Could not resolve"):
         await server.call_tool("fetch", {"id": "the tax law"})
+
+
+async def test_search_returns_nothing_when_no_article_answers(
+    monkeypatch: pytest.MonkeyPatch, respx_mock
+) -> None:
+    server = _server("GCC", monkeypatch, respx_mock)
+    respx_mock.post(f"{_BASE}/api/v1/gcc/search").mock(
+        return_value=httpx.Response(
+            200,
+            json={
+                "noGoodMatch": True,
+                "results": [{"provisionId": "AE_UAELEG_1227_M14036", "instrument": _INSTRUMENT}],
+            },
+        )
+    )
+    result = await server.call_tool("search", {"query": "speed limit on the moon"})
+    assert _payload(result) == {"results": []}

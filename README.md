@@ -507,7 +507,7 @@ court decisions are not on this server yet.
 | Tool | Description |
 |------|-------------|
 | `gcc_resolve_citations` | The instruments and articles named by citations such as `Article 14 of Federal Decree-Law No. 8 of 2017`. |
-| `gcc_search` | Keyword search over article text, in Arabic or English, filterable by country, type, status, tax topic and year. |
+| `gcc_search` | Search article text with a plain question, by meaning and words, or by exact words, in Arabic or English, filterable by country, type, status, tax topic and year. |
 | `gcc_list_instruments` | Browse instruments by country, type, status, tax topic, year or number, newest first. |
 | `gcc_get_instrument` | One instrument's record, Gazette data and files, and its outline on request. |
 | `gcc_list_provisions` | The articles of one instrument, with their text on request. |

@@ -69,7 +69,7 @@ _ROUTES = {
     ),
     "GCC": (
         "Where to start: a citation such as Federal Decree-Law No. 8 of 2017, "
-        "gcc_resolve_citations; words in an article, in Arabic or English, gcc_search; "
+        "gcc_resolve_citations; a question in plain words, in Arabic or English, gcc_search; "
         "instruments by country, type, tax topic, year or number, gcc_list_instruments. Then "
         "gcc_list_provisions for an instrument's articles and gcc_get_provision for one "
         "article's text. What each country holds: gcc_get_coverage (free). Balance: "

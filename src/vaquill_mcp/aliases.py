@@ -432,17 +432,22 @@ def _register_gcc(mcp: FastMCP, client: httpx2.AsyncClient, base_url: str) -> No
     )
     async def search(
         query: Annotated[
-            str, Field(description="Words in Arabic or English, as an article would say them.")
+            str, Field(description="A question in plain words, in Arabic or English.")
         ],
     ) -> dict[str, list[dict[str, str]]]:
         """Search GCC legislation article text."""
         response = await client.post(
             f"{prefix}/search",
-            json={"query": query, "limit": _SEARCH_LIMIT},
+            # Named, so the answer does not change with the API's default.
+            json={"query": query, "limit": _SEARCH_LIMIT, "matchType": "any"},
         )
         response.raise_for_status()
+        body = response.json()
         results = []
-        for hit in response.json().get("results") or []:
+        # `noGoodMatch` still lists the nearest articles. This result shape cannot say
+        # so, so none are returned rather than have them read as an answer.
+        hits = [] if body.get("noGoodMatch") else body.get("results") or []
+        for hit in hits:
             provision_id = hit.get("provisionId")
             if not provision_id:
                 continue

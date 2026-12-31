@@ -1476,12 +1476,13 @@ TOOL_TITLES.update(IN_CATALOGUE_TITLES)
 
 GCC_CATALOGUE_DESCRIPTIONS: dict[str, str] = {
     "gcc_search": (
-        "Keyword search over the article text of Gulf (GCC) instruments, in Arabic or English "
-        "(language `auto` searches Arabic when the query has an Arabic letter). Each hit is one "
-        "article in one language with an excerpt, its instrument and country, and whether that "
-        "text is binding. Filter by country, jurisdiction, docType, status, taxTopic, year or "
-        "instrument ids; `matched` says whether every word matched or only some. "
-        "limit 0 returns the count only. For a citation use gcc_resolve_citations."
+        "Search the article text of Gulf (GCC) instruments with a question in plain words, in "
+        "Arabic or English, ranked by meaning and words. Set filters.country when the user "
+        "names a country. Use matchType `all` for an exact term, a count (limit 0) or a date "
+        "sort. Each hit is one article's excerpt and whether that text is binding. "
+        "noGoodMatch true: nothing answers it, so say so instead of answering from the hits. "
+        "rankingDegraded true: simpler order, free call. For a citation use "
+        "gcc_resolve_citations."
     ),
     "gcc_list_instruments": (
         "Browse Gulf (GCC) instruments (laws, decree-laws, decisions, regulations, guidance), "

@@ -49,7 +49,7 @@ _KEPT: frozenset[str] = frozenset(
         "enactmentDate", "endDate", "expirationDate", "filedDate", "filedOn",
         "filingDate", "firstDecisionYear", "firstIssueDate", "firstPostedAt",
         "firstYear", "frCommentsCloseOn", "frEffectiveOn", "frPublicationDate",
-        "hearingDate", "historyEffectiveDate", "introducedDate", "issueDate",
+        "hearingDate", "historyEffectiveDate", "introducedDate", "issueDate", "signedOn",
         "issuedOn", "issuedOnHijri", "hijriYear", "lastAmendedDate", "lastAmendedYear", "lastIssueDate",
         "lastModifiedAt", "lastYear", "latestActionDate", "latestApprovedDate",
         "latestPostedAt", "latestYear", "meetingDate", "modifyDate",
