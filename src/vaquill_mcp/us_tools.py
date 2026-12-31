@@ -122,7 +122,35 @@ _STATUTE_MARKERS = re.compile(
     r"\bILCS\b|\bRule\b|\bR\.\s|\bConst\b|\bart\.|\bch\.|\bTitle\b|\bP\.L\.|Pub\.\s*L",
     re.IGNORECASE,
 )
-_CASE_SHAPE = re.compile(r"^\s*\d{1,4}\s+[A-Za-z][A-Za-z0-9.' ]{0,30}?\s+\d{1,6}\b")
+# State codes cited with the title first ("21 NYCRR 1401.5", "9 V.S.A. 2453"). They have the shape of
+# a case citation, so each code is named here.
+_TITLE_FIRST_CODES = re.compile(
+    r"^\s*\d{1,4}[A-Z]?\s+(?:"
+    # administrative codes; "14 C.M.R. 3", with points and a whole page, is a military case
+    r"NYCRR|N\.\s?Y\.\s?C\.\s?R\.\s?R\.|RCNY|R\.C\.N\.Y\.|CMR|C\.\s?M\.\s?R\.(?=\s+\d+\.\d)|"
+    r"DCMR|D\.C\.M\.R\.|CCR|C\.C\.R\.|CSR|C\.S\.R\.|IAC|I\.A\.C\.|KAR|K\.A\.R\.|NCAC|N\.C\.A\.C\.|"
+    r"AAC|A\.A\.C\.|TAC|T\.A\.C\.|VAC|NAC|N\.A\.C\.|"
+    # statutes
+    r"V\.?\s?S\.?\s?A\.?|Pa\.?\s?C\.?\s?S\.?(?:\s?A\.?)?|P\.\s?S\.|M\.?\s?R\.?\s?S\.?(?:\s?A\.?)?|"
+    r"O\.\s?S\.|Del\.?\s?C\.|L\.?P\.?R\.?A\.?|V\.?I\.?C\.?|GCA|G\.C\.A\.|CMC"
+    r")(?=\s)",
+    re.IGNORECASE,
+)
+# Case reporters whose name holds a statute marker ("R. ", "Ch.", "Comp.", "U.S.C").
+_MARKED_REPORTERS = re.compile(
+    r"^\s*\d{1,4}\s+(?:B\.\s?R\.|C\.\s?M\.\s?R\.|U\.\s?S\.\s?C\.\s?M\.\s?A\.|"
+    r"(?:Del|Johns|Paige|Barb|Sand|Edw|Hoff|Hopk|Tenn|N\.\s?C)\.?\s?Ch\.|"
+    r"Cal\.\s?Comp\.\s?Cas(?:es|\.))\s+\d{1,6}\b",
+    re.IGNORECASE,
+)
+# Courts also number their own decisions: with hyphens ("2013-Ohio-4484", "2015-NMSC-012"),
+# or with the district in brackets ("2019 IL App (1st) 180123").
+_CASE_SHAPE = re.compile(
+    r"^\s*(?:"
+    r"\d{1,4}\s+[A-Za-z][A-Za-z0-9.&' ]{0,30}?(?:\s\((?:1st|2d|3d|4th|5th)\))?\s+\d{1,6}\b"
+    r"|(?:19|20)\d{2}-[A-Za-z]{2,8}-\d{1,6}\b"
+    r")"
+)
 
 
 # State register citations, in the forms GET /us/registers/resolve reads ("49 TexReg 1234",
@@ -157,6 +185,10 @@ def citation_kind(cite: str) -> Literal["statute", "case", "register"]:
     """Which resolver a citation goes to."""
     if _REGISTER_CITE.match(cite):
         return "register"
+    if _TITLE_FIRST_CODES.match(cite):
+        return "statute"
+    if _MARKED_REPORTERS.match(cite):
+        return "case"
     if _STATUTE_MARKERS.search(cite):
         return "statute"
     return "case" if _CASE_SHAPE.match(cite) else "statute"
