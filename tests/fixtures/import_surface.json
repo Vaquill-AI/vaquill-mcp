@@ -296,6 +296,17 @@
       "time"
     ]
   },
+  "relay_headers": {
+    "attributes": [
+      "RELAY_CF_CONNECTING_IP",
+      "RELAY_FORWARDED_FOR",
+      "_MAX_ENTRIES",
+      "_MAX_ENTRY",
+      "_clean",
+      "annotations",
+      "relay_headers"
+    ]
+  },
   "remote": {
     "attributes": [
       "Any",
@@ -344,6 +355,7 @@
       "_missing_key_message",
       "_oauth_subject",
       "_retry_after_seconds",
+      "_set_relay_headers",
       "annotations",
       "asyncio",
       "contextlib",
@@ -369,6 +381,7 @@
       "register_prompts",
       "register_resources",
       "register_us_tools",
+      "relay_headers",
       "server_icons",
       "time",
       "tool_price_map",

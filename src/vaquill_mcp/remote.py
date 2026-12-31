@@ -110,6 +110,7 @@ from vaquill_mcp.instructions import instructions_for
 from vaquill_mcp.oauth import ConnectorKeyResolver
 from vaquill_mcp.ordering import DeterministicToolOrder
 from vaquill_mcp.prompts import register_prompts
+from vaquill_mcp.relay_headers import relay_headers
 from vaquill_mcp.resources import register_resources
 from vaquill_mcp.server import (
     _ROUTE_MAPS,
@@ -385,6 +386,7 @@ class _PerRequestBearerAuth(httpx2.Auth):
         self, request: httpx2.Request
     ) -> Generator[httpx2.Request, None, None]:
         request.headers["Authorization"] = f"Bearer {_get_api_key()}"
+        _set_relay_headers(request)
         yield request
 
     async def async_auth_flow(
@@ -408,7 +410,22 @@ class _PerRequestBearerAuth(httpx2.Auth):
         else:
             key = _get_api_key()
         request.headers["Authorization"] = f"Bearer {key}"
+        _set_relay_headers(request)
         yield request
+
+
+def _set_relay_headers(request: httpx2.Request) -> None:
+    """Name the caller's address for the backend (`relay_headers`). Never raises.
+
+    Set, never appended, so a retry of the same request carries one copy. Outside an
+    HTTP context (no caller) nothing is added.
+    """
+    try:
+        scope = get_http_request().scope
+    except Exception:
+        return
+    for name, value in relay_headers(scope).items():
+        request.headers[name] = value
 
 
 # ---------------------------------------------------------------------------

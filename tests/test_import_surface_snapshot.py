@@ -46,6 +46,7 @@ _MODULES = (
     "log_redaction",
     "path_key_deprecation",
     "registration_guard",
+    "relay_headers",
 )
 # Set by the interpreter or the import system, never by this package.
 _INTERPRETER = {
