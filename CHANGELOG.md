@@ -6,6 +6,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [0.14.0] - 2026-12-31
+### Added
+- **Common argument mistakes are repaired before the call**, and the answer says what changed. A limit above the maximum is lowered to it, a pinpoint is written as `(c)(1)`, and a case search with more than three quoted phrases keeps three.
+- **State register citations resolve.** `resolve_citations` takes forms such as `49 TexReg 1234` and `WSR 24-01-005`, and `get_rulemaking_record` takes up to 20 register ids in one call.
+- An error that names an HTTP route also names the tool that serves it. A 429 tells the model to wait and call one at a time.
+
+### Changed
+- Tool descriptions no longer carry typed prices. The cost line comes from the live pricing route, and a tool whose price varies shows a range.
+- Parameter descriptions state the rules the API refuses on, for example that a chapter or part needs a title, code or state.
+- `get_us_statute_section_text` says what a future `asOf` date returns.
+
 ### Removed
 - **Python 3.10 is no longer supported.** The package now needs Python 3.11 or later. The patched `dnspython` release does not install on 3.10. Existing releases keep working there.
 
