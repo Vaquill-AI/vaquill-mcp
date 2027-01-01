@@ -3,7 +3,7 @@
 # =============================================================================
 # Stage 1: Build -- install dependencies and package
 # =============================================================================
-FROM python:3.12-slim AS builder
+FROM python:3.15-slim AS builder
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
@@ -43,7 +43,7 @@ RUN uv sync --locked --no-dev --extra remote --no-editable
 # =============================================================================
 # Stage 2: Runtime (production)
 # =============================================================================
-FROM python:3.12-slim AS runtime
+FROM python:3.15-slim AS runtime
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
