@@ -549,7 +549,7 @@ class TestCostInjection:
         removes: the number would go stale the next time backend pricing moves.
 
         get_pricing is exempt: its description states the fixed conversion peg
-        ('1 credit = $0.01 USD'), which is a definitional rate, not a per-call
+        ('1 credit = $0.005 USD'), which is a definitional rate, not a per-call
         cost that can drift.
         """
         for name, desc in TOOL_DESCRIPTIONS.items():

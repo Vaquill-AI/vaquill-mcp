@@ -20,7 +20,7 @@
         "name": "Corpus guide"
       },
       "vaquill://pricing": {
-        "description": "Per-endpoint credit costs for the GCC endpoints, and the credit-to-currency rate (1 credit = $0.01 USD). Free, no authentication.",
+        "description": "Per-endpoint credit costs for the GCC endpoints, and the credit-to-currency rate (1 credit = $0.005 USD). Free, no authentication.",
         "name": "API credit pricing"
       }
     },
@@ -378,7 +378,7 @@
         "name": "India filter vocabulary"
       },
       "vaquill://pricing": {
-        "description": "Per-endpoint credit costs for the India surface's endpoints, and the credit-to-currency rate (1 credit = $0.01 USD). These are the India surface's prices only. Free, no authentication.",
+        "description": "Per-endpoint credit costs for the India surface's endpoints, and the credit-to-currency rate (1 credit = $0.005 USD). These are the India surface's prices only. Free, no authentication.",
         "name": "API credit pricing"
       }
     },
@@ -830,7 +830,7 @@
         "name": "Corpus guide"
       },
       "vaquill://pricing": {
-        "description": "Per-endpoint credit costs and the credit-to-currency rate (1 credit = $0.01 USD). Free, no authentication.",
+        "description": "Per-endpoint credit costs and the credit-to-currency rate (1 credit = $0.005 USD). Free, no authentication.",
         "name": "API credit pricing"
       },
       "vaquill://us/coverage": {

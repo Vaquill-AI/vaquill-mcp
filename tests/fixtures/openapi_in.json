@@ -5665,7 +5665,7 @@
         "description": "Live credits held under one funding source.",
         "properties": {
           "credits": {
-            "description": "Credits remaining in this source. 1 credit = $0.01.",
+            "description": "Credits remaining in this source. 1 credit = $0.005.",
             "examples": [
               1030.43
             ],
@@ -6131,7 +6131,7 @@
             "description": "Spend over the last `usageDays` days, account-wide: every key and connector on this credit pool. `null` unless `usageDays` was sent."
           },
           "usdRemaining": {
-            "description": "`creditsRemaining` in USD, at the published conversion rate (1 credit = $0.01). Provided so you do not have to hardcode the rate; `GET /api/v1/api-credits/pricing` is its source of truth.",
+            "description": "`creditsRemaining` in USD, at the published conversion rate (1 credit = $0.005). Provided so you do not have to hardcode the rate; `GET /api/v1/api-credits/pricing` is its source of truth.",
             "examples": [
               1030.39
             ],
@@ -6655,7 +6655,7 @@
             "type": "string"
           },
           "credits": {
-            "description": "Units consumed per call. Read `unit` to know what they are: API credits (1 credit = $0.01 USD) or translation pages.",
+            "description": "Units consumed per call. Read `unit` to know what they are: API credits (1 credit = $0.005 USD) or translation pages.",
             "examples": [
               4
             ],
@@ -6821,9 +6821,9 @@
             "type": "array"
           },
           "dollarPerCredit": {
-            "description": "USD cost per 1 credit (0.01 means 1 credit = $0.01).",
+            "description": "USD cost per 1 credit (0.005 means 1 credit = $0.005).",
             "examples": [
-              0.01
+              0.005
             ],
             "title": "Dollarpercredit",
             "type": "number"
@@ -16041,7 +16041,7 @@
     },
     "/api/v1/in/api-credits/pricing": {
       "get": {
-        "description": "Per-endpoint costs for the India surface: the legislation endpoints (`/in/acts/*`) and the Anuvad translation endpoints (`/in/translation/*`). No authentication required.\n\nEach row has a `unit`. `credit` rows are billed in USD from your API credit balance (1 credit = $0.01) and `usdCost` carries the dollar figure. `page` rows are translation: pages come from a separate pool sold in INR, `credits` counts pages, and `usdCost` is `0.0` because pages have no USD price, not because they are free. Pack prices are on `GET /api/v1/in/translation/packs`.\n\nIndia rows only. The credit balance itself is one account-wide ledger.",
+        "description": "Per-endpoint costs for the India surface: the legislation endpoints (`/in/acts/*`) and the Anuvad translation endpoints (`/in/translation/*`). No authentication required.\n\nEach row has a `unit`. `credit` rows are billed in USD from your API credit balance (1 credit = $0.005) and `usdCost` carries the dollar figure. `page` rows are translation: pages come from a separate pool sold in INR, `credits` counts pages, and `usdCost` is `0.0` because pages have no USD price, not because they are free. Pack prices are on `GET /api/v1/in/translation/packs`.\n\nIndia rows only. The credit balance itself is one account-wide ledger.",
         "operationId": "get_pricing_in_api_v1_in_api_credits_pricing_get",
         "parameters": [
           {

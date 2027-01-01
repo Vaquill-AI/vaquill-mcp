@@ -43,7 +43,7 @@
       "vaquill://pricing": {
         "contents": [
           {
-            "body": "{\"costs\": [{\"endpoint\": \"/gcc/search\", \"operation\": \"GCC Search\", \"credits\": 4}], \"dollarPerCredit\": 0.01}",
+            "body": "{\"costs\": [{\"endpoint\": \"/gcc/search\", \"operation\": \"GCC Search\", \"credits\": 4}], \"dollarPerCredit\": 0.005}",
             "mimeType": "application/json"
           }
         ],
@@ -127,7 +127,7 @@
       "vaquill://pricing": {
         "contents": [
           {
-            "body": "{\"costs\": [{\"endpoint\": \"/in/acts/search\", \"operation\": \"India Acts Search\", \"credits\": 2}], \"creditRateUsd\": 0.01}",
+            "body": "{\"costs\": [{\"endpoint\": \"/in/acts/search\", \"operation\": \"India Acts Search\", \"credits\": 2}], \"creditRateUsd\": 0.005}",
             "mimeType": "application/json"
           }
         ],
@@ -234,7 +234,7 @@
       "vaquill://pricing": {
         "contents": [
           {
-            "body": "{\"costs\": [{\"endpoint\": \"/us/statutes/search\", \"operation\": \"Search\", \"credits\": 2}], \"creditRateUsd\": 0.01}",
+            "body": "{\"costs\": [{\"endpoint\": \"/us/statutes/search\", \"operation\": \"Search\", \"credits\": 2}], \"creditRateUsd\": 0.005}",
             "mimeType": "application/json"
           }
         ],

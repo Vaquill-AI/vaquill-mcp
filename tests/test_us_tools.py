@@ -273,13 +273,13 @@ async def test_credit_usage_gives_one_price_per_tool(monkeypatch, respx_mock) ->
         {"endpoint": "/credits/balance", "operation": "Balance", "credits": 0.0},
     ]
     respx_mock.get(f"{_BASE}/api/v1/api-credits/pricing").mock(
-        return_value=httpx.Response(200, json={"dollarPerCredit": 0.01, "costs": rows})
+        return_value=httpx.Response(200, json={"dollarPerCredit": 0.005, "costs": rows})
     )
     result = await server.call_tool("get_credit_usage", {"days": 7})
     prices = result.structured_content["prices"]
     assert prices["get_us_statute_section"] == "2 credits"
     assert prices["get_credit_usage"] == "free"
-    assert result.structured_content["dollarPerCredit"] == 0.01
+    assert result.structured_content["dollarPerCredit"] == 0.005
     assert "x" * 100 not in json.dumps(result.structured_content)
 
 

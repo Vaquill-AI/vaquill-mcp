@@ -57,7 +57,7 @@ _REFERENCE: dict[str, tuple[tuple[str, str, str, str], ...]] = {
             "API credit pricing",
             (
                 "Per-endpoint credit costs and the credit-to-currency rate "
-                "(1 credit = $0.01 USD). Free, no authentication."
+                "(1 credit = $0.005 USD). Free, no authentication."
             ),
         ),
     ),
@@ -78,7 +78,7 @@ _REFERENCE: dict[str, tuple[tuple[str, str, str, str], ...]] = {
             "API credit pricing",
             (
                 "Per-endpoint credit costs for the GCC endpoints, and the credit-to-currency "
-                "rate (1 credit = $0.01 USD). Free, no authentication."
+                "rate (1 credit = $0.005 USD). Free, no authentication."
             ),
         ),
     ),
@@ -100,7 +100,7 @@ _REFERENCE: dict[str, tuple[tuple[str, str, str, str], ...]] = {
             "API credit pricing",
             (
                 "Per-endpoint credit costs for the India surface's endpoints, and "
-                "the credit-to-currency rate (1 credit = $0.01 USD). These are the "
+                "the credit-to-currency rate (1 credit = $0.005 USD). These are the "
                 "India surface's prices only. Free, no authentication."
             ),
         ),

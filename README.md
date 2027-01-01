@@ -653,7 +653,7 @@ API calls consume credits. The credit costs in the tables above are current at
 the time of writing; the `get_pricing` tool and each tool's own description
 always reflect the live price, so treat those as authoritative if they differ.
 
-1 credit = $0.01 USD
+1 credit = $0.005 USD
 
 ## License
 

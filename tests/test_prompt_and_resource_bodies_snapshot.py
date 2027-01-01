@@ -102,12 +102,12 @@ _UPSTREAM: dict[str, dict] = {
     },
     "/api/v1/api-credits/pricing": {
         "costs": [{"endpoint": "/us/statutes/search", "operation": "Search", "credits": 2}],
-        "creditRateUsd": 0.01,
+        "creditRateUsd": 0.005,
     },
     # The India server reads its OWN pricing route, never the US one above.
     "/api/v1/in/api-credits/pricing": {
         "costs": [{"endpoint": "/in/acts/search", "operation": "India Acts Search", "credits": 2}],
-        "creditRateUsd": 0.01,
+        "creditRateUsd": 0.005,
     },
     "/api/v1/gcc/coverage": {
         "instrumentCount": 3277,
@@ -119,7 +119,7 @@ _UPSTREAM: dict[str, dict] = {
     # The GCC server reads its OWN pricing route, one price list for the region.
     "/api/v1/gcc/api-credits/pricing": {
         "costs": [{"endpoint": "/gcc/search", "operation": "GCC Search", "credits": 4}],
-        "dollarPerCredit": 0.01,
+        "dollarPerCredit": 0.005,
     },
 }
 

@@ -1748,7 +1748,7 @@
             "type": "string"
           },
           "credits": {
-            "description": "Units consumed per call. Read `unit` to know what they are: API credits (1 credit = $0.01 USD) or translation pages.",
+            "description": "Units consumed per call. Read `unit` to know what they are: API credits (1 credit = $0.005 USD) or translation pages.",
             "examples": [
               4
             ],
@@ -1950,9 +1950,9 @@
             "type": "array"
           },
           "dollarPerCredit": {
-            "description": "USD cost per 1 credit (0.01 means 1 credit = $0.01).",
+            "description": "USD cost per 1 credit (0.005 means 1 credit = $0.005).",
             "examples": [
-              0.01
+              0.005
             ],
             "title": "Dollarpercredit",
             "type": "number"
@@ -10739,7 +10739,7 @@
         "description": "Live credits held under one funding source.",
         "properties": {
           "credits": {
-            "description": "Credits remaining in this source. 1 credit = $0.01.",
+            "description": "Credits remaining in this source. 1 credit = $0.005.",
             "examples": [
               1030.43
             ],
@@ -13068,7 +13068,7 @@
             "type": "number"
           },
           "usdRemaining": {
-            "description": "`creditsRemaining` in USD, at the published conversion rate (1 credit = $0.01). Provided so you do not have to hardcode the rate; `GET /api/v1/api-credits/pricing` is its source of truth.",
+            "description": "`creditsRemaining` in USD, at the published conversion rate (1 credit = $0.005). Provided so you do not have to hardcode the rate; `GET /api/v1/api-credits/pricing` is its source of truth.",
             "examples": [
               1030.39
             ],
@@ -47052,7 +47052,7 @@
     },
     "/api/v1/api-credits/pricing": {
       "get": {
-        "description": "Returns the credit-to-price conversion rate and the credit cost of every metered\nUnited States endpoint, plus the free endpoints at 0. India prices are on\n`GET /api/v1/in/api-credits/pricing`, never here. This is the\nsource the API bills from, so read it rather than hardcoding a price.\n\nPublic (no authentication) and rate-limited. 1 credit = $0.01 USD, billed in USD\nfrom your API credit balance. Every row on this surface has `unit: \"credit\"`,\nwith `usdCost` carrying the dollar figure.",
+        "description": "Returns the credit-to-price conversion rate and the credit cost of every metered\nUnited States endpoint, plus the free endpoints at 0. India prices are on\n`GET /api/v1/in/api-credits/pricing`, never here. This is the\nsource the API bills from, so read it rather than hardcoding a price.\n\nPublic (no authentication) and rate-limited. 1 credit = $0.005 USD, billed in USD\nfrom your API credit balance. Every row on this surface has `unit: \"credit\"`,\nwith `usdCost` carrying the dollar figure.",
         "operationId": "get_pricing",
         "parameters": [
           {
@@ -78998,7 +78998,7 @@
       "name": "Board Watches"
     },
     {
-      "description": "Credit pricing and conversion rates. No authentication required. 1 credit = $0.01 USD.",
+      "description": "Credit pricing and conversion rates. No authentication required. 1 credit = $0.005 USD.",
       "name": "Pricing"
     },
     {
