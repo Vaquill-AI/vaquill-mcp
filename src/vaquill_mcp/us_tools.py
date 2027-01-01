@@ -143,6 +143,18 @@ _MARKED_REPORTERS = re.compile(
     r"Cal\.\s?Comp\.\s?Cas(?:es|\.))\s+\d{1,6}\b",
     re.IGNORECASE,
 )
+# Westlaw and Lexis numbers ("2024 WL 5705908", "2003 Del. Ch. LEXIS 12"). They are longer than
+# a page number and the court in a Lexis one can hold a statute marker.
+_VENDOR_CITE = re.compile(
+    r"^\s*(?:17|18|19|20)\d{2}\s+(?:W\.?\s?L\.?|[A-Z][A-Za-z0-9.&' ]{0,40}?\sLEXIS)\s+\d{1,8}\b",
+    re.IGNORECASE,
+)
+# The court and year that close a case citation ("(Del. Ch. 2003)", "(D.P.R. 2015)"), which can
+# hold a statute marker. One that names a code or a section is left in place.
+_COURT_AND_YEAR = re.compile(
+    r"\s*\((?![^()]*(?:§|U\.?\s?S\.?\s?C\.|C\.?\s?F\.?\s?R|\bCode|\bStat))[^()]*\b\d{4}\)\s*$",
+    re.IGNORECASE,
+)
 # Courts also number their own decisions: with hyphens ("2013-Ohio-4484", "2015-NMSC-012"),
 # or with the district in brackets ("2019 IL App (1st) 180123").
 _CASE_SHAPE = re.compile(
@@ -187,9 +199,9 @@ def citation_kind(cite: str) -> Literal["statute", "case", "register"]:
         return "register"
     if _TITLE_FIRST_CODES.match(cite):
         return "statute"
-    if _MARKED_REPORTERS.match(cite):
+    if _MARKED_REPORTERS.match(cite) or _VENDOR_CITE.match(cite):
         return "case"
-    if _STATUTE_MARKERS.search(cite):
+    if _STATUTE_MARKERS.search(_COURT_AND_YEAR.sub("", cite)):
         return "statute"
     return "case" if _CASE_SHAPE.match(cite) else "statute"
 

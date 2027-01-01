@@ -86,6 +86,21 @@ def _mount(monkeypatch: pytest.MonkeyPatch, respx_mock) -> FastMCP:
         ("14 C.M.R. 3", "case"),
         ("10 U.S.C.M.A. 3", "case"),
         ("58 Cal. Comp. Cases 5", "case"),
+        # Westlaw and Lexis numbers: seven or eight digits, and a court that reads like a code
+        ("2024 WL 5705908", "case"),
+        ("2003 WL 22234917", "case"),
+        ("2014 WL 5100684", "case"),
+        ("2003 WL 22234917 (Del. Ch. 2003)", "case"),
+        ("2014 WL 5100684, at *3 (D.P.R. Oct. 10, 2014)", "case"),
+        ("2019 U.S. Dist. LEXIS 4", "case"),
+        ("2003 Del. Ch. LEXIS 12", "case"),
+        # the closing court and year is not read as a statute, a code named there still is
+        ("829 A.2d 143 (Del. Ch. 2003)", "case"),
+        ("100 F. Supp. 3d 5 (D.P.R. 2015)", "case"),
+        ("104 Stat 327 (codified at 42 U.S.C. 1983)", "statute"),
+        ("42 U.S.C. 1983 (2018)", "statute"),
+        ("Cal. Civ. Code 1714 (West 2020)", "statute"),
+        ("Fed. R. Civ. P. 12 (2020)", "statute"),
     ],
 )
 def test_citation_kind(cite: str, kind: str) -> None:
