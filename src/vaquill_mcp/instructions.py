@@ -21,12 +21,12 @@ _CORPUS = {
     # US text below, silently, so a corpus that is not listed here tells every
     # client it serves United States law.
     "REG": "Indian regulatory publications collected from government publishers",
-    # The GCC server (gcc.py). One country is served today, so the sentence names it; it is
-    # re-worded when the next country's law is served. Never emirate law or case law.
+    # The GCC server (gcc.py). All six countries are served since 2026-12-24, and what each one
+    # has differs (gcc_get_coverage says). Never emirate law or case law.
     "GCC": (
-        "the law of the Gulf Cooperation Council countries from official government "
-        "publishers, starting with the United Arab Emirates (federal legislation, tax law "
-        "included). For federal legislation the Arabic text is the official text; English is "
+        "the law of the six Gulf Cooperation Council countries (United Arab Emirates, Saudi "
+        "Arabia, Qatar, Oman, Bahrain, Kuwait) from official government publishers, tax law "
+        "included. For UAE federal legislation the Arabic text is the official text; English is "
         "the publisher's translation where the publisher gives one, and some instruments are "
         "published as files only, with no article text"
     ),
@@ -72,7 +72,8 @@ _ROUTES = {
         "gcc_resolve_citations; a question in plain words, in Arabic or English, gcc_search; "
         "instruments by country, type, tax topic, year or number, gcc_list_instruments. Then "
         "gcc_list_provisions for an instrument's articles and gcc_get_provision for one "
-        "article's text. What each country holds: gcc_get_coverage (free). Balance: "
+        "article's text. What changed lately: gcc_list_changes. What each country holds: "
+        "gcc_get_coverage (free). Balance: "
         "get_credit_balance (free). The vaquill://guide resource has the full map."
     ),
     "REG": (

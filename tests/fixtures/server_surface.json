@@ -77,6 +77,18 @@
       {
         "destructiveHint": false,
         "idempotentHint": null,
+        "name": "gcc_list_changes",
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "tags": [
+          "GCC Legislation",
+          "legal-research",
+          "vaquill"
+        ]
+      },
+      {
+        "destructiveHint": false,
+        "idempotentHint": null,
         "name": "gcc_list_instruments",
         "openWorldHint": false,
         "readOnlyHint": true,

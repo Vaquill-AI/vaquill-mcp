@@ -1525,6 +1525,14 @@ GCC_CATALOGUE_DESCRIPTIONS: dict[str, str] = {
         "country's law. Unparsed citations are free. Start here when the user names an "
         "instrument."
     ),
+    "gcc_list_changes": (
+        "What the publishers changed in Gulf (GCC) law, oldest first: instruments added, and "
+        "texts, statuses, titles and files changed. The feed starts in December 2026. Start with "
+        "sinceId 0, then pass the last cursor as sinceId; an empty page means nothing new, so "
+        "keep the cursor. Filter by country, kind or taxTopic. An added instrument can be an "
+        "older law listed only now, so read its year. detectedAt is when the change was first "
+        "read, never the date the law took effect."
+    ),
     "gcc_get_coverage": (
         "What the GCC corpus holds: each country with its status (served or not_started), "
         "sources, document types with counts (in force, with Arabic text, with English text, "
@@ -1547,6 +1555,7 @@ GCC_CATALOGUE_TITLES: dict[str, str] = {
     "gcc_get_provision": "GCC Article",
     "gcc_list_relations": "Related GCC Instruments",
     "gcc_resolve_citations": "Resolve GCC Citations",
+    "gcc_list_changes": "Changes to GCC Law",
     "gcc_get_coverage": "GCC Corpus Coverage",
     "get_credit_balance": "Credit Balance",
 }

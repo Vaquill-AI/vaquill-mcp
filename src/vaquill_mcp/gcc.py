@@ -10,8 +10,8 @@ The backend publishes the six Gulf Cooperation Council countries as ONE Data API
 so the MCP side is one server at `gcc-mcp.vaquill.ai` that derives from that one document exactly
 as the US and India servers derive from theirs.
 
-A country joins in the DATA, not here: when the backend serves Saudi instruments, `country=sa`
-starts returning them and `gcc_get_coverage` says so. Nothing in this package changes.
+A country joins in the DATA, not here: all six are served since 2026-12-24, and `gcc_get_coverage`
+says what each one has. Nothing in this package changes.
 
 ADDING A TOOL
 =============
@@ -40,6 +40,7 @@ GCC_TOOL_ROUTES: dict[tuple[str, str], str] = {
     ("GET", "/api/v1/gcc/instruments/{instrumentId}/provisions"): "gcc_list_provisions",
     ("GET", "/api/v1/gcc/provisions/{provisionId}"): "gcc_get_provision",
     ("GET", "/api/v1/gcc/instruments/{instrumentId}/relations"): "gcc_list_relations",
+    ("GET", "/api/v1/gcc/changes"): "gcc_list_changes",
     ("GET", "/api/v1/gcc/coverage"): "gcc_get_coverage",
     # The account balance: one pool shared by every Vaquill API, so it keeps the name it has on
     # every surface rather than a GCC one.

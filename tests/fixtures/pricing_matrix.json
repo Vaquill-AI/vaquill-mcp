@@ -7,6 +7,7 @@
       {"credits": 2, "endpoint": "/gcc/instruments/relations", "operation": "GCC Instrument Relations"},
       {"credits": 4, "endpoint": "/gcc/search", "operation": "GCC Search"},
       {"credits": 2, "endpoint": "/gcc/resolve", "operation": "GCC Resolve"},
+      {"credits": 1, "endpoint": "/gcc/changes", "operation": "GCC Changes"},
       {"credits": 0, "endpoint": "/gcc/coverage", "operation": "GCC Coverage"},
       {"credits": 0, "endpoint": "/gcc/credits/balance", "operation": "GCC Credit Balance"}
     ]

@@ -313,12 +313,12 @@ _GUIDE_GCC = """\
 ## What is here
 Law of the six Gulf Cooperation Council countries from official government
 publishers, one country code each: `ae`, `sa`, `qa`, `om`, `bh`, `kw`, and `gcc` for
-Gulf-wide instruments. The United
-Arab Emirates is served today: federal laws, decree-laws, Cabinet and
-ministerial decisions and executive regulations, tax law included.
+Gulf-wide instruments. All six countries are served. The United Arab Emirates
+(federal), Saudi Arabia, Qatar and Oman have general legislation and tax law.
+Bahrain and Kuwait have mainly tax law, with customs law for Bahrain and
+investment law for Kuwait. Gulf-wide instruments are not started.
 `gcc_get_coverage` lists each country with its status (`served` or
-`not_started`) and what it holds; the other countries are added as their data
-is published.
+`not_started`), its publishers and what it holds.
 
 `country` narrows `gcc_list_instruments` (a comma list, `ae,sa`) and
 `gcc_search` (`filters.country`, a list). Leave it out to cover every country.
@@ -363,6 +363,16 @@ apart.
 article may carry its earlier wordings (`expand` set to `history`), and
 `gcc_list_relations` lists the amending instruments and the regulations and
 decisions issued under an instrument.
+
+## What changed
+`gcc_list_changes` is a feed of what the publishers changed, oldest first, from
+December 2026. Start with `sinceId` 0 and pass the last `cursor` as the next
+`sinceId`; while `hasMore` is true there is another page. An empty page means
+nothing changed since, so keep the cursor you have. `kind` says what happened:
+an `added` instrument can be an older law the publisher listed only now, and
+`text_changed` names the articles in `provisionIds`. Read those with
+`gcc_get_provision`. Some publishers are read every night and others from time
+to time, and `notes` says so when you ask for one country.
 
 ## Cost
 Every tool description ends with its price. `view` set to `full` on

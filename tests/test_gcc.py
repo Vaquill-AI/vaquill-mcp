@@ -341,3 +341,55 @@ async def test_search_returns_nothing_when_no_article_answers(
     )
     result = await server.call_tool("search", {"query": "speed limit on the moon"})
     assert _payload(result) == {"results": []}
+
+
+# ---------------------------------------------------------------------------
+# The change feed
+# ---------------------------------------------------------------------------
+
+
+async def test_the_change_feed_takes_the_cursor_and_the_filters(
+    monkeypatch: pytest.MonkeyPatch, respx_mock
+) -> None:
+    """The cursor and every filter reach the API under the names the API reads."""
+    server = _server("GCC", monkeypatch, respx_mock)
+    tool = {t.name: t for t in await server.list_tools()}["gcc_list_changes"]
+    assert {"sinceId", "country", "kind", "taxTopic", "limit"} <= set(tool.parameters["properties"])
+    page = {
+        "changes": [{"id": 12665, "kind": "renamed", "instrumentId": "QA_GTA_9"}],
+        "count": 1,
+        "cursor": 12665,
+        "hasMore": False,
+    }
+    route = respx_mock.get(f"{_BASE}/api/v1/gcc/changes").mock(
+        return_value=httpx.Response(200, json=page)
+    )
+    result = await server.call_tool(
+        "gcc_list_changes",
+        {"sinceId": 12000, "country": ["qa"], "kind": ["renamed", "added"], "limit": 5},
+    )
+    sent = route.calls.last.request.url.params
+    assert sent["sinceId"] == "12000"
+    assert sent["limit"] == "5"
+    # Repeated or as a comma list: the API reads both.
+    assert ",".join(sent.get_list("country")) == "qa"
+    assert ",".join(sent.get_list("kind")) == "renamed,added"
+    answer = _payload(result)
+    assert answer["cursor"] == 12665
+    assert answer["changes"][0]["instrumentId"] == "QA_GTA_9"
+
+
+async def test_an_empty_change_page_keeps_its_null_cursor(
+    monkeypatch: pytest.MonkeyPatch, respx_mock
+) -> None:
+    """Nothing new is an answer: the model must see `cursor` null and keep the one it has."""
+    server = _server("GCC", monkeypatch, respx_mock)
+    respx_mock.get(f"{_BASE}/api/v1/gcc/changes").mock(
+        return_value=httpx.Response(
+            200, json={"changes": [], "count": 0, "cursor": None, "hasMore": False}
+        )
+    )
+    answer = _payload(await server.call_tool("gcc_list_changes", {"sinceId": 12665}))
+    assert answer["changes"] == []
+    assert answer["hasMore"] is False
+    assert answer.get("cursor") is None

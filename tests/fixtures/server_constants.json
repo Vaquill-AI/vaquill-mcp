@@ -499,6 +499,15 @@
       "methods": [
         "GET"
       ],
+      "pattern": "^/api/v1/gcc/changes$",
+      "tags": []
+    },
+    {
+      "mcpTags": [],
+      "mcpType": "TOOL",
+      "methods": [
+        "GET"
+      ],
       "pattern": "^/api/v1/gcc/coverage$",
       "tags": []
     },

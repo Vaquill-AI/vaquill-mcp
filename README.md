@@ -25,7 +25,7 @@ server. The same API key and the same credit balance work on all four.
 | Vaquill AI US Law | US federal and state statutes, regulations and case law | `https://mcp.vaquill.ai/mcp` |
 | India law | Central and State Acts, judgments, tribunal records | `https://in-mcp.vaquill.ai/mcp` |
 | India regulatory | Circulars, notifications and orders from SEBI, RBI and other regulators | `https://reg-mcp.vaquill.ai/mcp` |
-| Gulf (GCC) legislation | UAE federal legislation in Arabic and English, first of the six GCC countries | `https://gcc-mcp.vaquill.ai/mcp` |
+| Gulf (GCC) legislation | Legislation and tax law of the UAE, Saudi Arabia, Qatar, Oman, Bahrain and Kuwait, in Arabic and English | `https://gcc-mcp.vaquill.ai/mcp` |
 
 Each accepts sign-in with a Vaquill account, or a bearer key sent as
 `Authorization: Bearer vq_key_...`. Each also has a `/s/vq_key_...` form with the
@@ -488,11 +488,11 @@ with a guessed one.
 ### Gulf (GCC) legislation
 
 One server for the six Gulf Cooperation Council countries, on its own origin.
-The United Arab Emirates is served today: federal laws, decrees and decisions in
-Arabic and English, with Official Gazette data, the publisher's files and related
-instruments. Every tool covers the whole region and takes an optional `country`
-filter (`ae`, `sa`, `qa`, `om`, `bh`, `kw`), so each further country arrives as
-data on this server and the connector does not change.
+All six are served in Arabic and English, with Official Gazette data, the
+publisher's files and related instruments: general legislation and tax law for the
+UAE (federal), Saudi Arabia, Qatar and Oman, and mainly tax law for Bahrain and Kuwait.
+Every tool covers the whole region, and the list, search and change tools take an
+optional `country` filter (`ae`, `sa`, `qa`, `om`, `bh`, `kw`).
 
 ```
 https://gcc-mcp.vaquill.ai/mcp            Authorization: Bearer vq_key_..., or sign in over OAuth
@@ -500,7 +500,7 @@ https://gcc-mcp.vaquill.ai/s/vq_key_...   key in the path, deprecated, for clien
 ```
 
 Same API key and credit balance as the other servers. Sign in once for this
-server. For federal legislation the Arabic text is the official text, and the
+server. For UAE federal legislation the Arabic text is the official text, and the
 English text is the publisher's translation. Emirate law (Dubai, DIFC, ADGM) and
 court decisions are not on this server yet.
 
@@ -513,6 +513,7 @@ court decisions are not on this server yet.
 | `gcc_list_provisions` | The articles of one instrument, with their text on request. |
 | `gcc_get_provision` | One article in Arabic and English, each text marked official or not, with its history on request. |
 | `gcc_list_relations` | Instruments linked to one instrument: amending instruments, executive regulations and decisions issued under it. |
+| `gcc_list_changes` | What the publishers changed: instruments added, and texts, statuses, titles and files changed, read with a cursor. |
 | `gcc_get_coverage` | What each country holds, its status, and the values every filter accepts. Free. |
 | `get_credit_balance` | Your remaining credits. Free. |
 | `search` / `fetch` | The same generic pair described above, over Gulf legislation. |

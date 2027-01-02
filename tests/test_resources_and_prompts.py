@@ -206,7 +206,8 @@ async def test_prompts_do_not_inflate_the_tool_budget(
     # test_remote_dual_mount for the arithmetic).
     # India: 22 since 0.10.0 (2026-12-08): the 20-route allow-list (server.IN_TOOL_ROUTES)
     # plus `search` and `fetch`.
-    # GCC: 11 since 2026-12-15, the 9-route allow-list (gcc.GCC_TOOL_ROUTES) plus `search`
-    # and `fetch`; a new country adds data behind the `country` filter, not tools.
-    expected = {"US": 35, "IN": 22, "GCC": 11}[jurisdiction]
+    # GCC: 12 with the change feed (gcc_list_changes): the 10-route allow-list
+    # (gcc.GCC_TOOL_ROUTES) plus `search` and `fetch`. 11 from 2026-12-15 until then. A new
+    # country adds data behind the `country` filter, not tools.
+    expected = {"US": 35, "IN": 22, "GCC": 12}[jurisdiction]
     assert len(await server.list_tools()) == expected

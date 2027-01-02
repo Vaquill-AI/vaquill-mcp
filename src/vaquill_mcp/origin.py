@@ -253,12 +253,12 @@ ORIGINS: dict[str, Origin] = {
     ),
     # The Gulf countries (2026-12-15), served at gcc-mcp.vaquill.ai. One origin for the region,
     # not one per country: the backend publishes ONE document (`/gcc/openapi.json`) with a
-    # `country` filter, so a country joins with data and no new deployment. The UAE is the
-    # only live country today, and this string says so; reword it when the next joins.
+    # `country` filter, so a country joins with data and no new deployment. All six
+    # countries are live since 2026-12-24.
     "gcc": Origin(
         slug="gcc",
         jurisdiction="GCC",
-        description="Gulf Cooperation Council legislation, starting with UAE federal law",
+        description="Legislation of the six Gulf Cooperation Council countries, tax law included",
     ),
     # Single-corpus origins, tools declared by hand because no document
     # describes them yet. See `regulatory.py`'s module docstring.

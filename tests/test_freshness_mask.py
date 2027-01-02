@@ -58,6 +58,8 @@ _KEPT: frozenset[str] = frozenset(
         "printedOn", "publicationDate", "publishedDate", "publishedOn",
         "publisherUpdatedOn", "releaseDate", "repealedByYear", "reportYear",
         "reportedYear", "rescindedOn", "resolvedEditionYear", "reviewDate", "runDate",
+        # The day the states signed a treaty.
+        "signedOn",
         "scheduledEditionYear", "sessionLastYear", "signedDate", "signingDate",
         "sourceChangedOn", "sourcePublishedDate", "startDate", "statusAsOf",
         "statusDate", "versionDate", "voteDate", "withdrawnAt", "withdrawnDate",
